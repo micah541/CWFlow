@@ -102,17 +102,32 @@ Revised route (2026-11-11): no intrinsic forms on `T*L` are needed.
       fibrewise homotopy operator.
   (2) Target-independent: `Moser/Theorem.lean` and `Weinstein/Existence.lean`.
   The scalar equation should likewise be stated for an abstract operator, with `ℂⁿ` as the first instance.
-- `CWFlow/Moser/Theorem.lean`: `exists_moser_map`, Moser's relative theorem on a finite-dimensional `W`. Take `λ, β`
-  smooth on open `O`, and compact `K ⊆ O` with `β = 0`, `dβ = 0` and `ι dλ` injective on `K`. Then there are an
-  open `U ⊇ K` and a smooth `ψ` fixing the zeros of `β`, with `ψ(U) ⊆ O` and `ψ*(dλ + dβ) = dλ` on `U`. Proof: tube
-  lemma, cutoff `χ X_t` (DifferentialGeometry `exists_bump_one_on`, `contDiff_cutoff_smul`), then `moser_flow` and
-  `moser_condition_exact`.
-- `CWFlow/Weinstein/Existence.lean`: `lamCan`, `dλ_can = ω_can` (`extDeriv_lamCan`), nondegeneracy, and
-  `exists_isLocalWeinstein`, the target-independent Weinstein step from `(Φ₀, β)`.
-- `CWFlow/Weinstein/Cn.lean`: `exists_isLocalWeinstein_Cn`. A smooth Lagrangian immersion `F` on an open `S ⊆ E` has a
-  local Weinstein map for `ω₀` over any compact `K ⊆ S`. Not necessarily injective.
-- Next: naturality/gluing on `T*L` (the chart-level maps agree on overlaps, via ODE uniqueness), immersion geometry
-  on closed `L`, the scalar equation, Claim 3.3, assembly.
+- `CWFlow/Moser/Theorem.lean` (revised 2026-11-11): the canonical time-one map. A Moser curve is the solution of
+  the uncut ODE `γ' = X_t(γ)` on `[0, 1]` with graph in the good set (`O`, `ι Ω_t` invertible).
+  - Moser curves are unique (`moserCurve_unique`).
+  - `moserDom` is open (`isOpen_moserDom`), and `moserEnd q = γ(1)` is smooth there (`contDiffOn_moserEnd`).
+  - `moserEnd*(dλ + dβ) = dλ` (`moserEnd_symplectic`).
+  - Zeros of `β` with good constant curve lie in `moserDom` and are fixed.
+
+  Cut-off flows (`exists_cutoff`, `exists_local_flow`) appear only in proofs, so the map involves no choices.
+- `CWFlow/Weinstein/Existence.lean`: `lamCan`, `dλ_can = ω_can`, nondegeneracy. `weinsteinMap Φ₀ β O =
+  Φ₀ ∘ moserEnd`. `isLocalWeinstein_weinsteinMap`: for any target form `Ω`, a local Weinstein map on
+  `moserDom ⊇` the zero section over `O`; no compactness needed.
+- `CWFlow/Weinstein/Cn.lean`: `isLocalWeinstein_Cn`, a smooth Lagrangian immersion on open `S` (not necessarily
+  injective) gives the canonical local Weinstein map on a neighbourhood of the zero section over `S`.
+- `CWFlow/Moser/Natural.lean`: if `T` (smooth, `DT` invertible on `N`) pulls `(λ₂, β₂)` back to `(λ₁, β₁)`, then
+  `T` maps good set to good set, `X₂ ∘ T = DT X₁`, and Moser curves in `N` to Moser curves, so
+  `moserEnd₂ ∘ T = T ∘ moserEnd₁` (`moserEnd_natural`). Uses `d T* = T* d` (`dOne_pb1form`).
+- `CWFlow/Moser/Transfer.lean`: `moserCurve_transfer`. Two Moser curves from `q` and `T q` correspond on all of
+  `[0, 1]`, given only a closure condition (on a manifold: Hausdorff). Proved by real induction.
+- `CWFlow/Weinstein/Glue.lean`: cotangent lift `cotLift τ (y, η) = (τ y, η ∘ (Dτ)⁻¹)`: smooth, invertible derivative,
+  preserves `λ_can`. Naturality of `liftA`, `Φ₀`, `ℓ`, `β` under `F₁ = F₂ ∘ τ`.
+- `CWFlow/Weinstein/Overlap.lean`: `weinsteinMap_natural`, `Ψ₂ ∘ cotLift τ = Ψ₁` along Moser curves over the overlap.
+- Next: global Weinstein map on `M` (closed manifold, charts `chartAt E z`). `W(x, ξ) = Ψ_z(coords_z(x, ξ))` for any
+  chart `z` in which the Moser curve exists; well defined by `moserCurve_transfer` (closure condition from `T2Space
+  M`); smooth and symplectic in every chart; `W(x, 0) = F x`. Covectors at `x` are in `chartAt x` coordinates, matching
+  Mathlib's `TangentSpace` and `mfderiv`. Then the scalar equation, Claim 3.3, assembly.
+
 - Globalization: DifferentialGeometry has smooth flows of time-dependent fields on compact boundaryless manifolds
   (`global_flow_jointContMDiffOn_on_closed_manifold`, short time); Moser needs time 1 near the zero section of the
   noncompact `T*L` — plan: cut off `X_t` and use that `X_t = 0` on the zero section (fixed points) for uniform time.

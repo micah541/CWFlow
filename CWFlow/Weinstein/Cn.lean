@@ -3,12 +3,12 @@ import CWFlow.Weinstein.Existence
 /-!
 # The Weinstein neighbourhood theorem for immersed Lagrangians in `ℂⁿ` (chart version)
 
-The `ℂⁿ` instance of `exists_isLocalWeinstein`. Take `Φ₀ = Phi0 J F A` and `β = beta J F A` with `A = liftA F`
+The `ℂⁿ` instance of `isLocalWeinstein_weinsteinMap`. Take `Φ₀ = Phi0 J F A` and `β = beta J F A` with `A = liftA F`
 the metric lift. Then `λ_A = λ_can` (`lamA_liftA`), `dβ = Φ₀*ω₀ − ω_can` (`dOne_beta`), and `Φ₀*ω₀ = ω_can` on
 the zero section (`pb2_Phi0_zero`, `inner_liftA`).
 
-`exists_isLocalWeinstein_Cn`: let `F` be a smooth Lagrangian immersion on an open `S ⊆ E`. Then over any compact
-`K ⊆ S` there is a local Weinstein map for `ω₀` on an open `U ⊇ K × {0}`. No embeddedness is assumed: `F` need
+`isLocalWeinstein_Cn`: let `F` be a smooth Lagrangian immersion on an open `S ⊆ E`. Then the canonical map is a
+local Weinstein map for `ω₀` on an open set containing the zero section over `S`. No embeddedness is assumed: `F` need
 not be injective.
 -/
 
@@ -40,13 +40,16 @@ theorem lamA_liftA_eventuallyEq {S : Set E} (hS : IsOpen S)
   rw [lamCan_apply]
   exact lamA_liftA (hinj x hx) ξ a
 
-/-- **Weinstein neighbourhoods for immersed Lagrangians in `ℂⁿ`, in a chart.** -/
-theorem exists_isLocalWeinstein_Cn (hJi : ∀ u v, ⟪J u, J v⟫ = ⟪u, v⟫) (hJJ : ∀ v, J (J v) = -v)
+/-- **Weinstein neighbourhoods for immersed Lagrangians in `ℂⁿ`, in a chart.** The canonical map
+`weinsteinMap (Phi0 J F A) (beta J F A) O` (`A = liftA F`, `O = S × E*`) is a local Weinstein map on an open set
+containing the zero section over `S`. -/
+theorem isLocalWeinstein_Cn (hJi : ∀ u v, ⟪J u, J v⟫ = ⟪u, v⟫) (hJJ : ∀ v, J (J v) = -v)
     {S : Set E} (hS : IsOpen S) (hF : ContDiffOn ℝ ∞ F S)
     (hinj : ∀ x ∈ S, Function.Injective (fderiv ℝ F x))
-    (hL : ∀ x ∈ S, ∀ u w, ⟪J (fderiv ℝ F x u), fderiv ℝ F x w⟫ = 0)
-    {K : Set E} (hK : IsCompact K) (hKS : K ⊆ S) :
-    ∃ U Ψ, IsLocalWeinstein (omega0 J) F U Ψ ∧ K ×ˢ {(0 : E →L[ℝ] ℝ)} ⊆ U := by
+    (hL : ∀ x ∈ S, ∀ u w, ⟪J (fderiv ℝ F x u), fderiv ℝ F x w⟫ = 0) :
+    IsLocalWeinstein (omega0 J) F (moserDom lamCan (beta J F (liftA F)) (Prod.fst ⁻¹' S))
+        (weinsteinMap (Phi0 J F (liftA F)) (beta J F (liftA F)) (Prod.fst ⁻¹' S)) ∧
+      ∀ x ∈ S, (x, (0 : E →L[ℝ] ℝ)) ∈ moserDom lamCan (beta J F (liftA F)) (Prod.fst ⁻¹' S) := by
   have hFA : ∀ x ∈ S, ContDiffAt ℝ ∞ F x := fun x hx => hF.contDiffAt (hS.mem_nhds hx)
   have hAA : ∀ x ∈ S, ContDiffAt ℝ ∞ (liftA F) x := fun x hx =>
     contDiffAt_liftA (hFA x hx) (hinj x hx)
@@ -55,8 +58,9 @@ theorem exists_isLocalWeinstein_Cn (hJi : ∀ u v, ⟪J u, J v⟫ = ⟪u, v⟫) 
       dOne (lamA F (liftA F)) q a b = omegaCanVal a b := by
     intro q hq a b
     rw [dOne, (lamA_liftA_eventuallyEq hS hinj hq).fderiv_eq, ← dOne, dOne_lamCan]
-  refine exists_isLocalWeinstein (Φ₀ := Phi0 J F (liftA F)) (β := beta J F (liftA F)) hO ?_ ?_ ?_ ?_ ?_
-    hK (fun x hx => hKS hx) ?_
+  have h := isLocalWeinstein_weinsteinMap (Ω := omega0 J) (F := F) (Φ₀ := Phi0 J F (liftA F))
+    (β := beta J F (liftA F)) hO ?_ ?_ ?_ ?_ ?_ ?_
+  · exact ⟨h.1, fun x hx => h.2 x hx⟩
   · rintro ⟨x, ξ⟩ hx
     exact (contDiffAt_Phi0 (hFA x hx) (hAA x hx)).contDiffWithinAt
   · rintro ⟨x, ξ⟩ hx
@@ -72,7 +76,7 @@ theorem exists_isLocalWeinstein_Cn (hJi : ∀ u v, ⟪J u, J v⟫ = ⟪u, v⟫) 
       ((hAA x hx).of_le two_le_infty) (hL x hx), hdlam _ hx]
     ring
   · intro x hx a b
-    have hxS := hKS hx
+    have hxS : x ∈ S := hx
     rw [pullback2_omega0 hJi hJJ, pb2_Phi0_zero hJi hJJ ((hFA x hxS).differentiableAt (by simp))
       ((hAA x hxS).differentiableAt (by simp)) (hL x hxS) (fun ξ η => inner_J_liftA (hL x hxS) ξ η),
       inner_liftA (hinj x hxS), inner_liftA (hinj x hxS)]
