@@ -172,9 +172,14 @@ Done (axiom-clean):
   well defined on a manifold, computed in any chart.
 
 Next, in order:
-1. Smoothness of `PotOf` in `(L, Q, R)` (so `flowPot X` is smooth; removes `hpot` from `flowVel_comp`).
-2. Jets of `F_u`: `D^k F_u(y) = Φ_k(y, Du, …, D^{k+1}u)` with `Φ_k` smooth, so that
-   `−flowPot(F_u)(y) = Pjet(y, Du, D²u, D³u, D⁴u)`, smooth on `{(y, Du) ∈ U}`.
+1. DONE (`Scalar/Smooth.lean`): `flowPot X` smooth; `flowVel_comp'` without extra hypotheses.
+2. DONE (`Scalar/Locality.lean`, `Multilinear.lean`, `Flat.lean`, `TaylorComp.lean`, `JetFunction.lean`):
+   `−div(JH)[F_u](y) = Pjet J Ψ (y, Du, D²u, D³u, D⁴u)` (`neg_flowPot_graphFu_eq_Pjet`), with `Pjet` smooth where
+   its first-order part is injective (`contDiffAt_Pjet`). Built from Mathlib's Faà di Bruno (`iteratedFDeriv_comp`,
+   `taylorComp`) on flat multilinear jets; joint smoothness of multilinear evaluation proved (`contDiff_cml_apply`).
+   Also jet locality by a generic induction (`iteratedFDeriv_comp_eq_of_jets`). Lean hazards: equivalences between
+   multilinear spaces need `LinearIsometryEquiv.contDiff (𝕜 := ℝ) _` with an explicit expected type; products of
+   multilinear spaces as domains of bundled maps cause instance mismatches (use `inr` compositions instead).
 3. Principal part: `Pjet` is affine in the 4-jet with coefficient `−g_u^{ij} g_u^{kl}`
    (via `⟨J DΨ(0, ζ), DF_u a⟩ = ζ(a)`); Legendre `tr(g⁻¹ηg⁻¹η) = |η|²_g`.
 4. Covariant jets: MM's `fderiv_chartRd_eq` (`D(chart reading of ∇^iS) = slotIns(∇^{i+1}S) + kerL`) turns
