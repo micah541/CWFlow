@@ -4,8 +4,7 @@ import CWFlow.Moser.Chart
 # The immersed Weinstein data in coordinates
 
 `V` is a real inner product space with a complex structure `J` (`J² = −1`, `J` orthogonal); `λ₀(z) = ½⟨Jz, ·⟩`,
-`ω₀(u, v) = ⟨Ju, v⟩ = dλ₀`. In a chart `x ∈ E` of `L`, with cotangent coordinates `(x, ξ) ∈ E × E`,
-`λ_can = ⟨ξ, dx⟩` and `ω_can(a, b) = ⟨a₂, b₁⟩ − ⟨b₂, a₁⟩ = dλ_can`.
+`ω₀(u, v) = ⟨Ju, v⟩ = dλ₀`. In a chart `x ∈ E` of `L`, with bundle coordinates `(x, ξ) ∈ E × G` (`G = E →L ℝ` for `T*L`).
 
 Let `F : E → V` be the immersion and `A x : E →L V` the lift `ξ ↦ gⁱʲξᵢ∂ⱼF` (abstractly: `⟨A x ξ, DF u⟩ = ⟨ξ, u⟩`
 and `⟨J A x ξ, A x η⟩ = 0`). Put
@@ -82,74 +81,62 @@ theorem dOne_sub {β₁ β₂ : W → W →L[ℝ] ℝ} {p : W} (h₁ : Different
 
 /-! ### Cotangent coordinates -/
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
-/-- `λ_can(x, ξ) = ⟨ξ, dx⟩`. -/
-def lamCan (p : E × E) : E × E →L[ℝ] ℝ := (innerSL ℝ p.2).comp (ContinuousLinearMap.fst ℝ E E)
-
-/-- `ω_can = dλ_can`: `ω_can(a, b) = ⟨a₂, b₁⟩ − ⟨b₂, a₁⟩`. -/
-theorem dOne_lamCan (p a b : E × E) : dOne lamCan p a b = ⟪a.2, b.1⟫ - ⟪b.2, a.1⟫ := by
-  have hL : (lamCan : E × E → E × E →L[ℝ] ℝ) =
-      fun q => (((ContinuousLinearMap.compL ℝ (E × E) E ℝ).flip (ContinuousLinearMap.fst ℝ E E)).comp
-        ((innerSL ℝ).comp (ContinuousLinearMap.snd ℝ E E))) q := by
-    funext q
-    rfl
-  rw [dOne, hL, ContinuousLinearMap.fderiv]
-  rfl
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 
 /-! ### `Φ₀`, `ℓ` and the primitive `β` -/
 
-variable (J) (F : E → V) (A : E → E →L[ℝ] V)
+variable (J) (F : E → V) (A : E → G →L[ℝ] V)
 
 /-- `Φ₀(x, ξ) = F x − J (A x ξ)`. -/
-def Phi0 (p : E × E) : V := F p.1 - J (A p.1 p.2)
+def Phi0 (p : E × G) : V := F p.1 - J (A p.1 p.2)
 
 /-- `ℓ(x, ξ) = −½⟨F x, A x ξ⟩`. -/
-def ell (p : E × E) : ℝ := -(1 / 2) * ⟪F p.1, A p.1 p.2⟫
+def ell (p : E × G) : ℝ := -(1 / 2) * ⟪F p.1, A p.1 p.2⟫
 
 /-- `λ_A(x, w)(a) = ⟨A x w, DF a₁⟩`: for `A = ` the metric lift this is `λ_can = ⟨ξ, dx⟩`, and for `A = DF`
 it is `g(w, dx)` (the tangent-bundle form). -/
-def lamA (p : E × E) : E × E →L[ℝ] ℝ :=
-  (innerSL ℝ (A p.1 p.2)).comp ((fderiv ℝ F p.1).comp (ContinuousLinearMap.fst ℝ E E))
+def lamA (p : E × G) : E × G →L[ℝ] ℝ :=
+  (innerSL ℝ (A p.1 p.2)).comp ((fderiv ℝ F p.1).comp (ContinuousLinearMap.fst ℝ E G))
 
 /-- `β = Φ₀*λ₀ − λ_A − π*(F*λ₀) − dℓ`. -/
-def beta (p : E × E) : E × E →L[ℝ] ℝ :=
-  pb1 J (Phi0 J F A) p - lamA F A p - pb1 J (fun q : E × E => F q.1) p - fderiv ℝ (ell F A) p
+def beta (p : E × G) : E × G →L[ℝ] ℝ :=
+  pb1 J (Phi0 J F A) p - lamA F A p - pb1 J (fun q : E × G => F q.1) p - fderiv ℝ (ell F A) p
 
 variable {J F A}
 
-theorem hasFDerivAt_lift {A' : E →L[ℝ] E →L[ℝ] V} {x ξ : E} (hA : HasFDerivAt A A' x) :
-    HasFDerivAt (fun p : E × E => A p.1 p.2)
-      ((A x).comp (ContinuousLinearMap.snd ℝ E E) + (A'.comp (ContinuousLinearMap.fst ℝ E E)).flip ξ)
+theorem hasFDerivAt_lift {A' : E →L[ℝ] G →L[ℝ] V} {x : E} {ξ : G} (hA : HasFDerivAt A A' x) :
+    HasFDerivAt (fun p : E × G => A p.1 p.2)
+      ((A x).comp (ContinuousLinearMap.snd ℝ E G) + (A'.comp (ContinuousLinearMap.fst ℝ E G)).flip ξ)
       (x, ξ) :=
-  (hA.comp (x, ξ) (ContinuousLinearMap.fst ℝ E E).hasFDerivAt).clm_apply
-    (ContinuousLinearMap.snd ℝ E E).hasFDerivAt
+  (hA.comp (x, ξ) (ContinuousLinearMap.fst ℝ E G).hasFDerivAt).clm_apply
+    (ContinuousLinearMap.snd ℝ E G).hasFDerivAt
 
 theorem fderiv_Phi0_zero {x : E} (hF : DifferentiableAt ℝ F x) (hA : DifferentiableAt ℝ A x)
-    (v : E × E) : fderiv ℝ (Phi0 J F A) (x, 0) v = fderiv ℝ F x v.1 - J (A x v.2) := by
-  have h1 : HasFDerivAt (fun p : E × E => F p.1) ((fderiv ℝ F x).comp (ContinuousLinearMap.fst ℝ E E))
-      (x, (0 : E)) := hF.hasFDerivAt.comp (x, (0 : E)) (ContinuousLinearMap.fst ℝ E E).hasFDerivAt
-  have h2 := J.hasFDerivAt.comp (x, (0 : E)) (hasFDerivAt_lift (ξ := 0) hA.hasFDerivAt)
-  have h : HasFDerivAt (fun p : E × E => F p.1 - J (A p.1 p.2)) _ (x, (0 : E)) := h1.sub h2
+    (v : E × G) : fderiv ℝ (Phi0 J F A) (x, 0) v = fderiv ℝ F x v.1 - J (A x v.2) := by
+  have h1 : HasFDerivAt (fun p : E × G => F p.1) ((fderiv ℝ F x).comp (ContinuousLinearMap.fst ℝ E G))
+      (x, (0 : G)) := hF.hasFDerivAt.comp (x, (0 : G)) (ContinuousLinearMap.fst ℝ E G).hasFDerivAt
+  have h2 := J.hasFDerivAt.comp (x, (0 : G)) (hasFDerivAt_lift (ξ := 0) hA.hasFDerivAt)
+  have h : HasFDerivAt (fun p : E × G => F p.1 - J (A p.1 p.2)) _ (x, (0 : G)) := h1.sub h2
   rw [show Phi0 J F A = fun p => F p.1 - J (A p.1 p.2) from rfl, h.fderiv]
   simp
 
 theorem fderiv_ell_zero {x : E} (hF : DifferentiableAt ℝ F x) (hA : DifferentiableAt ℝ A x)
-    (v : E × E) : fderiv ℝ (ell F A) (x, 0) v = -(1 / 2) * ⟪F x, A x v.2⟫ := by
-  have h1 : HasFDerivAt (fun p : E × E => F p.1) ((fderiv ℝ F x).comp (ContinuousLinearMap.fst ℝ E E))
-      (x, (0 : E)) := hF.hasFDerivAt.comp (x, (0 : E)) (ContinuousLinearMap.fst ℝ E E).hasFDerivAt
-  have h2 := hasFDerivAt_lift (ξ := (0 : E)) hA.hasFDerivAt
+    (v : E × G) : fderiv ℝ (ell F A) (x, 0) v = -(1 / 2) * ⟪F x, A x v.2⟫ := by
+  have h1 : HasFDerivAt (fun p : E × G => F p.1) ((fderiv ℝ F x).comp (ContinuousLinearMap.fst ℝ E G))
+      (x, (0 : G)) := hF.hasFDerivAt.comp (x, (0 : G)) (ContinuousLinearMap.fst ℝ E G).hasFDerivAt
+  have h2 := hasFDerivAt_lift (ξ := (0 : G)) hA.hasFDerivAt
   have h := (h1.inner ℝ h2).const_mul (-(1 / 2 : ℝ))
   rw [show ell F A = fun p => -(1 / 2) * ⟪F p.1, A p.1 p.2⟫ from rfl, h.fderiv]
   simp
 
 /-- `β` vanishes at every point of the zero section. -/
 theorem beta_zero (hJi : ∀ u v, ⟪J u, J v⟫ = ⟪u, v⟫) {x : E} (hF : DifferentiableAt ℝ F x)
-    (hA : DifferentiableAt ℝ A x) (v : E × E) : beta J F A (x, 0) v = 0 := by
-  have hFst : fderiv ℝ (fun q : E × E => F q.1) (x, 0) v = fderiv ℝ F x v.1 := by
-    have h1 : HasFDerivAt (fun p : E × E => F p.1)
-        ((fderiv ℝ F x).comp (ContinuousLinearMap.fst ℝ E E)) (x, (0 : E)) :=
-      hF.hasFDerivAt.comp (x, (0 : E)) (ContinuousLinearMap.fst ℝ E E).hasFDerivAt
+    (hA : DifferentiableAt ℝ A x) (v : E × G) : beta J F A (x, 0) v = 0 := by
+  have hFst : fderiv ℝ (fun q : E × G => F q.1) (x, 0) v = fderiv ℝ F x v.1 := by
+    have h1 : HasFDerivAt (fun p : E × G => F p.1)
+        ((fderiv ℝ F x).comp (ContinuousLinearMap.fst ℝ E G)) (x, (0 : G)) :=
+      hF.hasFDerivAt.comp (x, (0 : G)) (ContinuousLinearMap.fst ℝ E G).hasFDerivAt
     rw [h1.fderiv]
     rfl
   simp only [beta, pb1, lamA, ContinuousLinearMap.sub_apply, ContinuousLinearMap.coe_comp',
@@ -164,7 +151,7 @@ that `F` is Lagrangian and `J A ⊥ A`. -/
 theorem pb2_Phi0_zero (hJi : ∀ u v, ⟪J u, J v⟫ = ⟪u, v⟫) (hJJ : ∀ v, J (J v) = -v) {x : E}
     (hF : DifferentiableAt ℝ F x) (hA : DifferentiableAt ℝ A x)
     (hL : ∀ u w, ⟪J (fderiv ℝ F x u), fderiv ℝ F x w⟫ = 0)
-    (hA2 : ∀ ξ η, ⟪J (A x ξ), A x η⟫ = 0) (a b : E × E) :
+    (hA2 : ∀ ξ η, ⟪J (A x ξ), A x η⟫ = 0) (a b : E × G) :
     ⟪J (fderiv ℝ (Phi0 J F A) (x, 0) a), fderiv ℝ (Phi0 J F A) (x, 0) b⟫ =
       ⟪A x a.2, fderiv ℝ F x b.1⟫ - ⟪A x b.2, fderiv ℝ F x a.1⟫ := by
   rw [fderiv_Phi0_zero hF hA, fderiv_Phi0_zero hF hA, map_sub, hJJ, inner_sub_left, inner_sub_right,
@@ -178,32 +165,23 @@ theorem differentiableAt_pb1 {Φ : W → V} {p : W} (hΦ : ContDiffAt ℝ 2 Φ p
   ((lam0L J).differentiableAt.comp p (hΦ.differentiableAt (by norm_num))).clm_comp
     ((hΦ.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num))
 
-theorem differentiableAt_lamCan (p : E × E) : DifferentiableAt ℝ (lamCan (E := E)) p := by
-  have hL : (lamCan : E × E → E × E →L[ℝ] ℝ) =
-      fun q => (((ContinuousLinearMap.compL ℝ (E × E) E ℝ).flip (ContinuousLinearMap.fst ℝ E E)).comp
-        ((innerSL ℝ).comp (ContinuousLinearMap.snd ℝ E E))) q := by
-    funext q
-    rfl
-  rw [hL]
-  exact ContinuousLinearMap.differentiableAt _
-
-theorem fderiv_fst_apply {G : E → V} {x : E} (ξ : E) (hG : DifferentiableAt ℝ G x) (a : E × E) :
-    fderiv ℝ (fun q : E × E => G q.1) (x, ξ) a = fderiv ℝ G x a.1 := by
-  have h1 : HasFDerivAt (fun q : E × E => G q.1)
-      ((fderiv ℝ G x).comp (ContinuousLinearMap.fst ℝ E E)) (x, ξ) :=
-    hG.hasFDerivAt.comp (x, ξ) (ContinuousLinearMap.fst ℝ E E).hasFDerivAt
+theorem fderiv_fst_apply {Gf : E → V} {x : E} (ξ : G) (hG : DifferentiableAt ℝ Gf x) (a : E × G) :
+    fderiv ℝ (fun q : E × G => Gf q.1) (x, ξ) a = fderiv ℝ Gf x a.1 := by
+  have h1 : HasFDerivAt (fun q : E × G => Gf q.1)
+      ((fderiv ℝ Gf x).comp (ContinuousLinearMap.fst ℝ E G)) (x, ξ) :=
+    hG.hasFDerivAt.comp (x, ξ) (ContinuousLinearMap.fst ℝ E G).hasFDerivAt
   rw [h1.fderiv]
   rfl
 
-theorem hasFDerivAt_lamA_aux {x ξ : E} (hF2 : DifferentiableAt ℝ (fderiv ℝ F) x)
+theorem hasFDerivAt_lamA_aux {x : E} {ξ : G} (hF2 : DifferentiableAt ℝ (fderiv ℝ F) x)
     (hA : DifferentiableAt ℝ A x) : HasFDerivAt (lamA F A) (fderiv ℝ (lamA F A) (x, ξ)) (x, ξ) ∧
       ∀ a b, fderiv ℝ (lamA F A) (x, ξ) a b =
         ⟪A x ξ, fderiv ℝ (fderiv ℝ F) x a.1 b.1⟫ + ⟪A x a.2 + fderiv ℝ A x a.1 ξ, fderiv ℝ F x b.1⟫ := by
   have hc := (innerSL ℝ : V →L⋆[ℝ] V →L[ℝ] ℝ).hasFDerivAt.comp (x, ξ)
     (hasFDerivAt_lift (ξ := ξ) hA.hasFDerivAt)
-  have hd := ((ContinuousLinearMap.compL ℝ (E × E) E V).flip
-    (ContinuousLinearMap.fst ℝ E E)).hasFDerivAt.comp (x, ξ)
-    (hF2.hasFDerivAt.comp (x, ξ) (ContinuousLinearMap.fst ℝ E E).hasFDerivAt)
+  have hd := ((ContinuousLinearMap.compL ℝ (E × G) E V).flip
+    (ContinuousLinearMap.fst ℝ E G)).hasFDerivAt.comp (x, ξ)
+    (hF2.hasFDerivAt.comp (x, ξ) (ContinuousLinearMap.fst ℝ E G).hasFDerivAt)
   have h : HasFDerivAt (lamA F A) _ (x, ξ) := hc.clm_comp hd
   refine ⟨h.differentiableAt.hasFDerivAt, fun a b => ?_⟩
   rw [h.fderiv]
@@ -212,27 +190,27 @@ theorem hasFDerivAt_lamA_aux {x ξ : E} (hF2 : DifferentiableAt ℝ (fderiv ℝ 
   simp [inner_add_left]
   rfl
 
-theorem differentiableAt_lamA {x ξ : E} (hF2 : DifferentiableAt ℝ (fderiv ℝ F) x)
+theorem differentiableAt_lamA {x : E} {ξ : G} (hF2 : DifferentiableAt ℝ (fderiv ℝ F) x)
     (hA : DifferentiableAt ℝ A x) : DifferentiableAt ℝ (lamA F A) (x, ξ) :=
   (hasFDerivAt_lamA_aux hF2 hA).1.differentiableAt
 
 /-- `dλ_A(a, b) = ⟨A a₂, DF b₁⟩ − ⟨A b₂, DF a₁⟩` on the zero section. -/
 theorem dOne_lamA_zero {x : E} (hF2 : DifferentiableAt ℝ (fderiv ℝ F) x)
-    (hA : DifferentiableAt ℝ A x) (a b : E × E) :
+    (hA : DifferentiableAt ℝ A x) (a b : E × G) :
     dOne (lamA F A) (x, 0) a b = ⟪A x a.2, fderiv ℝ F x b.1⟫ - ⟪A x b.2, fderiv ℝ F x a.1⟫ := by
   rw [dOne, (hasFDerivAt_lamA_aux (ξ := 0) hF2 hA).2, (hasFDerivAt_lamA_aux (ξ := 0) hF2 hA).2]
   simp
 
 /-- `dβ = Φ₀*ω₀ − dλ_A` wherever `F` is Lagrangian and `F, A` are `C²`. -/
-theorem dOne_beta (hJi : ∀ u v, ⟪J u, J v⟫ = ⟪u, v⟫) (hJJ : ∀ v, J (J v) = -v) {x ξ : E}
+theorem dOne_beta (hJi : ∀ u v, ⟪J u, J v⟫ = ⟪u, v⟫) (hJJ : ∀ v, J (J v) = -v) {x : E} {ξ : G}
     (hF : ContDiffAt ℝ 2 F x) (hA : ContDiffAt ℝ 2 A x)
-    (hL : ∀ u w, ⟪J (fderiv ℝ F x u), fderiv ℝ F x w⟫ = 0) (a b : E × E) :
+    (hL : ∀ u w, ⟪J (fderiv ℝ F x u), fderiv ℝ F x w⟫ = 0) (a b : E × G) :
     dOne (beta J F A) (x, ξ) a b =
       ⟪J (fderiv ℝ (Phi0 J F A) (x, ξ) a), fderiv ℝ (Phi0 J F A) (x, ξ) b⟫ -
         dOne (lamA F A) (x, ξ) a b := by
-  set p : E × E := (x, ξ)
-  have hFst : ContDiffAt ℝ 2 (fun q : E × E => F q.1) p := hF.comp p contDiffAt_fst
-  have hlift : ContDiffAt ℝ 2 (fun q : E × E => A q.1 q.2) p :=
+  set p : E × G := (x, ξ)
+  have hFst : ContDiffAt ℝ 2 (fun q : E × G => F q.1) p := hF.comp p contDiffAt_fst
+  have hlift : ContDiffAt ℝ 2 (fun q : E × G => A q.1 q.2) p :=
     (hA.comp p contDiffAt_fst).clm_apply contDiffAt_snd
   have hPhi : ContDiffAt ℝ 2 (Phi0 J F A) p := hFst.sub (J.contDiff.contDiffAt.comp p hlift)
   have hell : ContDiffAt ℝ 2 (ell F A) p := contDiffAt_const.mul (hFst.inner ℝ hlift)
@@ -242,7 +220,7 @@ theorem dOne_beta (hJi : ∀ u v, ⟪J u, J v⟫ = ⟪u, v⟫) (hJJ : ∀ v, J (
     ((hF.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num))
     (hA.differentiableAt (by norm_num))
   have hfd : fderiv ℝ (beta J F A) p = fderiv ℝ (pb1 J (Phi0 J F A)) p - fderiv ℝ (lamA F A) p -
-      fderiv ℝ (pb1 J (fun q : E × E => F q.1)) p - fderiv ℝ (fderiv ℝ (ell F A)) p := by
+      fderiv ℝ (pb1 J (fun q : E × G => F q.1)) p - fderiv ℝ (fderiv ℝ (ell F A)) p := by
     have h := (((differentiableAt_pb1 (J := J) hPhi).hasFDerivAt.sub
       hlam.hasFDerivAt).sub (differentiableAt_pb1 (J := J) hFst).hasFDerivAt).sub
       hdell.hasFDerivAt

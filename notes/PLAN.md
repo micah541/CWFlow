@@ -29,17 +29,17 @@ where both are defined.
    an exact form (Hamiltonian deformation), its potential solves the scalar equation (unique up to the
    normalization `u_t = div(JH)`), and `χ_t` is determined by `u`; this closes the gap noted in `errata.md`.
 
-## Globalization design (2026-11-10)
+## Globalization design (2026-11-10, revised: cotangent bundle)
 
-Work on the **tangent bundle** `TL` (a Mathlib manifold with model `E × E`, so its induced charts are exactly the
-coordinate setting `W = E × E` of the files below), not on `T*L` (no cotangent-bundle manifold in Mathlib).
-Use `Φ₀(x, v) = F x − J dF(v)` (no `g⁻¹`), i.e. `A = DF` in `Coord.lean`; the base form is
-`λ_A(x, v) = g(v, dx)` and `ω = dλ_A` (closed, nondegenerate near the zero section because `DF` is injective).
-Graphs of `∇_g u` are `dλ_A`-Lagrangian (`s*λ_A = du`). All coordinate files are now stated for general `A`
-(`λ_A(x, w)(a) = ⟨A x w, DF a₁⟩`): the cotangent case is `A = ` metric lift (`λ_A = λ_can`).
-Remaining: (1) intrinsic definitions on `TL` of `Φ₀`, `λ_A`, `β` and their chart expressions; (2) the global Moser
-field and its flow (cutoff in a compact disc bundle; `X_t = 0` on the zero section), via DifferentialGeometry's
-`curveAtDiffeomorph` / autonomization; (3) the variational equation in charts, so that `pullback_const_alt` applies.
+Work on `T*L` (user's choice; canonical, matches the paper's `Ψ(x, dφ)`). Mathlib has it as the total space of the
+hom bundle `Hom(TL, ℝ)` (`ContMDiffVectorBundle.continuousLinearMap`, `Bundle.TotalSpace.isManifold`, chart formula
+`hom_chart`); DifferentialGeometry names it `Bundle.dual`. Induced charts have model `E × E*` (`E* = E →L ℝ`), the
+fibre coordinate change is `ξ ↦ ξ ∘ (Dφ)⁻¹`. The coordinate files are stated for a fibre type `G` (here `G = E*`)
+and a general lift `A`; the cotangent case is `A = liftA F` (`Weinstein/Lift.lean`, `A_x = DF_x ∘ g_x⁻¹`), for
+which `λ_A = λ_can` (`lamA_liftA`) and `dλ_can` is nondegenerate (`nondeg_of_lift`).
+Remaining: (1) chart lemmas for `T*L` (the analogue of DifferentialGeometry's `TangentChart.lean`), intrinsic
+`Φ₀`, `λ_can`, `β` on `T*L` and their chart expressions; (2) the global Moser field and flow (cutoff in a compact
+disc bundle, `X_t = 0` on the zero section); (3) the variational equation in charts for `pullback_const_alt`.
 
 ## Status
 
@@ -76,6 +76,8 @@ field and its flow (cutoff in a compact disc bundle; `X_t = 0` on the zero secti
   `Ω_t = dλ + t·dβ` on a generic finite-dimensional `W`; `moser_condition_exact` (`Ω = dγ`, any `C²` `γ`);
   `ZeroSection.lean`: `dβ = 0` and invertibility on the zero section for any nondegenerate `λ_A`, and
   `nondeg_fderiv` for the tangent model `A = DF`.
+- (later) Fibre type generalized to `G`; `Weinstein/Lift.lean`: metric lift `liftA`, `⟨liftA ξ, DF u⟩ = ξ u`,
+  smooth where `F` is an immersion; `nondeg_of_lift`.
 - Next: (iii) the flow of `X_t` up to `t = 1` near the zero section, with its variational equation; then
   `pullback_const_alt` + `moser_condition` give `Φ = Φ₀ ∘ ψ₁`, `Φ*ω₀ = ω_can`. Old next-item text follows.
 - (superseded) the Moser field `X_t = −Ω_t⁻¹β` near the zero section
