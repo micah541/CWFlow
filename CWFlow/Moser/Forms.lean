@@ -122,6 +122,31 @@ theorem moser_condition (ω : W [⋀^Fin 2]→L[ℝ] ℝ) {β : W → W [⋀^Fin
   rw [lieAlt, extDeriv_one_apply hβd, hsw]
   linarith
 
+/-- **The Moser condition, exact form.** If `Ω = dγ` (`γ ∈ C²`) and `ι_X Ω = −β` near `p` (`β ∈ C¹`), then
+`dβ + L_X Ω = 0` at `p`. (For `γ = λ + tβ` this is the Moser condition for `Ω_t = dλ + t·dβ`.) -/
+theorem moser_condition_exact {γ β : W → W [⋀^Fin 1]→L[ℝ] ℝ} {X : W → W} {p : W}
+    (hγ : ContDiffAt ℝ 2 γ p) (hβd : DifferentiableAt ℝ β p) (hX : DifferentiableAt ℝ X p)
+    (hι : ∀ᶠ q in 𝓝 p, ∀ b, extDeriv γ q ![X q, b] = -β q ![b]) (a b : W) :
+    extDeriv β p ![a, b] + lieAlt (extDeriv γ) X p a b = 0 := by
+  have hd := (hγ.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
+  have hΩd : DifferentiableAt ℝ (extDeriv γ) p := by
+    exact alternatizeUncurryFinCLM _ _ _ |>.hasFDerivAt.comp p hd.hasFDerivAt |>.differentiableAt
+  have hc : extDeriv (extDeriv γ) p ![X p, a, b] = 0 := by
+    rw [extDeriv_extDeriv_apply hγ (by simp)]; rfl
+  rw [extDeriv_two_apply hΩd] at hc
+  have hs : ∀ c d : W, fderiv ℝ (extDeriv γ) p d ![X p, c] + extDeriv γ p ![fderiv ℝ X p d, c] =
+      -fderiv ℝ β p d ![c] := fun c d => by
+    rw [← fderiv_iota_alt hΩd hX d c]
+    have hev : (fun q => extDeriv γ q ![X q, c]) =ᶠ[𝓝 p] fun q => -β q ![c] :=
+      hι.mono fun q hq => hq c
+    rw [hev.fderiv_eq, fderiv_fun_neg, ContinuousLinearMap.neg_apply,
+      fderiv_continuousAlternatingMap_apply_const_apply hβd]
+  have h1 := hs b a
+  have h2 := hs a b
+  have hsw := alt2_swap (extDeriv γ p) a (fderiv ℝ X p b)
+  rw [lieAlt, extDeriv_one_apply hβd, hsw]
+  linarith
+
 /-- **The pullback along a flow.** If `s ↦ Ω_s(ψ_s)` has derivative `Ω̇ + DΩ[X]` and `Dψ_s` solves the
 variational equation, then `d/ds Ω_s(ψ_s)(Dψ_s v, Dψ_s w) = (Ω̇ + L_X Ω)(Dψ v, Dψ w)`. -/
 theorem hasDerivAt_pullback_alt {Ω Ωdot : ℝ → W → W [⋀^Fin 2]→L[ℝ] ℝ} {X : ℝ → W → W}

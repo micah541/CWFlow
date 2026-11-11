@@ -29,6 +29,18 @@ where both are defined.
    an exact form (Hamiltonian deformation), its potential solves the scalar equation (unique up to the
    normalization `u_t = div(JH)`), and `χ_t` is determined by `u`; this closes the gap noted in `errata.md`.
 
+## Globalization design (2026-11-10)
+
+Work on the **tangent bundle** `TL` (a Mathlib manifold with model `E × E`, so its induced charts are exactly the
+coordinate setting `W = E × E` of the files below), not on `T*L` (no cotangent-bundle manifold in Mathlib).
+Use `Φ₀(x, v) = F x − J dF(v)` (no `g⁻¹`), i.e. `A = DF` in `Coord.lean`; the base form is
+`λ_A(x, v) = g(v, dx)` and `ω = dλ_A` (closed, nondegenerate near the zero section because `DF` is injective).
+Graphs of `∇_g u` are `dλ_A`-Lagrangian (`s*λ_A = du`). All coordinate files are now stated for general `A`
+(`λ_A(x, w)(a) = ⟨A x w, DF a₁⟩`): the cotangent case is `A = ` metric lift (`λ_A = λ_can`).
+Remaining: (1) intrinsic definitions on `TL` of `Φ₀`, `λ_A`, `β` and their chart expressions; (2) the global Moser
+field and its flow (cutoff in a compact disc bundle; `X_t = 0` on the zero section), via DifferentialGeometry's
+`curveAtDiffeomorph` / autonomization; (3) the variational equation in charts, so that `pullback_const_alt` applies.
+
 ## Status
 
 - Project set up (path dependency on `../MM`, shared packages; `import ShortTime.MainTheorems` works).
@@ -60,6 +72,10 @@ where both are defined.
 - Instance hazards met (recorded): alternating-map spaces have TVS vs normed instance paths, `Fin 2` vs
   `Fin (1+1)` for `dβ`; and the `E × E` (inner product) instance path fails for `E × E →L (E×E)[⋀^1]→L ℝ`, so the
   Moser-field theory is stated over a generic normed `W` and instantiated.
+- (2026-11-10, later) Coordinate files generalized to `λ_A`; `Moser/Field.lean` now uses a varying base form
+  `Ω_t = dλ + t·dβ` on a generic finite-dimensional `W`; `moser_condition_exact` (`Ω = dγ`, any `C²` `γ`);
+  `ZeroSection.lean`: `dβ = 0` and invertibility on the zero section for any nondegenerate `λ_A`, and
+  `nondeg_fderiv` for the tangent model `A = DF`.
 - Next: (iii) the flow of `X_t` up to `t = 1` near the zero section, with its variational equation; then
   `pullback_const_alt` + `moser_condition` give `Φ = Φ₀ ∘ ψ₁`, `Φ*ω₀ = ω_can`. Old next-item text follows.
 - (superseded) the Moser field `X_t = −Ω_t⁻¹β` near the zero section
