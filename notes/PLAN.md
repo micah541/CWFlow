@@ -89,6 +89,12 @@ Revised route (2026-11-11): no intrinsic forms on `T*L` are needed.
   `nondeg_fderiv` for the tangent model `A = DF`.
 - (later) Fibre type generalized to `G`; `Weinstein/Lift.lean`: metric lift `liftA`, `⟨liftA ξ, DF u⟩ = ξ u`,
   smooth where `F` is an immersion; `nondeg_of_lift`.
+- `CWFlow/Moser/Flow.lean` (compiles): for `f` smooth with compact support in `(t, x)`: complete autonomized
+  flow (DifferentialGeometry), time-dependent flow `psi` jointly smooth with `∂ₜψ = f(t, ψ)`; variational equation
+  from symmetry of second derivatives (`hasDerivAt_spatial_fderiv`); `moser_flow`: Moser condition along a trajectory
+  on `[0, 1]` ⟹ `(ψ₁*Ω₁)(x) = Ω₀(x)`; `psi_fixed` (zeros of `f` are fixed), `exists_nhds_psi_mem` (tube lemma).
+- Next: chart-level Weinstein theorem: cut off the Moser field (`χ · X_t`, `χ = 1` on `[-δ, 1+δ] × N₁`), apply
+  `moser_flow` near `K × {0}`, set `Ψ = Φ₀ ∘ ψ₁`; then naturality/gluing on `T*L`.
 - Next: (iii) the flow of `X_t` up to `t = 1` near the zero section, with its variational equation; then
   `pullback_const_alt` + `moser_condition` give `Φ = Φ₀ ∘ ψ₁`, `Φ*ω₀ = ω_can`. Old next-item text follows.
 - (superseded) the Moser field `X_t = −Ω_t⁻¹β` near the zero section
