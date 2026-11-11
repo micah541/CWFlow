@@ -16,3 +16,5 @@ import CWFlow.Weinstein.Glue
 import CWFlow.Weinstein.Overlap
 import CWFlow.Weinstein.Global
 import CWFlow.Weinstein.Intrinsic
+import CWFlow.Scalar.Graph
+import CWFlow.Scalar.Pointwise
