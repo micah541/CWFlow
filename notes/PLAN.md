@@ -155,3 +155,30 @@ Revised route (2026-11-11): no intrinsic forms on `T*L` are needed.
 - Route for `div(JH)`: `JH = ∇θ` up to sign, `θ = arg det_ℂ DF_u` (2-jet of `u`), so
   `div(JH) = -Δ_{g_u} θ` is explicit in the 4-jet; Legendre: `tr(g⁻¹ηg⁻¹η) = |η|²_g`.
 
+## Scalar equation: progress and roadmap (2026-11-11)
+
+Done (axiom-clean):
+- `Scalar/Graph.lean`: `F_u = Ψ(y, Du)` is a Lagrangian immersion for any `Ψ` with `Ψ*ω₀ = ω_can`;
+  `DΨ` injective; the velocity of a moving graph is vertical and has Hamiltonian potential `∂ₜu`
+  (`inner_J_time_fderiv_graphFu`). Hence the scalar equation is `∂ₜu = −div(JH)[F_u]` (sign checked:
+  `(∂ₜF)^⊥ = −J∇u_t`, flow wants `J∇h`).
+- `Scalar/Pointwise.lean`: basis-free immersion geometry as explicit functions of jets (`gOf`, `ginvOf`, `trOf`,
+  `perpOf`, `HOf`, `PotOf`); `meanCurv`, `flowPot = div(JH)`, `flowVel = J∇div(JH)` for maps `E → V`;
+  `flowPot X y = PotOf (DX) (D²X) (D³X)`; `HOfP` smooth where `DX` injective. Lean hazard solved:
+  second/third-derivative types must be taken from `fderiv` (`Hess`, `Hess3` via `type_of%`); a written
+  `E →L E →L V` carries the TVS topology and breaks `HasFDerivAt.comp`.
+- `Scalar/Invariance.lean`, `Scalar/Reparam.lean`: frame-invariance of the trace, `perp` and `H`;
+  `meanCurv`, `flowPot`, `flowVel` commute with reparametrization `X ↦ X ∘ τ`. So the flow velocity is
+  well defined on a manifold, computed in any chart.
+
+Next, in order:
+1. Smoothness of `PotOf` in `(L, Q, R)` (so `flowPot X` is smooth; removes `hpot` from `flowVel_comp`).
+2. Jets of `F_u`: `D^k F_u(y) = Φ_k(y, Du, …, D^{k+1}u)` with `Φ_k` smooth, so that
+   `−flowPot(F_u)(y) = Pjet(y, Du, D²u, D³u, D⁴u)`, smooth on `{(y, Du) ∈ U}`.
+3. Principal part: `Pjet` is affine in the 4-jet with coefficient `−g_u^{ij} g_u^{kl}`
+   (via `⟨J DΨ(0, ζ), DF_u a⟩ = ζ(a)`); Legendre `tr(g⁻¹ηg⁻¹η) = |η|²_g`.
+4. Covariant jets: MM's `fderiv_chartRd_eq` (`D(chart reading of ∇^iS) = slotIns(∇^{i+1}S) + kerL`) turns
+   chart readings of covariant jets into coordinate jets; with `chartPsi_compat` and `flowPot_comp`, define
+   `EquationData.F(x, ζ)` in the chart at `x` and prove smoothness in `trivAt x₀`.
+5. MM Theorems A/B; Claim 3.3 (tangential reparametrization via DifferentialGeometry flows); assembly.
+
