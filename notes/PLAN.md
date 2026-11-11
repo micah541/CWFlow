@@ -93,12 +93,26 @@ Revised route (2026-11-11): no intrinsic forms on `T*L` are needed.
   flow (DifferentialGeometry), time-dependent flow `psi` jointly smooth with `∂ₜψ = f(t, ψ)`; variational equation
   from symmetry of second derivatives (`hasDerivAt_spatial_fderiv`); `moser_flow`: Moser condition along a trajectory
   on `[0, 1]` ⟹ `(ψ₁*Ω₁)(x) = Ω₀(x)`; `psi_fixed` (zeros of `f` are fixed), `exists_nhds_psi_mem` (tube lemma).
-- Next: chart-level Weinstein theorem: cut off the Moser field (`χ · X_t`, `χ = 1` on `[-δ, 1+δ] × N₁`), apply
-  `moser_flow` near `K × {0}`, set `Ψ = Φ₀ ∘ ψ₁`; then naturality/gluing on `T*L`.
-- Next: (iii) the flow of `X_t` up to `t = 1` near the zero section, with its variational equation; then
-  `pullback_const_alt` + `moser_condition` give `Φ = Φ₀ ∘ ψ₁`, `Φ*ω₀ = ω_can`. Old next-item text follows.
-- (superseded) the Moser field `X_t = −Ω_t⁻¹β` near the zero section
-  (Ω_t = ω_can there; invertibility is open), smooth in `(t, p)`; (iii) the flow.
+- **Interface for the almost Kähler case (2026-11-11).** Everything downstream of Weinstein uses only
+  `IsLocalWeinstein Ω F U Ψ` (`Weinstein/Interface.lean`). Here `Ω` is an arbitrary field of 2-forms on the target
+  chart `V`, `U ⊆ E × E*` is open, `Ψ` is smooth, `Ψ(x, 0) = F x`, and `Ψ*Ω = ω_can`. The existence proof splits
+  into two parts.
+  (1) Target-specific: a first guess `Φ₀` and a primitive `β` of `Φ₀*Ω − ω_can` vanishing on the zero section. For
+      `ℂⁿ` these are `Phi0`, `beta` with `A = liftA F`. For almost Kähler they are the exponential map plus a
+      fibrewise homotopy operator.
+  (2) Target-independent: `Moser/Theorem.lean` and `Weinstein/Existence.lean`.
+  The scalar equation should likewise be stated for an abstract operator, with `ℂⁿ` as the first instance.
+- `CWFlow/Moser/Theorem.lean`: `exists_moser_map`, Moser's relative theorem on a finite-dimensional `W`. Take `λ, β`
+  smooth on open `O`, and compact `K ⊆ O` with `β = 0`, `dβ = 0` and `ι dλ` injective on `K`. Then there are an
+  open `U ⊇ K` and a smooth `ψ` fixing the zeros of `β`, with `ψ(U) ⊆ O` and `ψ*(dλ + dβ) = dλ` on `U`. Proof: tube
+  lemma, cutoff `χ X_t` (DifferentialGeometry `exists_bump_one_on`, `contDiff_cutoff_smul`), then `moser_flow` and
+  `moser_condition_exact`.
+- `CWFlow/Weinstein/Existence.lean`: `lamCan`, `dλ_can = ω_can` (`extDeriv_lamCan`), nondegeneracy, and
+  `exists_isLocalWeinstein`, the target-independent Weinstein step from `(Φ₀, β)`.
+- `CWFlow/Weinstein/Cn.lean`: `exists_isLocalWeinstein_Cn`. A smooth Lagrangian immersion `F` on an open `S ⊆ E` has a
+  local Weinstein map for `ω₀` over any compact `K ⊆ S`. Not necessarily injective.
+- Next: naturality/gluing on `T*L` (the chart-level maps agree on overlaps, via ODE uniqueness), immersion geometry
+  on closed `L`, the scalar equation, Claim 3.3, assembly.
 - Globalization: DifferentialGeometry has smooth flows of time-dependent fields on compact boundaryless manifolds
   (`global_flow_jointContMDiffOn_on_closed_manifold`, short time); Moser needs time 1 near the zero section of the
   noncompact `T*L` — plan: cut off `X_t` and use that `X_t = 0` on the zero section (fixed points) for uniform time.
