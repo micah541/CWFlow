@@ -21,3 +21,4 @@ import CWFlow.Scalar.Pointwise
 import CWFlow.Scalar.Invariance
 import CWFlow.Scalar.Reparam
 import CWFlow.Scalar.Smooth
+import CWFlow.Scalar.Locality
