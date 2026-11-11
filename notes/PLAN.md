@@ -129,7 +129,9 @@ Revised route (2026-11-11): no intrinsic forms on `T*L` are needed.
   each chart. They are compatible: `chartPsi w ∘ cotLift (transition z w) = chartPsi z` wherever both sides are
   defined (`chartPsi_compat`, via `moserCurve_transfer` + `T2Space`). This is the global immersed Weinstein theorem
   on `T*M`, stated as a cocycle of chart maps; no Mathlib bundle structure on `T*M` is needed.
-- Next: (a) derive `IsLagImmersion` from intrinsic hypotheses (`ContMDiff`, injective `mfderiv`, `F*ω₀ = 0`);
+- `CWFlow/Weinstein/Intrinsic.lean`: `weinstein_global_of_mfderiv` (hypotheses `ContMDiff F`, injective `mfderiv`,
+  `ω₀(mfderiv F u, mfderiv F w) = 0`).
+- Next:
   (b) scalar equation: for `u : M → ℝ` with `du` small, `F_u(x) = chartPsi z (φ_z x, D(u ∘ φ_z⁻¹))` for any chart
   with the point in `chartDom` (independent of `z` by compatibility; finitely many charts with uniform thickness on
   compact `M`); then `div(JH)[F_u]` as a function of covariant jets in MM's `EquationData`; Claim 3.3; assembly.
