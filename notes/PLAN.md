@@ -139,3 +139,19 @@ Revised route (2026-11-11): no intrinsic forms on `T*L` are needed.
 - Globalization: DifferentialGeometry has smooth flows of time-dependent fields on compact boundaryless manifolds
   (`global_flow_jointContMDiffOn_on_closed_manifold`, short time); Moser needs time 1 near the zero section of the
   noncompact `T*L` — plan: cut off `X_t` and use that `X_t = 0` on the zero section (fixed points) for uniform time.
+
+## Scalar equation: MM interface notes (2026-11-11)
+
+- MM (`ShortTime.exists_solution`, `solution_unique`) needs `EquationData I M 0 0 2`: a nonlinearity
+  `F t x ζ` of the *covariant* 4-jet `ζ = (u, ∇u, ..., ∇⁴u)(x)` (Levi-Civita of a background
+  `SmoothRiemannianMetric g`), smooth in the trivialisations `trivAt` (`localRep`), on a relatively
+  open domain, plus parabolicity (Legendre) at the initial datum. `MMData` (`ShortTime/MM/Data.lean`)
+  is the worked scalar example (coordinate frames `coordFrame`/`coordCoframe`, contraction `frameSum`).
+- Our operator `u ↦ div(JH)[F_u]`, `F_u = chartPsi z (φ_z x, D(u∘φ_z⁻¹))`, is natural in chart partials.
+  Needed: the triangular linear correspondence coordinate jets ↔ covariant jets in a chart,
+  `D(∇^i u) = P(∇^{i+1}u) + Q(∇^i u)` (Christoffel term). MM has the Euclidean recursion bounds
+  (`ShortTime/Analysis/JetRecursion.lean`), but probably not the exact inverse formula; check
+  `Nonlinear/FibreMapChart.lean` before writing it.
+- Route for `div(JH)`: `JH = ∇θ` up to sign, `θ = arg det_ℂ DF_u` (2-jet of `u`), so
+  `div(JH) = -Δ_{g_u} θ` is explicit in the 4-jet; Legendre: `tr(g⁻¹ηg⁻¹η) = |η|²_g`.
+
