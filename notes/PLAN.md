@@ -123,10 +123,16 @@ Revised route (2026-11-11): no intrinsic forms on `T*L` are needed.
 - `CWFlow/Weinstein/Glue.lean`: cotangent lift `cotLift τ (y, η) = (τ y, η ∘ (Dτ)⁻¹)`: smooth, invertible derivative,
   preserves `λ_can`. Naturality of `liftA`, `Φ₀`, `ℓ`, `β` under `F₁ = F₂ ∘ τ`.
 - `CWFlow/Weinstein/Overlap.lean`: `weinsteinMap_natural`, `Ψ₂ ∘ cotLift τ = Ψ₁` along Moser curves over the overlap.
-- Next: global Weinstein map on `M` (closed manifold, charts `chartAt E z`). `W(x, ξ) = Ψ_z(coords_z(x, ξ))` for any
-  chart `z` in which the Moser curve exists; well defined by `moserCurve_transfer` (closure condition from `T2Space
-  M`); smooth and symplectic in every chart; `W(x, 0) = F x`. Covectors at `x` are in `chartAt x` coordinates, matching
-  Mathlib's `TangentSpace` and `mfderiv`. Then the scalar equation, Claim 3.3, assembly.
+- `CWFlow/Weinstein/Global.lean`: `weinstein_global`. Let `M` be Hausdorff and modelled on `E`, with charts
+  `extChartAt 𝓘(ℝ, E) z`, and let `F` be a Lagrangian immersion given chartwise (`IsLagImmersion`). Then the
+  canonical chart maps `chartPsi z` are local Weinstein maps for `ω₀` on open sets containing the zero section of
+  each chart. They are compatible: `chartPsi w ∘ cotLift (transition z w) = chartPsi z` wherever both sides are
+  defined (`chartPsi_compat`, via `moserCurve_transfer` + `T2Space`). This is the global immersed Weinstein theorem
+  on `T*M`, stated as a cocycle of chart maps; no Mathlib bundle structure on `T*M` is needed.
+- Next: (a) derive `IsLagImmersion` from intrinsic hypotheses (`ContMDiff`, injective `mfderiv`, `F*ω₀ = 0`);
+  (b) scalar equation: for `u : M → ℝ` with `du` small, `F_u(x) = chartPsi z (φ_z x, D(u ∘ φ_z⁻¹))` for any chart
+  with the point in `chartDom` (independent of `z` by compatibility; finitely many charts with uniform thickness on
+  compact `M`); then `div(JH)[F_u]` as a function of covariant jets in MM's `EquationData`; Claim 3.3; assembly.
 
 - Globalization: DifferentialGeometry has smooth flows of time-dependent fields on compact boundaryless manifolds
   (`global_flow_jointContMDiffOn_on_closed_manifold`, short time); Moser needs time 1 near the zero section of the

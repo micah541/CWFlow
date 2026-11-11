@@ -14,3 +14,4 @@ import CWFlow.Weinstein.Existence
 import CWFlow.Weinstein.Cn
 import CWFlow.Weinstein.Glue
 import CWFlow.Weinstein.Overlap
+import CWFlow.Weinstein.Global
