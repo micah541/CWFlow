@@ -37,9 +37,20 @@ hom bundle `Hom(TL, ℝ)` (`ContMDiffVectorBundle.continuousLinearMap`, `Bundle.
 fibre coordinate change is `ξ ↦ ξ ∘ (Dφ)⁻¹`. The coordinate files are stated for a fibre type `G` (here `G = E*`)
 and a general lift `A`; the cotangent case is `A = liftA F` (`Weinstein/Lift.lean`, `A_x = DF_x ∘ g_x⁻¹`), for
 which `λ_A = λ_can` (`lamA_liftA`) and `dλ_can` is nondegenerate (`nondeg_of_lift`).
-Remaining: (1) chart lemmas for `T*L` (the analogue of DifferentialGeometry's `TangentChart.lean`), intrinsic
-`Φ₀`, `λ_can`, `β` on `T*L` and their chart expressions; (2) the global Moser field and flow (cutoff in a compact
-disc bundle, `X_t = 0` on the zero section); (3) the variational equation in charts for `pullback_const_alt`.
+Revised route (2026-11-11): no intrinsic forms on `T*L` are needed.
+(a) **Euclidean Moser flow** (`Moser/Flow.lean`, next). For `f : ℝ → W → W` smooth, cut off in time and space,
+    autonomize on `ℝ × W` with field `(1, f)`; DifferentialGeometry's
+    `exists_globalIntegralCurve_of_hasCompactSupport_sub_const` gives global integral curves, `curveAtDiffeomorph`
+    smoothness of `ψ_t` in `x`, and `variationalEquation_spatialDerivative_of_contDiff` jointly smooth local flows
+    `φ_h` from any time `t` with the variational equation. Moser identity: `g(t) = (ψ_t*Ω_t)(x)(v, w)` satisfies
+    `g(t+h) = (φ_h*Ω_{t+h})(ψ_t x)(Dψ_t v, Dψ_t w)` (uniqueness, chain rule), so `g'(t)` is
+    `hasDerivAt_pullback_alt` at `ψ_t x`, which vanishes under the Moser condition along the trajectory.
+(b) **One chart per trajectory.** `X_t = 0` on the zero section, so for `ξ` small (uniformly over a compact set of
+    base points) the trajectory stays in one chart up to `t = 1`, where the cutoff is `1`; being Lagrangian is
+    chart-local, so (a) in that chart gives `(Φ₀ ∘ ψ₁)*ω₀ = ω_can`.
+(c) **Naturality and gluing.** Under `(x, ξ) ↦ (φ x, ξ ∘ (Dφ)⁻¹)` the coordinate `Φ₀`, `λ_can`, `ℓ`, `β`, `X_t`
+    transform naturally (`extDeriv_pullback`); with ODE uniqueness, `Ψ = Φ₀ ∘ ψ₁` is well defined on a
+    neighbourhood of the zero section of `T*L` (Mathlib hom-bundle charts, `hom_chart`).
 
 ## Status
 
