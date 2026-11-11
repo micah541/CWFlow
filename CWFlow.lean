@@ -22,3 +22,5 @@ import CWFlow.Scalar.Invariance
 import CWFlow.Scalar.Reparam
 import CWFlow.Scalar.Smooth
 import CWFlow.Scalar.Locality
+import CWFlow.Scalar.Multilinear
+import CWFlow.Scalar.Flat
