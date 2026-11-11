@@ -20,3 +20,4 @@ import CWFlow.Scalar.Graph
 import CWFlow.Scalar.Pointwise
 import CWFlow.Scalar.Invariance
 import CWFlow.Scalar.Reparam
+import CWFlow.Scalar.Smooth
