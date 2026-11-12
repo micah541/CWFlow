@@ -27,3 +27,4 @@ import CWFlow.Scalar.Flat
 import CWFlow.Scalar.TaylorComp
 import CWFlow.Scalar.JetFunction
 import CWFlow.Scalar.Principal
+import CWFlow.Flow.Reparam
