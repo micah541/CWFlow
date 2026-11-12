@@ -202,7 +202,8 @@ Next, in order:
   `Ef := Σ ρ_z · (g_z)⁻¹`, `b := Σ ρ_z · F_z(·, ζ with top slot 0)`. Chart independence is needed only on realizable
   jets (from `chartPsi_compat`, `flowPot_comp`).
 - Pieces: A jet recursion (300–450 lines); B chart instantiation (200–300); C Pjet top-affine + principal pairing
-  + positivity (300–400; `Scalar/Principal.lean`); D jet chart-change smoothness (100–150); E atlas/partition of unity,
+  + positivity (DONE e5ec3de: `Pjet_add_top`, `cometric_symm`, `cometric_pos` in `Scalar/Principal.lean`; remaining: match
+  `tr_g tr_g` with MM's `frameSum` of `Ef = g⁻¹`); D jet chart-change smoothness (100–150); E atlas/partition of unity,
   `dom`, `Ef_smooth`, `b_smooth` (400–600); F realizable identity, `IsSolution` equivalence (200–300).
 - Claim 3.3: DG `exists_diffeomorph_flow_on_centered_interval` gives χ_t (diffeos, joint smoothness, inverse family,
   `HasMFDerivAt` time derivative); missing only the chain rule for `∂ₜ F(t, χ_t x)` (`Flow/Reparam.lean`, in progress).
