@@ -187,3 +187,23 @@ Next, in order:
    `EquationData.F(x, ζ)` in the chart at `x` and prove smoothness in `trivAt x₀`.
 5. MM Theorems A/B; Claim 3.3 (tangential reparametrization via DifferentialGeometry flows); assembly.
 
+## Step 2 design: `MMData I M 2` by partition-of-unity gluing (2026-11-11, from an API survey of MM)
+
+- Target: `mantegazza_martinazzi` (MM `MM/Main.lean:48`): existence, uniqueness among ALL solutions, continuous
+  dependence. MM proves the Legendre condition itself (rearrangement `MMData.rearranged`), so we supply only
+  `Ef` (positive definite symmetric forms on covectors) and `b` (lower order), with smoothness in `trivAt x₀`.
+- MM fibres: `TensorRSSpace 0 k I x` = all (not symmetric) multilinear tensors; `covJet` puts the new slot first;
+  `trivJet x₀ y (covJet u y) k = chartRd g x₀ (iteratedCovGrad g 0 0 k u) (extChartAt I x₀ y)`.
+- Only first-order exact recursion exists (`fderiv_chartRd_eq`, `FibreMapChart.lean:142`): on a patch,
+  `D(chartRd ∇^a S) = slotIns(chartRd ∇^{a+1} S) + kerL(chartRd ∇^a S)`. We need the exact iterate
+  (`Scalar/JetRec.lean`, in progress): `∂ⁿ(u ∘ φ⁻¹) = ∇ⁿu + lower`, explicit, linear, smooth.
+- Well-definedness on non-realizable jets: choose finitely many patches `z` (MM `exists_chart_patch`) and a
+  smooth partition of unity `ρ_z`; `F_z(y, ζ) := Pjet(chartPsi z)(chart z y, σ₄ Λ_z(y) ζ)`;
+  `Ef := Σ ρ_z · (g_z)⁻¹`, `b := Σ ρ_z · F_z(·, ζ with top slot 0)`. Chart independence is needed only on realizable
+  jets (from `chartPsi_compat`, `flowPot_comp`).
+- Pieces: A jet recursion (300–450 lines); B chart instantiation (200–300); C Pjet top-affine + principal pairing
+  + positivity (300–400; `Scalar/Principal.lean`); D jet chart-change smoothness (100–150); E atlas/partition of unity,
+  `dom`, `Ef_smooth`, `b_smooth` (400–600); F realizable identity, `IsSolution` equivalence (200–300).
+- Claim 3.3: DG `exists_diffeomorph_flow_on_centered_interval` gives χ_t (diffeos, joint smoothness, inverse family,
+  `HasMFDerivAt` time derivative); missing only the chain rule for `∂ₜ F(t, χ_t x)` (`Flow/Reparam.lean`, in progress).
+
