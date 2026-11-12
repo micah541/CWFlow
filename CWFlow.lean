@@ -26,3 +26,4 @@ import CWFlow.Scalar.Multilinear
 import CWFlow.Scalar.Flat
 import CWFlow.Scalar.TaylorComp
 import CWFlow.Scalar.JetFunction
+import CWFlow.Scalar.Principal
