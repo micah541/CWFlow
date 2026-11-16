@@ -206,6 +206,149 @@ Next, in order:
   + positivity (DONE e5ec3de: `Pjet_add_top`, `cometric_symm`, `cometric_pos` in `Scalar/Principal.lean`; remaining: match
   `tr_g tr_g` with MM's `frameSum` of `Ef = g⁻¹`); D jet chart-change smoothness (100–150); E atlas/partition of unity,
   `dom`, `Ef_smooth`, `b_smooth` (400–600); F realizable identity, `IsSolution` equivalence (200–300).
-- Claim 3.3: DG `exists_diffeomorph_flow_on_centered_interval` gives χ_t (diffeos, joint smoothness, inverse family,
+- Refinement (2026-11-12):
+  - B `Bridge/ChartJet.lean`: `coordJet g α y v` (coordinate 4-jet from covariant chart readings, via `jetLam` with
+    `slotIns`/`kerL g α · (patchB α)`), `jetOf_scalRd` on `patchΩ α`, `coordJet_eq_addTop`, `topRead`.
+  - C' `Bridge/Contract.lean`: `cometricAt α x L` (symmetrized, on `T*_x`), `lam (frameSum 2 (cometricAt…) ζ) =
+    −tr tr (rd4 ζ)![a,c,b,d]` (MM pairs slots (0,1),(2,3); `Pjet_add_top` pairs (0,3),(1,2), so the chart operator
+    uses the top slot permutation `σ T m = T ![m0, m3, m1, m2]`, harmless on realizable (symmetric) jets).
+  - G DONE `Bridge/GraphChart.lean`: chart graphs of `df` over `F`, Weinstein compatibility of the graphs,
+    chart independence of `div(JH)` on graphs (`flowPot_chartGraph_transition`), `neg_flowPot_chartGraph`.
+  - E: `Ef := Σ ρ_i cometricAt α_i x L_i` (finite partition of unity subordinate to chart patches, `ρ_i ≥ 0`),
+    `b := Σ ρ_i F_i(x, zeroTop ζ)`, `dom x := {ζ | ∀ i, x ∈ tsupport ρ_i → (φ_i x, 1-jet) ∈ chartDom α_i}`.
+    Realizable identity only needs the cometrics equal on realizable jets (`apply_ginvOf_comp`).
+- **Bridge DONE (2026-11-12, uncommitted, axiom-clean, each file compiled with `scripts/compile1.sh`).**
+  - `Bridge/Defs.lean`, `Fields.lean`, `Smooth.lean`, `Data.lean`: `cwData g hJi hJJ hF : MMData 𝓘(ℝ, E) M 2`
+    (`T₀ = 1`, `dom = mmDom`, `E_1 = E_2 = mmEf`, `b = mmb`). `injective_LOf`: `DF` of a jet is injective wherever the
+    1-jet lies in the Weinstein domain, with no symmetry of the second-order part. Top slot permutation is
+    `permTop = domDomCongr σ4` (`T ↦ T ![m0, m3, m1, m2]`).
+  - `Scalar/Symm4.lean`: `iteratedFDeriv_four_perm` (`D⁴w ![m0, m3, m1, m2] = D⁴w m`; Mathlib has no
+    `iteratedFDeriv_comp_perm`).
+  - `Bridge/Realizable.lean`: `lam_cwData_F`: for a function `u` whose covariant 4-jet at `x` lies in `mmDom`,
+    `lam x (cwData.F t x (covJet u x)) = −flowPot J (chartGraph (fnOf g u) α) (chart α x)` for every chart `α` with
+    `x ∈ patchU α` and good jet. Ingredients: `cJet_covJet`, `Fi_covJet`, `flowPot_chart_indep`,
+    `cometricAt_covJet_indep`, `mmEf_covJet`, `lam_frameSum_cometricAt_eq`.
+  - **Lean hazard (cost an evening and crashed the machine).** `jetLam P Q 4 y` is a recursion at a numeral. For
+    `⇑(jetLam P Q 4 y) a =?= ⇑(jetLam P Q 4 y) b` (and under `+`), the unifier and the kernel unfold the map before
+    comparing `a` and `b`; the kernel went past 7 GB in `coordJet_eq_addTop`. `ChartJet.lean` now uses the plain
+    definitions `lamJ`, `topJ`, `zeroLast`, with lemmas for a variable order `n` that are syntactically the needed
+    statements at `n = 4`. Never `unfold`/`simp`/`show` through `coordJet`, `lamJ`, `jetLam` downstream.
+    `scripts/compile1.sh` caps Lean at `LEAN_MEM_MB` (default 5000; imports alone take 3.3 GB).
+  - `Bridge/Existence.lean`: `exists_scalar_solution` (datum `u = 0`, `covJet_zero_mem_mmDom`),
+    `scalar_solution_unique`, and `hasDerivWithinAt_fnOf`: a solution of `cwData` satisfies
+    `∂ₜ u(t, x) = −flowPot J (chartGraph (fnOf (u t)) α) (chart α x)` in every good chart.
+- Next: the geometric statement. From a scalar solution `u`: the family `F_t = chartPsi α (φ_α x, D(u_t ∘ φ_α⁻¹))`
+  is well defined on `M` (chart compatibility), a Lagrangian immersion, with normal velocity `J∇div(JH)`
+  (`Flow/Tangential.lean`); Claim 3.3 removes the tangential part (`Flow/Reparam.lean`); then uniqueness of the
+  flow of immersions from `scalar_solution_unique`.
+- Claim 3.3: DG `seeley_time_extend` (BoundaryExtension/SeeleyTimeExtension.lean) extends the tangential field
+  from `[0,T] × M` to `ℝ × M`; then DG `exists_diffeomorph_flow_on_centered_interval` gives χ_t (diffeos, joint smoothness, inverse family,
   `HasMFDerivAt` time derivative); chain rule for `∂ₜ F(t, χ_t x)` DONE (`Flow/Reparam.lean`: `exists_reparam_flow`, `hasDerivAt_comp_curve`).
 
+
+## Geometric statement: existence DONE (2026-11-13)
+
+All compiled file by file (5 GB cap), no `sorry`; `#print axioms exists_flow` clean.
+- `Flow/GraphImm.lean`: `graphImm f : M → V` (chart graphs glued), `graphImm_eq`, `isLagImmersion_graphImm`,
+  `graphImm_zero`.
+- `Scalar/GraphTime.lean` (Sonnet): one-sided time derivatives of `w` smooth on `Icc 0 T ×ˢ U` (`dtW`, mixed partials,
+  `fderivWithin_prod_apply`).
+- `Flow/Velocity.lean`: `contDiffOn_wOf`, `isLagImmersion_solution`, `hasDerivWithinAt_graphImm`, `graphVel_eq`.
+- `Flow/TanAlgebra.lean` (Sonnet): `tanPart` algebra and smoothness, `flowVel_congr_of_eventuallyEq`.
+- `Flow/JointFamily.lean`: `contDiffOn_famRep` (the family is jointly smooth in each chart).
+- `Flow/TanField.lean`: `eRep` (minus the tangential coordinates), `eRep_transition`, `tanField`,
+  `contMDiffOn_tanField` (smooth section of `TM` over `Icc 0 T × M`).
+- `Flow/DiffeoChart.lean` (Sonnet): a diffeomorphism read in charts; `isLagImmersion_comp_diffeo`.
+- `Flow/FlowExistence.lean`: `exists_flow`: `∃ T > 0, ∃ Φ, Φ 0 = F ∧ (∀ t ∈ Icc 0 T, IsLagImmersion E J (Φ t)) ∧`
+  `∂ₜΦ = flowVel J (chartRep (Φ t) z)` in every chart (one-sided at the endpoints). Hypothesis
+  `finrank V = 2 * finrank E`; a background metric `g` is an argument (only used to run MM).
+- Build note: DG's `SeeleyTimeExtension` and 10 modules it imports had no `.olean` in the shared package; compiled
+  them one by one with `lean -o` from the package directory (scratchpad `dgbuild.sh`); a `lake build` will redo them.
+
+Added later the same day:
+- `exists_flow` now includes joint smoothness of `Φ` on `Icc 0 T ×ˢ univ` (`contMDiffOn_reparam`). Note: this file
+  takes ~7 min to compile since that lemma was added (not profiled).
+- `Flow/InducedMetric.lean`: `exists_inducedMetric` (the metric `⟨DF·, DF·⟩`, via DG `smoothMetric_of_localCoeff`).
+- `Flow/Main.lean`: **`exists_flow_of_immersion`**, the same statement with no background metric and no
+  `CompleteSpace E` hypothesis. Remaining instance hypotheses: `NeZero (finrank ℝ E)`, `SigmaCompactSpace M`
+  (both automatic for a closed manifold of positive dimension, kept because MM asks for them).
+- DG modules compiled singly need the package options: `-DmaxSynthPendingDepth=3 -DautoImplicit=false`
+  (scratchpad `dginner.sh`); `Geometry/Metric/Construction/{Existence,SmoothMetricFromCoefficients}` were added.
+
+Still open: **uniqueness of the flow of immersions.** The velocity is normal, so the natural statement is literal
+uniqueness: two jointly smooth families of Lagrangian immersions on `[0,T]` with the same initial `F` and
+`∂ₜΦ = J∇div(JH)[Φ_t]` agree. Route (Chen–Warren): (1) for short time `Φ_t` lifts through the chart Weinstein maps
+to a section-like submanifold of `T*M` near the zero section; (2) after a time-dependent reparametrization it is
+the graph of a closed 1-form, exact because the deformation is Hamiltonian; (3) the potential solves the scalar
+equation, so `scalar_solution_unique` applies; (4) undo the reparametrization (ODE uniqueness for `χ`), and extend
+from short time to `[0,T]` by a continuity argument. Steps (1)–(2) are new formalization (lifting, exactness) and
+are the bulk of the work; the statement should be agreed with the user first.
+
+## Uniqueness of the flow of immersions (started 2026-11-13; user: graph version first, then literal)
+
+Statement (literal): two `IsFlow E J T Φ` (`Flow/GraphUnique.lean`) with `Φ 0 = F` agree on `[0, T]`.
+
+1. **Graph version** (`Flow/GraphUnique.lean`). If `Φ_t ∘ ψ_t = graphImm (fnOf (u t))` with `u` an MM solution and
+   `ψ` jointly smooth, `ψ_0 = id`, then `ψ` solves the transport equation `∂ₜψ + Dψ(tanField) = 0`
+   (`fderivWithin_psiRep_eRep`: differentiate, use invariance of `flowVel` and injectivity of `DΦ_t`), hence
+   `ψ_t ∘ χ_t = id` for the flow `χ` of `tanField` (`psi_comp_chi`; a curve with zero chart derivative is constant)
+   and `Φ_t = G_t ∘ χ_t` (`flow_eq_graph_reparam`). Two such flows agree (`flow_unique_of_graph`,
+   `scalar_solution_unique` + `tanField_congr`). No bijectivity of `ψ_t` is assumed: it follows.
+2. **Literal version: every flow is such a graph for a short time.** Plan, per patch chart `i`:
+   (a) gauge by the inverse function theorem: solve `Φ_t(φ_i⁻¹ z) = Ψ_i(y, ξ)` for `(z, ξ)` near `(y, 0)`; the
+       derivative `(DΦ_t, −D_ξΨ_i)` is invertible at `t = 0` (tangent plus vertical). Time extension of `Φ` in a
+       chart: DG `borel_interval_extend_param`. Patching in `y` and across charts by uniqueness of lifts
+       (`Flow/LiftTopology.lean`: `eqOn_of_lift_of_locallyInjective`, tube lemma), `chartPsi_compat`.
+       Output: `ψ_t(x) = φ_i⁻¹ z_i`, and `ξ_i(t, y)` with `Φ_t(ψ_t x) = Ψ_i(φ_i x, ξ_i)`.
+   (b) `∂ₜξ = −D flowPot[Γ_t]`, `Γ_t = Φ_t ∘ ψ_t`: `Γ` moves by `flowVel` plus a tangential vector, and a vertical
+       vector tangent to a Lagrangian graph vanishes (`Flow/Tangential.lean` is already stated for general `H`).
+   (c) `f_t = −∫₀ᵗ flowPot[Γ_s] ds`; joint smoothness by Mathlib's parametric primitive after extension and cutoff;
+       `Df_t = ξ_t` since both sides have the same time derivative (mixed partials) and vanish at `t = 0`.
+   (d) package `f` as `u : ℝ → SmoothCcTensor g 0 0`, `IsSolution` on `[0, δ]` (jets in `mmDom` by the tube lemma).
+   (e) continuity argument in time (restart at `sup` of the agreement set; needs existence data at `Φ_{t*}`).
+
+Status 2026-11-13 (all compiled, axioms `propext, Classical.choice, Quot.sound`; uncommitted):
+- (a) done. `Flow/Gauge.lean` `exists_local_gauge` (one chart, Euclidean); `Flow/GlobalGauge.lean`
+  `exists_global_gauge`: uniform `δ`, global jointly smooth `ψ`, `ψ_0 = id`, and for every `x` a chart `α`, open
+  `B ∋ φ_α x`, smooth `ξ` on `[0, δ] × B`, `ξ(0, ·) = 0`, `Φ_t(ψ_t(φ_α⁻¹ y)) = chartPsi α (y, ξ(t, y))`.
+  Overlaps agree by `eqOn_of_locally_unique` on curves `(s, p, η) ∈ ℝ × M × E*` and `chartPsi_compat`.
+- (b) done. `Flow/GaugeEvolution.lean` `dtW_gauge_eq`: `dtW ξ T (t, y) a = −D(flowPot J (Ψ(·, ξ(t, ·)))) y a`
+  (pairing `⟨J ·, DΓ_t a⟩` of vertical vector, flow velocity, tangent vector). Also `IsFlow.mono`.
+- Next (c): global `P_s(x) = flowPot J (chartRep (Φ_s ∘ ψ_s) x) (chart x x)` (chart independent by invariance of
+  `flowPot`), `f_t = −∫₀ᵗ P_s ds`; joint smoothness of `(s, y) ↦ flowPot (Ψ(·, ξ(s, ·))) y` on `[0, δ] × B`;
+  `D(chartRep f_t α) = ξ(t, ·)` on `B` by (b), FTC and differentiation under the integral; then
+  `Φ_t ∘ ψ_t = graphImm f_t` by `graphImm_eq`.
+- (d) needs, for `MM` `IsSolution`: `T ≤ D.T₀`, `JointlySmoothOn`, `jets_mem` (tube lemma from `f_0 = 0`),
+  `eqn` via `lam_cwData_F` (`Bridge/Realizable.lean`), and a constructor `M → ℝ` to `SmoothCcTensor g 0 0`.
+- (e) continuation in time: restart at the sup of the agreement set (Weinstein data of `Φ_{t*}`).
+- (c) analysis core done: `Flow/Potential.lean` (leaf file, Mathlib imports only, 19 s): `timePot θ (t, y) = −∫₀ᵗ θ`,
+  `hasDerivWithinAt_timePot` (`∂ₜ = −θ`), `hasFDerivAt_timePot` (`D_y = ξ` given `ξ(0) = 0`, `∂ₜξ = −D_yθ`),
+  `hasFDerivWithinAt_of_partial`, `contDiffOn_of_partial` (smooth partials on `[0, T] × B` ⇒ smooth; this avoids a
+  smooth parametric-integral theorem, which Mathlib does not have).
+  Still to do for (c): (c1) joint smoothness of `(s, y) ↦ flowPot J (Ψ(·, ξ(s, ·))) y` (iterate
+  `contDiffOn_slice_fderiv`, `contDiffAt_HOfP`, `contDiffAt_ginvOf`, as in `contDiffOn_flowPot`); (c2) chart assembly;
+  (c3) global `f_t` and `Φ_t ∘ ψ_t = graphImm f_t` (needs invariance of `flowPot` under transition maps).
+- (c) done (2026-11-13). `Scalar/PotFamily.lean` `contDiffOn_flowPot_family`; `Flow/GaugePotential.lean`
+  (`flowPotAt E J Φ s m`, `gaugePot E J Φ ψ t x = −∫₀ᵗ flowPotAt (ψ_s x)`, `flowPot_gaugeSec`, `gaugePot_chart`);
+  `Flow/GaugeGraph.lean` **`exists_gauge_graph`**: for a flow `Φ` from `F` there are `δ`, jointly smooth `ψ`
+  (`ψ_0 = id`) with `f_t = gaugePot E J Φ ψ t` jointly smooth, `∂ₜf_t = −flowPotAt E J Φ t (ψ_t x)`,
+  every point covered (`Covers`), and `Φ_t ∘ ψ_t = graphImm E J F f_t` on `[0, δ]`.
+- Remaining: (d) turn `f_t` into `u : ℝ → SmoothCcTensor g 0 0` with `fnOf g (u t) = f_t` and prove
+  `IsSolution` (then `flow_unique_of_graph` gives agreement on `[0, δ']`); (e) continuation in time.
+  Scoping of (d): `IsSolution` (`MM/ShortTime/Setting/Equation.lean:112`) needs `T ≤ D.T₀` (`cwData.T₀ = 1`),
+  `JointlySmoothOn g 0 0 (Icc 0 T) u` (`MM/ShortTime/Setting/Jet.lean:53`: `ContMDiffOn` of the total-space map on
+  `univ ×ˢ S`, note the order `M × ℝ`), `u 0 = u₀`, `jets_mem` (`mmDom g J F`, `Bridge/Data.lean`), and `eqn` in
+  the model fibre. Missing ingredient: a constructor from a smooth `f : M → ℝ` to `SmoothCcTensor g 0 0` with
+  `fnOf g u = f` (inverse of `lam`, `MM/ShortTime/MM/PairingBasis.lean:48`; `unitZeroSec`), jointly smooth in
+  time. The reverse-direction lemmas are in `Bridge/Realizable.lean` (`lam_cwData_F`, `mem_graphDom_of_good`,
+  `flowPot_chart_indep`) and `Flow/Velocity.lean` (`wOf`, `contDiffOn_wOf`).
+- (d), (e) done (2026-11-13). **`CWFlow.Bridge.flow_unique`** (`Flow/FlowUnique.lean`), axioms
+  `propext, Classical.choice, Quot.sound`: two `IsFlow E J T Φᵢ` with `Φ₁ 0 = Φ₂ 0` agree on `[0, T]`.
+  New files: `Bridge/ScalarTensor.lean` (`scalarTensor`, `scalarFam`, `jointlySmoothOn_scalarFam`; built on MM's
+  `unit00`), `Bridge/ScalarSolution.lean` (`isSolution_scalarFam`), `Flow/ShortUnique.lean`
+  (`flowPot_chartRep_comp`, `exists_time_graphDom`, `isSolution_gaugePot`, `flow_unique_short`),
+  `Flow/FlowUnique.lean` (`IsFlow.shift`, `flow_unique`).
+  Statement notes: it takes an auxiliary Riemannian metric `g` on `M` as an argument (only used to phrase the MM
+  equation) and `E`, `V` in one universe. Not yet done: full `lake build`, commit, paper/blueprint text.
+  Final statement without the auxiliary metric: **`CWFlow.flow_unique_of_immersion`** (`Flow/UniqueMain.lean`,
+  with a `#guard_msgs` axiom check), companion of `exists_flow_of_immersion`.
