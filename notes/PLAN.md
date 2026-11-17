@@ -352,3 +352,18 @@ Status 2026-11-13 (all compiled, axioms `propext, Classical.choice, Quot.sound`;
   equation) and `E`, `V` in one universe. Not yet done: full `lake build`, commit, paper/blueprint text.
   Final statement without the auxiliary metric: **`CWFlow.flow_unique_of_immersion`** (`Flow/UniqueMain.lean`,
   with a `#guard_msgs` axiom check), companion of `exists_flow_of_immersion`.
+
+## Self-shrinkers move by homothety (2026-11-16, uncommitted; each file compiled, axioms clean)
+
+Added for `../WhitneyFlow` (the explicit examples of `../Whitney` as solutions of the flow):
+- `Scalar/Scaling.lean`: `flowVel_smul` etc., the scaling law for the basis-free definitions.
+- `Scalar/LinearChange.lean`: invariance of `meanCurv`, `flowPot`, `flowVel`, `perpOf` under a linear
+  equivalence `A : E' ≃L[ℝ] E` between two different domain spaces.
+- `Flow/NormalFlow.lean`: **`exists_flow_of_normal_family`**, Claim 3.3 for an arbitrary family `G_t` of Lagrangian
+  immersions, smooth on `Icc 0 T × M` in charts, whose time derivative is `flowVel + tangent`: there are
+  diffeomorphisms `χ_t`, `χ_0 = id`, with `G_t ∘ χ_t` an `IsFlow`. (`FlowExistence.lean` has this only for the
+  graph family of a scalar solution; the new file repeats `TanField`/`FlowExistence` with `flowRep E G`.)
+- `Flow/Shrinker.lean`: `IsShrinker E J F c`, `shrinkRadius`, **`exists_homothetic_flow`**,
+  **`homothetic_flow_unique`**, `range_flow_of_shrinker`.
+- `Flow/LocalParam.lean`: `isLagImmersion_and_isShrinker_of_param`, from explicit local parametrizations to the
+  chart statements.

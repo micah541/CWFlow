@@ -65,3 +65,8 @@ import CWFlow.Bridge.ScalarSolution
 import CWFlow.Flow.ShortUnique
 import CWFlow.Flow.FlowUnique
 import CWFlow.Flow.UniqueMain
+import CWFlow.Scalar.Scaling
+import CWFlow.Flow.NormalFlow
+import CWFlow.Flow.Shrinker
+import CWFlow.Flow.LocalParam
+import CWFlow.Scalar.LinearChange
