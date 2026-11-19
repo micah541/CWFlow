@@ -1,0 +1,147 @@
+\newcommand{\etalchar}[1]{$^{#1}$}
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{EGBM{\etalchar{+}}15}
+
+\bibitem[Cho03]{Chou}
+Kai-Seng Chou, \emph{A blow-up criterion for the curve shortening flow by
+  surface diffusion}, Hokkaido Math. J. \textbf{32} (2003), no.~1, 1--19.
+  \MR{1962022}
+
+\bibitem[DKS02]{DKS}
+Gerhard Dziuk, Ernst Kuwert, and Reiner Sch\"{a}tzle, \emph{Evolution of
+  elastic curves in {$\Bbb R^n$}: existence and computation}, SIAM J. Math.
+  Anal. \textbf{33} (2002), no.~5, 1228--1245. \MR{1897710}
+
+\bibitem[EGBM{\etalchar{+}}15]{figure8}
+Maureen Edwards, Alexander Gerhardt-Bourke, James McCoy, Glen Wheeler, and
+  Valentina-Mira Wheeler, \emph{The shrinking figure eight and other solitons
+  for the curve diffusion flow}, J. Elasticity \textbf{119} (2015), no.~1-2,
+  191--211. \MR{3326189}
+
+\bibitem[EI05]{EscherIto}
+Joachim Escher and Kazuo Ito, \emph{Some dynamic properties of volume
+  preserving curvature driven flows}, Math. Ann. \textbf{333} (2005), no.~1,
+  213--230. \MR{2169834}
+
+\bibitem[EL78]{MR0495450}
+J.~Eells and L.~Lemaire, \emph{A report on harmonic maps}, Bull. London Math.
+  Soc. \textbf{10} (1978), no.~1, 1--68. \MR{495450}
+
+\bibitem[EM02]{EM}
+Y.~Eliashberg and N.~Mishachev, \emph{Introduction to the {$h$}-principle},
+  Graduate Studies in Mathematics, vol.~48, American Mathematical Society,
+  Providence, RI, 2002. \MR{1909245}
+
+\bibitem[EMP01]{graphicality}
+Charles~M. Elliott and Stanislaus Maier-Paape, \emph{Losing a graph with
+  surface diffusion}, Hokkaido Math. J. \textbf{30} (2001), no.~2, 297--305.
+  \MR{1844821}
+
+\bibitem[ES64]{MR0164306}
+James Eells, Jr. and J.~H. Sampson, \emph{Harmonic mappings of {R}iemannian
+  manifolds}, Amer. J. Math. \textbf{86} (1964), 109--160. \MR{164306}
+
+\bibitem[FFRS21]{MR4237368}
+Alberto Fiorenza, Maria~Rosaria Formica, Tom\'{a}\v{s}~G. Roskovec, and Filip
+  Soudsk\'{y}, \emph{Detailed proof of classical {G}agliardo-{N}irenberg
+  interpolation inequality with historical remarks}, Z. Anal. Anwend.
+  \textbf{40} (2021), no.~2, 217--236. \MR{4237368}
+
+\bibitem[Fif00]{Fife}
+Paul~C. Fife, \emph{Models for phase separation and their mathematics},
+  Electron. J. Differential Equations (2000), No. 48, 26. \MR{1772733}
+
+\bibitem[GI98]{GigaIto98}
+Yoshikazu Giga and Kazuo Ito, \emph{On pinching of curves moved by surface
+  diffusion}, Commun. Appl. Anal. \textbf{2} (1998), no.~3, 393--405.
+  \MR{1626705}
+
+\bibitem[GI99]{GigaIto99}
+\bysame, \emph{Loss of convexity of simple closed curves moved by surface
+  diffusion}, Topics in nonlinear analysis, Progr. Nonlinear Differential
+  Equations Appl., vol.~35, Birkh\"{a}user, Basel, 1999, pp.~305--320.
+  \MR{1725575}
+
+\bibitem[HL82]{HarveyLawson82}
+Reese Harvey and H.~Blaine Lawson, Jr., \emph{Calibrated geometries}, Acta
+  Math. \textbf{148} (1982), 47--157. \MR{666108}
+
+\bibitem[JLS11]{JLS}
+Dominic Joyce, Yng-Ing Lee, and Richard Schoen, \emph{On the existence of
+  {H}amiltonian stationary {L}agrangian submanifolds in symplectic manifolds},
+  Amer. J. Math. \textbf{133} (2011), no.~4, 1067--1092. \MR{2823871}
+
+\bibitem[Lee13]{Jack}
+John~M. Lee, \emph{Introduction to smooth manifolds}, second ed., Graduate
+  Texts in Mathematics, vol. 218, Springer, New York, 2013. \MR{2954043}
+
+\bibitem[Min95]{Minicozzi}
+William~P. Minicozzi, II, \emph{The {W}illmore functional on {L}agrangian tori:
+  its relation to area and existence of smooth minimizers}, J. Amer. Math. Soc.
+  \textbf{8} (1995), no.~4, 761--791. \MR{1311825}
+
+\bibitem[MM12]{MM}
+Carlo Mantegazza and Luca Martinazzi, \emph{A note on quasilinear parabolic
+  equations on manifolds}, Ann. Sc. Norm. Super. Pisa Cl. Sci. (5) \textbf{11}
+  (2012), no.~4, 857--874. \MR{3060703}
+
+\bibitem[MS17]{McDuffSalamon}
+Dusa McDuff and Dietmar Salamon, \emph{{Introduction to Symplectic Topology}},
+  Oxford University Press, 03 2017.
+
+\bibitem[MW06]{MicallefWolfson}
+M.~Micallef and J.~Wolfson, \emph{Area minimizers in a {$K3$} surface and
+  holomorphicity}, Geom. Funct. Anal. \textbf{16} (2006), no.~2, 437--452.
+  \MR{2231469}
+
+\bibitem[Oh93]{Oh1993}
+Yong-Geun Oh, \emph{Volume minimization of lagrngian submanifolds under
+  hamiltonian deformations.}, Mathematische Zeitschrift \textbf{212} (1993),
+  no.~2, 175--192.
+
+\bibitem[Pet06]{PP2}
+Peter Petersen, \emph{Riemannian geometry}, second ed., Graduate Texts in
+  Mathematics, vol. 171, Springer, New York, 2006. \MR{2243772}
+
+\bibitem[Pol96]{Polden}
+A~Polden, \emph{Curves and surfaces of least total curvature and fourth-order
+  flows. ph.d. dissertation}, Universität Tübingen, (1996).
+
+\bibitem[PW16]{ParkinsWheeler}
+Scott Parkins and Glen Wheeler, \emph{The polyharmonic heat flow of closed
+  plane curves}, J. Math. Anal. Appl. \textbf{439} (2016), no.~2, 608--633.
+  \MR{3475940}
+
+\bibitem[Sch13]{Sch2013}
+Lars Sch\"afer, \emph{On the \mbox{HSL}-flow}, Calc. Var. Partial Differential
+  Equations \textbf{46} (2013), no.~3, 311--323.
+
+\bibitem[Smo99]{Smoczyk99}
+Knut Smoczyk, \emph{Harnack inequality for the {L}agrangian mean curvature
+  flow}, Calc. Var. Partial Differential Equations \textbf{8} (1999), no.~3,
+  247--258. \MR{1688545}
+
+\bibitem[Sol13]{Solomon1}
+Jake~P. Solomon, \emph{The {C}alabi homomorphism, {L}agrangian paths and
+  special {L}agrangians}, Math. Ann. \textbf{357} (2013), no.~4, 1389--1424.
+  \MR{3124936}
+
+\bibitem[Wei71]{Weinstein}
+Alan Weinstein, \emph{Symplectic manifolds and their {L}agrangian
+  submanifolds}, Advances in Math. \textbf{6} (1971), 329--346. \MR{286137}
+
+\bibitem[Whe13]{Wheeler}
+Glen Wheeler, \emph{On the curve diffusion flow of closed plane curves}, Ann.
+  Mat. Pura Appl. (4) \textbf{192} (2013), no.~5, 931--950. \MR{3105957}
+
+\bibitem[Woo20]{WoodThesis}
+Albert Wood, \emph{Singularities of lagrangian mean curvature flow}, Doctoral
+  thesis, UCL (University College London) (2020).
+
+\end{thebibliography}

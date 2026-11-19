@@ -1,0 +1,1090 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs,longtable,array}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{target}[theorem]{Target}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{design}[theorem]{Design note}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cw}[1]{\textup{[CW~#1]}}
+\newcommand{\lean}[1]{\texttt{\def\_{\textunderscore\allowbreak}#1}}
+\newcommand{\done}{\textsf{\small[done]}}
+\newcommand{\lib}{\textsf{\small[library]}}
+\newcommand{\new}{\textsf{\small[new]}}
+\newcommand{\opt}{\textsf{\small[optional]}}
+\newcommand{\pot}{\operatorname{pot}}
+\newcommand{\vel}{\operatorname{vel}}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Vol}{\operatorname{Vol}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\can}{\mathrm{can}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\tG}{\widetilde{\Gamma}}
+\newcommand{\tn}{\widetilde{\nabla}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+
+\title[Blueprint: the Chen--Warren flow]{A formalization blueprint for\\
+Chen--Warren, \emph{A geometric flow towards\\ Hamiltonian stationary submanifolds}}
+\date{Pinned 2026-11-16. Source: arXiv:2403.13997v2 (\texttt{lit/cw/}); auxiliary source: Joyce--Lee--Schoen,
+arXiv:0902.3338 (\texttt{lit/jls/}).}
+
+\begin{document}
+\sloppy\emergencystretch=4em
+\begin{abstract}
+This is the mathematical text to formalize. It restates every result of the paper with complete hypotheses,
+repairs the gaps found while reading, replaces the steps that would be unreasonable in Lean (Nash embedding,
+injectivity radius, the $\mathrm{U}(n)$-equivariant frame-bundle family of Darboux charts, Sobolev embedding
+theory) by elementary arguments, and says for each step what already exists in the sibling Lean projects.
+It is not Lean code. Results are numbered here independently; \cw{3.4} refers to the numbering of the pinned
+arXiv version.
+\end{abstract}
+\maketitle
+
+
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{What is being formalized, and in what order}
+
+\subsection{The paper}
+Let $(M^{2n},h,\omega,J)$ be an almost K\"ahler manifold: $\omega$ is a closed nondegenerate $2$-form, $J$ an almost
+complex structure, $h$ a Riemannian metric, and $h(JV,W)=\omega(V,W)$. Let $L^n$ be a closed manifold. The flow is
+\begin{equation}\label{eq:flow}
+ \partial_t F = J\nabla \Div(JH),\qquad F(\cdot,0)=F_0,
+\end{equation}
+for a family of Lagrangian immersions $F_t:L\to M$; $H$ is the mean curvature vector and $\nabla,\Div$ are those of
+the induced metric $g_t=F_t^*h$. The paper proves:
+\begin{itemize}[leftmargin=2em]
+\item \cw{\S2}: \eqref{eq:flow} is the gradient flow of volume for the $L^2$ metric on Hamiltonian potentials; the
+ deformation is Hamiltonian (Lemma~2.2);
+\item \cw{Prop.~3.1, Prop.~3.2, Claim~3.3, Thm.~3.4}: in a Weinstein neighbourhood the flow is a scalar fourth
+ order parabolic equation; short-time existence; uniqueness;
+\item \cw{Thm.~4.1}: a solution on $[0,T)$ with bounded second fundamental form extends past $T$. This rests on
+ \cw{Prop.~4.2} (a differential inequality for $\int\abs{\nabla^{k-1}A}^2$), on the uniform Darboux charts of
+ Joyce--Lee--Schoen \cw{Prop.~4.3--4.6}, on the chart calculus \cw{Lemma~4.7}, the interpolation inequalities
+ \cw{Lemmas~4.8--4.10}, the evolution inequalities \cw{Props.~4.11, 4.12, Lemma~4.13}, and on the appendix
+ \cw{Prop.~5.1} (a bound on $A$ gives graphs over balls of controlled radius).
+\end{itemize}
+
+\subsection{Tiers}\label{ss:tiers}
+The work splits into tiers. Each tier ends in theorems that are complete statements on their own.
+
+\begin{center}
+\begin{tabular}{@{}llp{0.58\textwidth}@{}}
+\toprule
+Tier & Ambient & Content \\ \midrule
+0 \done & $\C^n$ & Existence and uniqueness (\cw{3.1--3.4}); the explicit self-shrinkers as solutions. \\
+1 & $\C^n$ & \cw{\S2} first variation and monotonicity of volume; \cw{Thm.~4.1} with all of \cw{\S4} and
+ \cw{Prop.~5.1}. No Darboux theorem is needed: the charts are unitary affine maps. \\
+2 & compact $M$ & Definition of the flow in an almost K\"ahler manifold; immersed Weinstein theorem;
+ \cw{3.1--3.4}. \\
+3 & compact $M$ & Uniform Darboux charts (the part of \cw{Prop.~4.3} that is used); \cw{Thm.~4.1}. \\
+4 \opt & & \cw{Lemma~2.2} in the embedded case (global Hamiltonian isotopy), the equation
+ $\partial_t\theta=-\Delta^2\theta$, the case $n=1$ (curve diffusion flow). \\ \bottomrule
+\end{tabular}
+\end{center}
+
+The recommended order is $1,2,3$, with tier 4 at any time. Tier 1 contains almost all of the analysis of \S4 and is
+independent of tiers 2--3; tier 3 then only replaces the charts. Sections \ref{s:model}--\ref{s:targets} below fix
+definitions and target statements for all tiers; \S\ref{s:sec3} is tier 2, \S\ref{s:sec4} is tiers 1 and 3,
+\S\ref{s:sec2} is the gradient structure, \S\ref{s:resources} is the map of existing Lean material,
+\S\ref{s:packages} the work packages, \S\ref{s:errata} the list of corrections to the source.
+
+\subsection{Conventions}
+Tags: \done{} means proved in Lean (name given), \lib{} means available in a library we depend on, \new{} means to be
+written. ``Smooth'' is $C^\infty$. A function on $[0,T]\times L$ is smooth if it is smooth in the sense of
+one-sided derivatives at the endpoints (Lean: \lean{ContMDiffOn} on \lean{Icc 0 T} $\times$ \lean{univ}).
+All manifolds are Hausdorff, second countable, without boundary.
+
+\section{The local model}\label{s:model}
+
+Everything is computed in one local model. A definition on a manifold means: the model definition holds in all
+charts. This is the style of the existing projects (\lean{IsLagImmersion}, \lean{IsFlow} in \lean{CWFlow}).
+
+\subsection{Ambient data}
+Let $W$ be a real vector space of dimension $2n$ and $O\subset W$ open.
+
+\begin{definition}[almost K\"ahler data]\label{def:AK}
+\emph{Almost K\"ahler data} on $O$ are smooth fields $h$ (inner products on $W$), $J$ (endomorphisms of $W$) and
+$\omega$ (alternating bilinear forms), with $J^2=-1$, $h(Ju,Jw)=h(u,w)$, $\omega(u,w)=h(Ju,w)$, and $d\omega=0$.
+The Christoffel map of $h$ is the smooth field $\tG$ of symmetric bilinear maps $W\times W\to W$ with
+\[
+ h(\tG(u,v),w)=\tfrac12\bigl(D_uh(v,w)+D_vh(u,w)-D_wh(u,v)\bigr).
+\]
+\emph{Darboux data} are almost K\"ahler data on an open subset $O$ of $E\times E^*$ ($E$ a real vector space of
+dimension $n$) with $\omega$ the constant form
+\[
+ \omega_\can\bigl((a,\alpha),(b,\beta)\bigr)=\beta(a)-\alpha(b)\qquad(=\textstyle\sum dx^i\wedge dv_i).
+\]
+For Darboux data only $h$ is free; $J$ is determined by $h$ and $\omega_\can$.
+\end{definition}
+
+The standard structure on $\C^n=\R^n\times\R^n$, with $J(q,p)=(-p,q)$ and $\omega_0(u,w)=\ip{Ju}{w}$, is Darboux
+data with $h$ Euclidean, under $(x,v)\mapsto(q,p)=(x,v)$.
+
+\subsection{Immersions}
+Let $U\subset E$ be open and $X:U\to O$ smooth with $DX(x)$ injective for all $x$.
+
+\begin{definition}[geometry of an immersion]\label{def:geom}
+With all ambient fields evaluated at $X(x)$:
+\begin{align*}
+ g(a,b)&=h(DX\,a,DX\,b), &&\text{induced metric (positive definite)};\\
+ B(a,b)&=D^2X(a,b)+\tG(DX\,a,DX\,b), &&\text{Hessian of the map (symmetric)};\\
+ w^\top&=DX\bigl(g^{-1}h(w,DX\,\cdot)\bigr),\quad w^\perp=w-w^\top; \\
+ A(a,b)&=B(a,b)^\perp,\qquad H=\tr_gA=(\tr_gB)^\perp;\\
+ \mu(a)&=h(JH,DX\,a)=\omega(H,DX\,a), &&\text{a $1$-form on $U$};\\
+ \pot[X]&=\Div_g(g^{-1}\mu)=\frac{1}{\sqrt{\det g}}\,\partial_i\bigl(\sqrt{\det g}\,g^{ij}\mu_j\bigr);\\
+ \vel[X]&=J\,DX\bigl(g^{-1}d\pot[X]\bigr).
+\end{align*}
+$X$ is \emph{Lagrangian} if $\omega(DX\,a,DX\,b)=0$ for all $a,b$. For Lagrangian $X$ the vector $JH$ is tangent,
+$\pot[X]=\Div(JH)$ and $\vel[X]=J\nabla\Div(JH)$; also define the \emph{Lagrangian second fundamental form}
+\[
+ C(a,b,c)=h\bigl(B(a,b),J\,DX\,c\bigr)=\omega\bigl(DX\,c,B(a,b)\bigr),
+\]
+a $(0,3)$-tensor on $U$, symmetric in $(a,b)$, with $\mu_c=-g^{ab}C_{abc}$ and $\abs{A}_g=\abs{C}_g$.
+\end{definition}
+
+\begin{remark}
+In the K\"ahler case $C$ is totally symmetric. In general
+$C(a,b,c)-C(a,c,b)=-h\bigl(DX\,b,(\tn_{DX a}J)DX\,c\bigr)$, which is of order zero in $X$; nothing below uses
+total symmetry. For non-Lagrangian $X$ the formula for $\pot$ still makes sense and is what the Lean definition
+\lean{CWFlow.flowPot} computes in $\C^n$ (as $\tr_g\ip{D(JH)}{DX\,\cdot}$, which agrees with it when $X$ is
+Lagrangian); only the Lagrangian case matters.
+\end{remark}
+
+\begin{lemma}[invariance]\label{lem:inv}
+\textup{(i)} If $\tau:U'\to U$ is a diffeomorphism then $g,B,A,C,\mu$ of $X\circ\tau$ are the pullbacks by $\tau$,
+$H[X\circ\tau]=H[X]\circ\tau$, $\pot[X\circ\tau]=\pot[X]\circ\tau$ and $\vel[X\circ\tau]=\vel[X]\circ\tau$.
+
+\textup{(ii)} If $T:O\to O'$ is a local diffeomorphism and the almost K\"ahler data on $O$ are the pullbacks by $T$
+of those on $O'$, then $g,C,\mu,\pot$ of $T\circ X$ (computed in $O'$) equal those of $X$ (computed in $O$), and
+$B,A,H,\vel$ of $T\circ X$ are the images under $DT$ of those of $X$.
+\end{lemma}
+\begin{proof}[Proof and status]
+(i) is the chain rule and $D^2(X\circ\tau)=D^2X(D\tau,D\tau)+DX\,D^2\tau$, whose second term is tangent.
+In $\C^n$ this is \done{} (\lean{Scalar/Invariance.lean}, \lean{Scalar/Reparam.lean}, \lean{LinearChange.lean}).
+(ii) is \new: it is the statement that $B$ is tensorial in the target, i.e.\ the transformation law of
+$\tG$: $DT\,\tG(u,v)=\tG'(DT\,u,DT\,v)+D^2T(u,v)$, which follows from the defining formula by differentiating
+$h=T^*h'$.
+\end{proof}
+
+\begin{definition}[norms and covariant derivatives on $U$]\label{def:cov}
+Let $\Gamma$ be the Christoffel map of $g$ on $U$. For a $(0,m)$-tensor field $S$ on $U$,
+$(\nabla S)(a;b_1,\dots,b_m)=DS(a)(b_1,\dots,b_m)-\sum_iS(b_1,\dots,\Gamma(a,b_i),\dots,b_m)$, and
+$\abs{S}_g^2$ is the full contraction with $g^{-1}$. For a Lagrangian immersion,
+\[
+ e_k[X]=\abs{\nabla^{k-1}C}_g^2\sqrt{\det g}\qquad(k\ge1)
+\]
+is a density on $U$, natural under \textup{(i)} and \textup{(ii)} of Lemma~\ref{lem:inv}.
+\end{definition}
+
+\subsection{Graphs in Darboux data}\label{ss:graphs}
+Let $(O,h)$ be Darboux data, $U\subset E$ open, $\varphi:U\to\R$ smooth with $(x,D\varphi(x))\in O$. The
+\emph{graph} $X_\varphi(x)=(x,D\varphi(x))$ is a Lagrangian immersion (because $D^2\varphi$ is symmetric), with
+tangent frame $e_a=(a,D^2\varphi\,a)$.
+
+\begin{proposition}[the scalar operator; \cw{Prop.~3.1, Remark~4.5, Lemma~4.7} for $k=1$]\label{prop:scalar}
+For a graph in Darboux data:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $g_{ab}=h(e_a,e_b)$ is a smooth function of $(x,D\varphi,D^2\varphi)$;
+\item $C_{abc}=\varphi_{abc}+S_1(x,D\varphi,D^2\varphi)_{abc}$, where
+ $S_1(a,b,c)=\omega_\can\bigl(e_c,\tG(e_a,e_b)\bigr)$;
+\item $\pot[X_\varphi]=-g^{ap}g^{ij}\varphi_{apij}+G(x,D\varphi,D^2\varphi,D^3\varphi)$, where $G$ is a
+ polynomial of degree at most $2$ in $D^3\varphi$ whose coefficients are smooth functions of
+ $(x,D\varphi,D^2\varphi)$ built from $h$, $Dh$, $D^2h$ at $(x,D\varphi)$;
+\item if $\varphi$ also depends smoothly on $t$, then $\partial_tX_\varphi=(0,D\varphi_t)$ and
+ $\omega_\can(\partial_tX_\varphi,e_a)=-D\varphi_t(a)$; hence
+ $(\partial_tX_\varphi)^\perp=J\,DX_\varphi(g^{-1}d\varphi_t)$, and
+ \[
+ (\partial_tX_\varphi)^\perp=\vel[X_\varphi]\iff d\bigl(\varphi_t-\pot[X_\varphi]\bigr)=0 .
+ \]
+\end{enumerate}
+When $h$ is Euclidean ($\C^n$), $S_1=0$, $g=1+(D^2\varphi)^2$, $G$ depends only on $(D^2\varphi,D^3\varphi)$, and
+$\pot[X_\varphi]=-\Delta_g\theta$ with $\theta=\operatorname{Im}\log\det(1+iD^2\varphi)$.
+\end{proposition}
+\begin{proof}
+(a) is the definition. (b): $B(a,b)=(0,D^3\varphi(a,b,\cdot))+\tG(e_a,e_b)$ and
+$\omega_\can(e_c,(0,\beta))=\beta(c)$. (c): $\mu_c=-g^{ab}C_{abc}$ by Definition~\ref{def:geom}, and
+$\pot=g^{cd}(\partial_d\mu_c-\Gamma^e_{dc}\mu_e)$ with $\Gamma$ a function of
+$(x,D\varphi,D^2\varphi)$ that is affine in $D^3\varphi$; the top order term is
+$-g^{cd}g^{ab}\varphi_{abcd}$. (d): a normal vector $\nu$ of a Lagrangian immersion is determined by the $1$-form $\omega(\nu,DX\,\cdot)$, namely
+$\nu=-J\,DX\bigl(g^{-1}\omega(\nu,DX\,\cdot)\bigr)$; a tangent vector contributes zero to that form; and
+$\omega(\vel[X],DX\,a)=-d\pot(a)$.
+\end{proof}
+
+The \emph{normalized scalar equation} is $\varphi_t=\pot[X_\varphi]$ (\cw{(3.12)}; the paper silently takes the
+constant of integration to be zero).
+
+\begin{remark}[dictionary with the existing Lean code]\label{rem:dict}
+\lean{CWFlow} uses $\lambda_\can=\xi(dx)$ and $\omega_\can^{\text{Lean}}=d\lambda_\can$, which is $-\omega_\can$
+of Definition~\ref{def:AK} (\lean{omegaCanVal a b = a.2 b.1 - b.2 a.1}), the first guess
+$\Phi_0=F-J\,A(\xi)$, and the scalar unknown $u=-\varphi$ with equation $u_t=-\Div(JH)$. The blueprint follows
+the paper; nothing in the existing code needs to change.
+\end{remark}
+
+\section{Global setting and target statements}\label{s:targets}
+
+\subsection{The setting}
+\begin{definition}\label{def:AKmfd}
+An \emph{almost K\"ahler manifold} is a manifold $M$ modelled on $W$ with a Riemannian metric $h$, a $2$-form
+$\omega$ and a bundle endomorphism $J$ of $TM$, all smooth, whose expressions in every chart are almost K\"ahler
+data. A smooth map $F:L\to M$ from an $n$-manifold is a \emph{Lagrangian immersion} if its expression in every
+pair of charts is a Lagrangian immersion. All objects of Definition~\ref{def:geom} are then defined on $L$ by
+their chart expressions (Lemma~\ref{lem:inv}): $g$, $C$, $\mu$, $\pot[F]$ are tensors/functions on $L$, and
+$A$, $H$, $\vel[F]$ are sections of $F^*TM$.
+\end{definition}
+
+\begin{definition}[flow]\label{def:flow}
+Let $L$ be closed. A \emph{flow on $[0,T]$} is a smooth map $\Phi:[0,T]\times L\to M$ such that every $\Phi_t$ is a
+Lagrangian immersion and $\partial_t\Phi_t(x)=\vel[\Phi_t](x)$ for all $(t,x)$. A flow on $[0,T)$ is a map whose
+restriction to $[0,T']$ is a flow for every $T'<T$. For $M=\C^n$ this is \lean{CWFlow.IsFlow E J T} $\Phi$.
+\end{definition}
+
+\begin{design}\label{des:charts}
+In Lean, state Definition~\ref{def:flow} as: for all charts $z$ of $L$ and $y$ of $M$ and all $(t,x)$ with $x$
+in the source of $z$ and $\Phi_t(x)$ in the source of $y$, the chart expression $X=y\circ\Phi_t\circ z^{-1}$
+satisfies $D y(\partial_t\Phi_t(x))=\vel_{h_y}[X](z(x))$, where $h_y$ is the chart expression of the data. This
+needs no pullback bundles and no connection on $M$; Lemma~\ref{lem:inv}(ii) is what makes it independent of $y$.
+The ambient data on $M$ are a \lean{SmoothRiemannianMetric} (DifferentialGeometry) and a $2$-form; see
+\S\ref{s:resources} for what the library offers.
+\end{design}
+
+\subsection{Targets}
+\begin{target}[existence; \cw{Prop.~3.2}]\label{T:exist}
+Let $M$ be an almost K\"ahler manifold (compact, or $\C^n$), $L$ closed, $F_0:L\to M$ a Lagrangian immersion. There
+are $T>0$ and a flow $\Phi$ on $[0,T]$ with $\Phi_0=F_0$. \quad $\C^n$: \done{} \lean{exists\_flow\_of\_immersion}.
+\end{target}
+
+\begin{target}[uniqueness; \cw{Thm.~3.4}, corrected]\label{T:unique}
+Two flows on $[0,T]$ with $\Phi_0=\Phi'_0$ are equal. Consequently (time shift) if $\Phi_{t_0}=\Phi'_{t_0'}$ then
+$\Phi_{t_0+\tau}=\Phi'_{t_0'+\tau}$ wherever both are defined. \quad $\C^n$: \done{}
+\lean{flow\_unique\_of\_immersion}, \lean{IsFlow.shift}.
+\end{target}
+
+\begin{target}[volume; \cw{\S2}]\label{T:vol}
+Along a flow, $t\mapsto\Vol(\Phi_t)=\int_LdV_{g_t}$ is differentiable and
+$\frac{d}{dt}\Vol(\Phi_t)=-\int_L\pot[\Phi_t]^2\,dV_{g_t}\le0$; moreover $\int_L\pot[F]\,dV_g=0$ for every
+Lagrangian immersion, and the deformation is exact: $\Phi_t^*(\iota_{\partial_t\Phi}\omega)=-d\,\pot[\Phi_t]$.
+\end{target}
+
+\begin{target}[extension; \cw{Thm.~4.1}]\label{T:extend}
+Let $M$ be a compact almost K\"ahler manifold or $\C^n$, $0<T<\infty$, and $\Phi$ a flow on $[0,T)$ with
+$\sup_{t<T}\sup_L\abs{A_t}_{g_t}\le K<\infty$. Then there are $\varepsilon>0$ and a flow on $[0,T+\varepsilon]$ that
+agrees with $\Phi$ on $[0,T)$.
+\end{target}
+
+\begin{corollary}[maximal flow]\label{T:max}
+For every Lagrangian immersion $F_0$ of a closed manifold there are $T_{\max}\in(0,\infty]$ and a flow on
+$[0,T_{\max})$ from $F_0$ that extends every other flow from $F_0$; if $T_{\max}<\infty$ then
+$\limsup_{t\to T_{\max}}\max_L\abs{A_t}=\infty$.
+\end{corollary}
+
+\begin{target}[the differential inequality; \cw{Prop.~4.2}]\label{T:ineq}
+In the situation of Target~\ref{T:extend}, with $E_k(t)=\int_L\abs{\nabla^{k-1}C_t}^2_{g_t}dV_{g_t}$: for every
+$k\ge2$ there is a constant $c_k$, depending only on $k$, $K$, $\Vol(\Phi_0)$ and the ambient geometry, with
+\[
+ \frac{d}{dt}E_k\le c_k\Bigl(1+\sum_{l=1}^{k}E_l\Bigr)\qquad\text{on }[0,T).
+\]
+\end{target}
+
+\begin{target}[optional; \cw{Lemma~2.2, \S2.3, \S1(2)}]\label{T:opt}
+\textup{(a)} For a flow of embeddings in compact $M$ there is a smooth $\tilde f:[0,T]\times M\to\R$ whose
+Hamiltonian isotopy $\psi_t$ satisfies $\psi_t(\Phi_0(L))=\Phi_t(L)$.
+\textup{(b)} In $\C^n$: a Lagrangian immersion has, locally, an angle $\theta$ with $H=J\nabla\theta$, and along
+the flow $\partial_t\theta=-\Delta_{g_t}^2\theta$.
+\textup{(c)} For $n=1$ the flow is the curve diffusion flow $\partial_t\gamma=-\kappa_{ss}\,\nu$.
+\end{target}
+
+\section{Existence and uniqueness in an almost K\"ahler manifold (\cw{\S3}; tier 2)}\label{s:sec3}
+
+For $M=\C^n$ all of this section is \done{} (about 12{,}000 lines in \lean{CWFlow}). The plan for general $M$ is to
+reuse that proof with one new ingredient per step. The guiding observation is the paper's own: after pulling
+back by the Weinstein map everything happens in \emph{Darboux data} on an open subset of $T^*L$, so the ambient
+manifold enters only through a metric $\tilde h=\Psi^*h$ on the cotangent coordinates.
+
+\subsection{The immersed Weinstein theorem}
+\begin{proposition}[\cw{\S2.2}, citing Eliashberg--Mishachev Thm.~9.3.2 and Weinstein Cor.~6.2]\label{prop:weinstein}
+Let $F:L\to M$ be a Lagrangian immersion of a closed manifold into an almost K\"ahler manifold. There are an open
+neighbourhood $\mathcal U$ of the zero section of $T^*L$ and a smooth map $\Psi:\mathcal U\to M$ with
+$\Psi(x,0)=F(x)$ and $\Psi^*\omega=\omega_\can$. In particular $\Psi$ is a local diffeomorphism, and
+$(\mathcal U,\Psi^*h)$ is Darboux data in every cotangent chart.
+\end{proposition}
+
+Status. In $\C^n$: \done{} \lean{weinstein\_global}, \lean{weinstein\_global\_of\_mfderiv}, formulated as a
+compatible family of chart maps $\lean{chartPsi}\ z$ (\lean{chartPsi\_compat}), with no bundle structure on
+$T^*L$. The proof has a target-independent half, also \done: given any smooth first guess $\Phi_0$ and any
+primitive $\beta$ of $\Phi_0^*\omega-\omega_\can$ that vanishes on the zero section, the Moser time-one map gives
+$\Psi$ (\lean{isLocalWeinstein\_weinsteinMap}, \lean{moserEnd\_natural}, \lean{moserCurve\_transfer}; interface
+\lean{IsLocalWeinstein} $\Omega\ F\ U\ \Psi$, where $\Omega$ is an arbitrary field of $2$-forms on a target chart). What is
+\new{} for general $M$:
+
+\begin{enumerate}[leftmargin=2em,label=(\roman*)]
+\item \emph{A global first guess} $\Phi_0:T^*L\supset\mathcal U_0\to M$ with $\Phi_0(x,0)=F(x)$ and fibre
+ derivative $\partial_\xi\Phi_0(x,0)\,\xi=J\,dF(g^{-1}\xi)$. Then $\Phi_0^*\omega=\omega_\can$ along the zero
+ section, by $\omega(dF\,a,J\,dF\,g^{-1}\xi)=\xi(a)$. Because $\Phi_0$ is a map defined on $T^*L$ itself, its
+ chart expressions are automatically compatible under cotangent lifts, which is what the gluing step
+ (\lean{Weinstein/Overlap.lean}) needs. Two ways to build it:
+ \begin{itemize}
+ \item $\Phi_0(x,\xi)=\exp_{F(x)}\bigl(J\,dF(g^{-1}\xi)\bigr)$ with \lib{} \lean{expMap} of DifferentialGeometry;
+ this needs joint smoothness of $\exp$ near the zero section (to be checked in the library).
+ \item Without geodesics: choose vector fields $X_1,\dots,X_m$ on $M$ spanning every tangent space, write
+ $v=\sum_ic_i(y,v)X_i(y)$ with $c$ linear in $v$ (via the Gram operator of the $X_i$), and let
+ $\mathfrak e(y,c)$ be the time-one flow of $\sum_ic_iX_i$ from $y$. Then $\mathfrak e(y,0)=y$,
+ $\partial_c\mathfrak e(y,0)c=\sum c_iX_i(y)$, and $\Phi_0(x,\xi)=\mathfrak e\bigl(F(x),c(F(x),J\,dF\,g^{-1}\xi)\bigr)$.
+ Only flows of vector fields on the closed manifold $M\times$(parameters, cut off) are used (\lib{}
+ \lean{global\_flow\_jointContMDiffOn\_on\_closed\_manifold} and relatives).
+ \end{itemize}
+\item \emph{The primitive.} $\sigma=\Phi_0^*\omega-\omega_\can$ is closed and vanishes at the zero section, so with
+ the fibrewise dilations $\varrho_s(x,\xi)=(x,s\xi)$,
+ \[
+ \beta_{(x,\xi)}(w)=\int_0^1\sigma_{(x,s\xi)}\bigl((0,\xi),D\varrho_s\,w\bigr)\,ds
+ \]
+ satisfies $d\beta=\sigma$ and $\beta=0$ on the zero section. It is natural under cotangent lifts (they are
+ fibrewise linear). In $\C^n$ an explicit algebraic primitive was used instead (\lean{Weinstein/Coord.lean}).
+ The proof of $d\beta=\sigma$ is the homotopy formula for one vector field, in a chart, with
+ differentiation under the integral (\lib{} \lean{contDiffOn\_integral\_Icc} in \lean{MM},
+ \lean{CWFlow/Flow/Potential.lean}).
+\item \emph{Closedness of $\Phi_0^*\omega$} in charts: $d$ commutes with pullback (\lib{} Mathlib
+ \lean{extDeriv\_pullback}), given the chart expression of $\omega$ is closed.
+\end{enumerate}
+
+\subsection{The scalar equation}
+With $\tilde h=\Psi^*h$, a function $u$ on $L$ with $du$ in $\mathcal U$ defines the Lagrangian immersion
+$F_u=\Psi(\cdot,du)$, and by Lemma~\ref{lem:inv}(ii) its geometry is that of the graph $X_u$ in the Darboux data
+$(\mathcal U,\tilde h)$. So Proposition~\ref{prop:scalar} is \cw{Prop.~3.1}:
+\[
+ \pot[F_u]=-g^{ap}g^{ij}u_{apij}+G(x,Du,D^2u,D^3u)\quad\text{in every chart of }L .
+\]
+Status and plan. In $\C^n$ this is \done{} by a different computation: \lean{Pjet J} $\Psi$ composes the jet of $u$
+with $\Psi$ (Fa\`a di Bruno), with principal part \lean{Pjet\_add\_top} and positivity \lean{cometric\_pos}. For
+general $M$, \new: the model calculus of Definition~\ref{def:geom} for a variable metric (\lean{potH}, \lean{velH}
+say), Lemma~\ref{lem:inv}(ii), and Proposition~\ref{prop:scalar}. The graph $X_u$ is affine in the jet of $u$, so
+this is simpler than \lean{Pjet}; the price is the Christoffel term. The parabolicity statement is unchanged:
+the principal symbol is $\xi\mapsto\abs{\xi}_g^4$, i.e.\ the Legendre form is $\tr(g^{-1}\eta g^{-1}\eta)=\abs\eta_g^2$.
+
+\subsection{Existence}
+\begin{proof}[Plan for Target~\ref{T:exist}]
+As in $\C^n$ (\lean{Bridge/}, \lean{Flow/FlowExistence.lean}):
+\begin{enumerate}[leftmargin=2em,label=E\arabic*.]
+\item Package the scalar operator as \lean{ShortTime.MMData I M 2} (\lib; coefficients $E_1=E_2=g_u^{-1}$ and a
+ lower order term $b$, glued over charts of $L$ by a partition of unity; the operator is chart independent on
+ realizable jets by Lemma~\ref{lem:inv}(i)). \lean{mantegazza\_martinazzi} gives a solution $u$ on $[0,T]$ with
+ $u_0=0$, unique, with sequential continuous dependence on the datum.
+\item The graphs $G_t=F_{u_t}$ are Lagrangian immersions with $(\partial_tG_t)^\perp=\vel[G_t]$
+ (Proposition~\ref{prop:scalar}(d)).
+\item Claim~\ref{claim33} below removes the tangential part.
+\end{enumerate}
+The existing files \lean{Bridge/Defs,Fields,Smooth,Data,Realizable,Existence} are written against
+\lean{Pjet}/\lean{chartPsi}; they should be re-instantiated with the model operator of the Darboux data, not
+rewritten. The design note of 2026-11-11 in \lean{notes/PLAN.md} (``state the scalar equation for an abstract
+operator'') is the refactor to do first.
+\end{proof}
+
+\begin{lemma}[\cw{Claim~3.3}]\label{claim33}
+Let $G:[0,T]\times L\to M$ be a smooth family of Lagrangian immersions of a closed manifold with
+$(\partial_tG_t)^\perp=\vel[G_t]$. There is a unique smooth family of diffeomorphisms $\chi_t$ of $L$,
+$\chi_0=\mathrm{id}$, such that $t\mapsto G_t\circ\chi_t$ is a flow.
+\end{lemma}
+In $\C^n$: \done{} \lean{exists\_flow\_of\_normal\_family} (existence), with the flows of time-dependent vector
+fields on closed manifolds from DifferentialGeometry. The proof uses the ambient space only through $\vel$ and the
+tangential projection; for general $M$ the same file is to be parametrized by the model.
+
+\subsection{Uniqueness}\label{ss:unique}
+The paper's proof of \cw{Thm.~3.4} shows only that the two potentials agree up to a constant, which gives equality
+of the image submanifolds; the statement is equality of maps. The complete argument (\done{} in $\C^n$,
+\lean{Flow/Gauge*.lean}, \lean{ShortUnique}, \lean{FlowUnique}) is:
+\begin{enumerate}[leftmargin=2em,label=U\arabic*.]
+\item \emph{Gauge.} For a smooth family $\Gamma_t$ of Lagrangian immersions with $\Gamma_0=F$ there are $\delta>0$,
+ a smooth family of maps $\psi_t:L\to L$, $\psi_0=\mathrm{id}$, and local sections $\xi_t$ with
+ $\Gamma_t\circ\psi_t=\Psi(\cdot,\xi_t)$ on $[0,\delta]$: inverse function theorem in each chart, glued by
+ uniqueness of lifts (\lean{exists\_global\_gauge}).
+\item \emph{Evolution of the section.} If $\partial_t\Gamma_t=J\,d\Gamma_t(\nabla f_t)+{}$tangent for smooth $f_t$
+ (an \emph{exact} isotopy), then $\partial_t\xi_t=d(f_t\circ\psi_t)$ up to the sign convention, because a vertical
+ vector tangent to a Lagrangian graph vanishes (\lean{dtW\_gauge\_eq}).
+\item \emph{Potential.} Hence $\xi_t=dw_t$ with $w_t=\int_0^tf_s\circ\psi_s\,ds$, jointly smooth
+ (\lean{exists\_gauge\_graph}). This replaces the citation of McDuff--Salamon Prop.~9.4.2.
+\item For a flow, $f_t=\pot[\Gamma_t]$ and $w$ solves the normalized scalar equation; by uniqueness for the scalar
+ equation (\lib{} \lean{ShortTime.solution\_unique}) two flows from $F$ have the same $w$ on a short interval.
+\item \emph{The reparametrization is determined}: $\psi_t\circ\chi_t=\mathrm{id}$ for the flow $\chi$ of the
+ tangential field of the graph family (a transport equation; \lean{flow\_eq\_graph\_reparam}). So the two flows
+ agree as maps on a short interval.
+\item \emph{Continuation in time}: the set of agreement is closed, and open by U1--U5 applied at later times.
+\end{enumerate}
+For general $M$ the steps are the same with $\Psi$ of Proposition~\ref{prop:weinstein}. Steps U1--U3 must be
+stated for exact isotopies, not only for flows, because \S\ref{ss:conclusion} uses them for the reversed path.
+
+\section{The extension theorem (\cw{\S4, \S5}; tiers 1 and 3)}\label{s:sec4}
+
+Throughout, $\Phi$ is a flow on $[0,T)$, $T<\infty$, in $M$ ($=\C^n$ or compact), with $\abs{A_t}_{g_t}\le K$, and
+$V_0=\Vol(\Phi_0)$. ``Constant'' means a number depending only on $n$, $K$, $V_0$, $T$, the ambient geometry, and
+the indicated indices; never on $t$ or on the point. $B_\rho\subset\R^n$ is the open ball, $Q_\rho=B_\rho\times B_\rho
+\subset\R^n\times\R^n=E\times E^*$.
+
+\subsection{Structure of the proof}
+\begin{enumerate}[leftmargin=2em,label=\arabic*.]
+\item \emph{Charts} (\S\ref{ss:charts}). At each time, $L$ is covered by boundedly many discs on which $\Phi_t$ is,
+ in a Darboux chart with controlled metric, the graph of $d\varphi$ over $B_5$ with small slope.
+\item \emph{Chart calculus} (\S\ref{ss:weights}). In such a chart $\nabla^{k-1}C=D^{k+2}\varphi+S_k$ with $S_k$ of
+ lower weight, and $\varphi_t=-g^{ap}g^{ij}\varphi_{apij}+G$.
+\item \emph{Interpolation} (\S\ref{ss:interp}), Euclidean, on balls.
+\item \emph{Local evolution inequality} (\S\ref{ss:local}) for $\int\rho^2\,\partial_te_k$.
+\item \emph{Global inequality} (\S\ref{ss:global}): Target~\ref{T:ineq}, by summing over the cover; the error on
+ larger balls is absorbed through the chart-free quantities $E_l$.
+\item \emph{Conclusion} (\S\ref{ss:conclusion}): $E_k$ bounded $\Rightarrow$ $C^m$ bounds in charts $\Rightarrow$
+ charts persist for a uniform time $\Rightarrow$ $\Phi$ extends smoothly to $[0,T]$ $\Rightarrow$ restart.
+\end{enumerate}
+
+\subsection{Charts}\label{ss:charts}
+Fix the slope constant $c_0=1/(100n)$.
+
+\begin{definition}[chart data]\label{def:chart}
+A \emph{Darboux chart of scale $r\in(0,1]$} is an open embedding $\Upsilon:Q_7\to M$ with
+$\Upsilon^*\omega=r^2\omega_\can$. Its metric is $h^\Upsilon=r^{-2}\Upsilon^*h$, so $(Q_7,h^\Upsilon)$ is Darboux
+data. A family of Darboux charts of scale $r$ is \emph{uniform} with constants $(\Lambda_j)_{j\ge0}$ if for all its
+members $\Upsilon,\Upsilon'$:
+\begin{enumerate}[label=\textup{(U\arabic*)}]
+\item $\abs{h^\Upsilon-\delta}+\abs{Dh^\Upsilon}\le c_1$ on $Q_7$ (the constant $c_1=c_1(n)$ of
+ Proposition~\ref{prop:graph}), and $\abs{D^jh^\Upsilon}\le\Lambda_j$;
+\item the transition map $\Upsilon'^{-1}\circ\Upsilon$ has all derivatives of order $\le j$ bounded by
+ $\Lambda_j$ on its domain;
+\item if $\Upsilon(B_{1/8}\times B_{1/8})\cap\Upsilon'(B_{1/8}\times B_{1/8})\neq\emptyset$ then
+ $\Upsilon(B_{1/8}\times B_{1/8})\subset\Upsilon'(B_1\times B_1)$.
+\end{enumerate}
+The chart is \emph{centred at $(t,p)$} if $\Upsilon(0)=\Phi_t(p)$ and
+$D\Upsilon(0)(E\times0)=D\Phi_t(T_pL)$.
+\end{definition}
+
+\begin{proposition}[uniform charts]\label{prop:unif}
+\textup{(a)} \textup{(tier 1)} In $\C^n$, for every $r$, the maps $\Upsilon(z)=y+r\,Uz$ ($y\in\C^n$, $U$ unitary)
+form a uniform family with $h^\Upsilon=\delta$ and affine transition maps; for every $(t,p)$ one of them is
+centred at $(t,p)$.
+
+\textup{(b)} \textup{(tier 3; the part of \cw{Prop.~4.3} that is used)} Let $M$ be compact. For every sufficiently
+small $r$ there is a uniform family of Darboux charts of scale $r$, with constants independent of $r$, containing
+for every $y\in M$ and every Lagrangian subspace $P\subset T_yM$ a chart with $\Upsilon(0)=y$,
+$D\Upsilon(0)(E\times0)=P$.
+\end{proposition}
+\begin{proof}[Proof of \textup{(a)}]
+$U$ is the complexification of a $\delta$-orthonormal basis of the Lagrangian plane; \textup{(U3)} is the
+triangle inequality.
+\end{proof}
+\begin{proof}[Plan for \textup{(b)}]
+No frame bundle, no equivariance and no exponential map are needed (compare \cw{Prop.~4.3}, JLS Prop.~3.1).
+Cover $M$ by finitely many coordinate charts $y_i:V_i\to\R^{2n}$ with compact $K_i\subset V_i$ covering $M$.
+For $y\in K_i$ and a unitary frame $v:\C^n\to T_yM$ put
+$\Upsilon'(z)=y_i^{-1}\bigl(y_i(y)+Dy_i(y)\,v\,z\bigr)$; the parameters $(y,v)$ range over a compact set $\Pi_i$.
+In the coordinates $y_i$, $\omega'=\Upsilon'^*\omega$ is the pullback of a fixed closed form by an affine map, it
+equals $\omega_0$ at $z=0$, and $\omega_0-\omega'=d\zeta$ with the radial primitive
+$\zeta_z(w)=\int_0^1(\omega_0-\omega')_{sz}(sz,w)\,ds$, which is $O(\abs z^2)$. Moser's argument with
+$\Omega_s=\omega_0+s(\omega'-\omega_0)$ and $\iota_{v_s}\Omega_s=\zeta$ gives $\varphi^1$ with
+$\varphi^{1*}\omega'=\omega_0$, $\varphi^1(0)=0$, $D\varphi^1(0)=1$, on a ball whose radius is uniform over
+$\Pi_i$, and $\Upsilon=\Upsilon'\circ\varphi^1$. The Moser step is \done{} for one form
+(\lean{CWFlow/Moser/Theorem.lean}: \lean{moserEnd}, \lean{moserEnd\_symplectic}); what is \new{} is the dependence
+on the parameters, obtained by treating $(y,v)$ as extra state variables with zero velocity (smooth dependence of
+ODE solutions on initial conditions), and compactness of $\Pi_i$ for the uniform radius and the bounds
+$\Lambda_j$. Dilation by $r$ gives \textup{(U1)} for small $r$, since $h^{\Upsilon}=\delta+O(r\abs z)$,
+$D^jh^\Upsilon=O(r^j)$. \textup{(U2)} follows from the bounds on $\Upsilon$ and on $\Upsilon^{-1}$ in the finite
+atlas; \textup{(U3)} from the bi-Lipschitz bounds of the charts with respect to a fixed distance on $M$.
+\end{proof}
+
+\begin{definition}[admissible and adapted charts]\label{def:adm}
+Let $t\in[0,T)$. A Darboux chart $\Upsilon$ of a uniform family is \emph{admissible at time $t$ on $D\subset L$} if
+$D$ is open and $Y=\Upsilon^{-1}\circ\Phi_t$ maps $D$ diffeomorphically onto a graph
+$\{(x,D\varphi(x)):x\in B_5\}$ with $\varphi\in C^\infty(B_5)$ and $\abs{D^2\varphi}\le2c_0$. Then
+$x=\pi\circ Y:D\to B_5$ is a chart of $L$, and $D(\rho)=x^{-1}(B_\rho)$.
+It is \emph{adapted} if moreover it is centred at $(t,p)$ for some $p\in D$, the graph extends over $B_6$ with
+$\abs{D^2\varphi}\le c_0$, and $D(\rho)$ is the connected component of $p$ in
+$\Phi_t^{-1}(\Upsilon(B_\rho\times B_1))$ for $\rho\le6$.
+\end{definition}
+
+In an admissible chart of scale $r$ the flow reads, by the scaling law ($\pot_{\lambda^2h}=\lambda^{-2}\pot_h$,
+$\vel_{\lambda^2h}=\lambda^{-4}\vel_h$; in $\C^n$ \done{} \lean{flowVel\_smul}),
+\begin{equation}\label{eq:chartflow}
+ \varphi_t=r^{-4}\pot_{h^\Upsilon}[X_\varphi]+c(t).
+\end{equation}
+
+\begin{proposition}[graph radius; replaces \cw{Prop.~5.1}]\label{prop:graph}
+There is $c_1=c_1(n)>0$ with the following property. Let $h$ be Darboux data on $Q_7$ with
+$\abs{h-\delta}+\abs{Dh}\le c_1$. Let $N$ be an $n$-manifold and $Y:N\to B_7\times B_1$ a proper Lagrangian
+immersion with $\abs{A}_h\le c_1$. Let $p\in N$ with $Y(p)=0$ and $DY(T_pN)=E\times0$, and let $D$ be the connected
+component of $p$ in $Y^{-1}(B_6\times B_1)$. Then $\pi\circ Y:D\to B_6$ is a diffeomorphism and
+$Y\circ(\pi\circ Y|_D)^{-1}(x)=(x,D\varphi(x))$ with $\varphi\in C^\infty(B_6)$, $\varphi(0)=0$, $D\varphi(0)=0$,
+$\abs{D^2\varphi}\le c_0$.
+\end{proposition}
+\begin{proof}
+No embedding of the ambient space, no injectivity radius, no geodesics.
+
+\emph{Step 1 (turning of the tangent plane).} Let $P_q$ be the $\delta$-orthogonal projection onto $DY(T_qN)$.
+The Euclidean second fundamental form is $A^\delta=(D^2Y)^{\perp_\delta}=
+\bigl(A^h-(\tG(DY,DY))^{\perp_h}\bigr)^{\perp_\delta}$ (both projections kill the tangent space), so
+$\abs{A^\delta}\le C(n)c_1$, and along any $C^1$ curve $\gamma$ in $N$,
+$\abs{\tfrac{d}{ds}P_{\gamma(s)}}\le C(n)c_1\abs{(Y\circ\gamma)'}$.
+
+\emph{Step 2 (rays lift).} Let $\theta(q)=\norm{P_q-P_p}$. Where $\theta\le\frac12$, $\pi\circ Y$ is a local
+diffeomorphism and $\abs{D(\pi Y)a}\ge\frac12\abs{DY\,a}$. For a unit vector $e$ let $\gamma_e$ be the maximal
+lift of $s\mapsto se$ through $\pi\circ Y$ starting at $p$, inside $\{\theta<\frac12\}$. Along it
+$\abs{(Y\gamma_e)'}\le2$, so by Step~1 $\theta\le 2C c_1 s\le 14Cc_1$, and the $E^*$-component of
+$Y(\gamma_e(s))$ is at most $14Cc_1 s<\frac12$. Hence $Y\circ\gamma_e$ stays in a compact subset of
+$B_7\times B_1$ as long as $s\le 6.5$; by properness $\gamma_e$ has limit points, at which $\pi\circ Y$ is
+still a local diffeomorphism, so $\gamma_e$ extends to $[0,6.5]$.
+
+\emph{Step 3 (radial lifting lemma).} Let $f:D'\to B_\rho$ be a local homeomorphism from a Hausdorff space,
+$f(p)=0$, such that every ray $s\mapsto se$ has a lift starting at $p$. Then $\sigma(se)=\gamma_e(s)$ is a
+continuous section of $f$ (near $0$ by the local inverse at $p$; continuity in $e$ by uniqueness of lifts and
+compactness of $[0,s]$), $\sigma(B_\rho)$ is open, and it is closed in $D'$ (if $\sigma(x_k)\to q$ then
+$x_k\to f(q)$ and $\sigma(x_k)\to\sigma(f(q))$). So $\sigma(B_\rho)$ is the connected component of $p$. Apply
+this with $f=\pi\circ Y$ on $Y^{-1}(B_6\times B_1)\cap\{\theta<\frac12\}$; since $\theta\le14Cc_1<\frac12$ on the
+closure of $\sigma(B_6)$, the image is also closed in $Y^{-1}(B_6\times B_1)$, hence equal to $D$. \lib{} The lifting statements in
+\lean{CWFlow/Flow/LiftTopology.lean} are of this kind.
+
+\emph{Step 4.} The graph is Lagrangian over a ball, so its $E^*$-component $v(x)$ has symmetric derivative and
+$v=D\varphi$ with $\varphi(x)=\int_0^1v(sx)(x)\,ds$. The slope $\abs{D^2\varphi}$ is bounded by $C\theta\le c_0$
+for $c_1$ small.
+\end{proof}
+
+\begin{proposition}[adapted covers; \cw{Prop.~4.4, 4.6}]\label{prop:cover}
+There are a scale $r=r(K,M)$, a uniform family of Darboux charts of scale $r$, and a constant $N_0$ such that for
+every $t\in[0,T)$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item for every $p\in L$ there is a chart adapted at $(t,p)$, on a set denoted $D_p$;
+\item there are $p_1,\dots,p_N$, $N\le N_0$, with $L=\bigcup_jD_{p_j}(1)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Choose $r$ with $rK\le c_1$ (and small enough for Proposition~\ref{prop:unif}(b)). In a chart of scale $r$
+centred at $(t,p)$ the immersion $Y=\Upsilon^{-1}\circ\Phi_t$ on $\Phi_t^{-1}(\Upsilon(B_7\times B_1))$ is proper
+(the preimage of a compact subset of the box is closed in the compact $L$) and has $\abs{A}_{h^\Upsilon}\le rK$;
+Proposition~\ref{prop:graph} gives \textup{(a)}.
+For \textup{(b)}: a family of points with pairwise disjoint $D_{p_j}(\frac18)$ has at most
+$N_0=V_0/(c(n)r^n)$ elements, because $\Vol_{g_t}(D_p(\frac18))\ge c(n)r^n$ (a graph over a ball) and
+$\Vol(\Phi_t)\le V_0$ (Target~\ref{T:vol}). Take such a family of maximal size. For any $q$, $D_q(\frac18)$ meets
+some $D_{p_j}(\frac18)$ (otherwise $q$ could be added); the images of both lie in the sets of \textup{(U3)}, so
+$\Phi_t(D_q(\frac18))\subset\Upsilon_j(B_1\times B_1)$; as $D_q(\frac18)$ is connected and meets $D_{p_j}(1)$, which is a connected component of
+$\Phi_t^{-1}(\Upsilon_j(B_1\times B_1))$, we get $q\in D_{p_j}(1)$.
+\end{proof}
+
+\begin{remark}
+\cw{Prop.~4.4} uses Vitali's covering lemma in the intrinsic metric of $L$; the argument above needs neither a
+covering lemma nor the intrinsic distance. The definition of $D_p(\rho)$ as a connected component is the paper's
+``connected component of $L\cap B_{r_0}^{2n}$ containing $p_j$'' and is what makes immersions (several sheets
+through one ambient ball) harmless.
+\end{remark}
+
+\begin{definition}[partition of unity]\label{def:pou}
+Fix $\eta\in C_c^\infty(B_2)$, $0\le\eta\le1$, $\eta=1$ on $B_1$. For an adapted cover at time $t_0$ let
+$\eta_j=\eta\circ x_j$ on $D_{p_j}(2)$, extended by $0$, and $\rho_j^2=\eta_j^2/\sum_l\eta_l^2$. These are smooth
+functions on $L$, independent of time, with $\sum_j\rho_j^2=1$. In the coordinates $x_j$, by \textup{(U2)},
+$\abs{D\rho_j^2}+\abs{D^2\rho_j^2}\le C(1+\sup\abs{D^3\varphi_j})$ (the change of coordinates $x_l\circ x_j^{-1}$
+involves one derivative of $D\varphi_j$ for each derivative taken).
+\end{definition}
+
+\subsection{Chart calculus}\label{ss:weights}
+Fix a chart admissible on $D$ for all $t$ in an interval $I$, with graph functions $\varphi(\cdot,t)$ solving
+\eqref{eq:chartflow}. By Proposition~\ref{prop:scalar}(b) and $\abs{C}_g\le rK$ we have
+$\abs{D^3\varphi}\le K'$ for a constant $K'$. Let $\mathcal J$ be the compact set of $3$-jets
+$(x,D\varphi,D^2\varphi,D^3\varphi)$ allowed by these bounds.
+
+\begin{definition}[weights; this makes the notation $A\ast B$ of the paper precise]\label{def:weight}
+$D^{3+j}\varphi$ has \emph{weight} $j$. For $w\ge0$ and $\ell\ge0$ let $\cP_w^{\le\ell}$ be the set of
+(tensor valued) functions of $(x,t)$ of the form
+\[
+ \sum_{\nu}c_\nu(x,D\varphi,D^2\varphi,D^3\varphi)\,\mathrm{M}_\nu\bigl(D^{3+j_1}\varphi,\dots,D^{3+j_q}\varphi\bigr),
+ \qquad 1\le j_i\le\ell,\quad\textstyle\sum_ij_i\le w,
+\]
+finite sums, $\mathrm{M}_\nu$ constant multilinear maps, $c_\nu$ smooth near $\mathcal J$ with $C^m$ norms on
+$\mathcal J$ bounded by constants. $\cP_w=\cP_w^{\le w}$.
+\end{definition}
+
+\begin{lemma}[calculus of weights; \cw{Lemma~4.7}, \cw{(4.11)--(4.12)}]\label{lem:weights}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\cP_w^{\le\ell}\cdot\cP_{w'}^{\le\ell'}\subset\cP_{w+w'}^{\le\max(\ell,\ell')}$ and
+ $D_x\cP_w^{\le\ell}\subset\cP_{w+1}^{\le\ell+1}$.
+\item $g$, $g^{-1}$, $\sqrt{\det g}$ are coefficients (functions of the $2$-jet); $\Gamma\in\cP_0$ and is affine
+ in $D^3\varphi$.
+\item For $m\ge0$: $r^4\,\partial_tD^m\varphi=-g^{ap}g^{ij}\partial_{apij}D^m\varphi+R_m$ with $R_m\in\cP_m^{\le m}$.
+ Consequently $\partial_t\cP_w^{\le\ell}\subset\cP_{w+4}^{\le\ell+4}$.
+\item $\nabla^{k-1}C=D^{k+2}\varphi+S_k$, where $S_1$ is a coefficient depending only on the $2$-jet, $S_2\in\cP_0$,
+ and $S_k\in\cP_{k-2}^{\le k-2}$ for $k\ge3$. The equality is literal, in the frame $e_a=\partial_aX_\varphi$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a), (b) are the chain rule. (c): by Proposition~\ref{prop:scalar}(c),
+$D^m(g^{ap}g^{ij}\varphi_{apij})=g^{ap}g^{ij}D^m\varphi_{apij}+\sum_{i\ge1}D^i(gg)\ast D^{m+4-i}\varphi$ and
+$D^i(gg)\in\cP_{i-1}^{\le i-1}$, so each term of the sum has weight $m$; $D^mG\in\cP_m^{\le m}$ since
+$G\in\cP_0$. (d): induction with $\nabla S=DS-\Gamma\ast S$:
+$S_k=DS_{k-1}-\Gamma\ast D^{k+1}\varphi-\Gamma\ast S_{k-1}$.
+\end{proof}
+
+\begin{design}
+In Lean one does not need a syntactic class. It is enough to prove, for each concrete quantity that occurs, the
+\emph{consequence} used below: the two integral bounds of Corollary~\ref{cor:W}. A convenient intermediate notion
+is a predicate ``$P$ is bounded pointwise by $C\sum\prod_i\abs{D^{3+j_i}\varphi}$ over index sets with
+$\sum j_i\le w$, $j_i\le\ell$'', which is closed under the operations in (a) and is all that
+Corollary~\ref{cor:W} uses. The jets and Fa\`a di Bruno tools of \lean{CWFlow/Scalar} (\lean{JetFunction},
+\lean{TaylorComp}) and of \lean{MM/ShortTime/Analysis/FaaDiBruno.lean} apply.
+\end{design}
+
+\subsection{Interpolation}\label{ss:interp}
+All statements are Euclidean. $V$ is a finite dimensional inner product space.
+
+\begin{lemma}[Hamilton]\label{lem:hamilton}
+For $\xi\in C_c^\infty(\R^n;V)$ and integers $1\le j\le m$,
+\[
+ \int\abs{D^j\xi}^{2m/j}\le C(n,m)\,\norm{\xi}_\infty^{2m/j-2}\int\abs{D^m\xi}^2 .
+\]
+\end{lemma}
+\begin{proof}
+\cite[\S12]{Ham}: (i) for $1/p+1/q=1/s$, $s\ge1$:
+$\bigl(\int\abs{D\eta}^{2s}\bigr)^{1/s}\le(2s-2+n)\bigl(\int\abs{D^2\eta}^p\bigr)^{1/p}
+\bigl(\int\abs{\eta}^q\bigr)^{1/q}$, by one integration by parts of
+$\int\ip{D\eta}{D\eta\abs{D\eta}^{2s-2}}$ and H\"older; (ii) hence
+$a_j:=\log\norm{D^j\xi}_{2m/j}$ ($a_0=\log\norm{\xi}_\infty$) satisfies $2a_j\le a_{j-1}+a_{j+1}+c$;
+(iii) a sequence with this discrete convexity satisfies $a_j\le(1-\frac jm)a_0+\frac jma_m+c\,j(m-j)$.
+This replaces the reference to the general Gagliardo--Nirenberg theorem in \cw{Lemma~4.8}.
+\end{proof}
+
+\begin{lemma}[products; \cw{Lemma~4.8} in one statement]\label{lem:prod}
+Let $\xi\in C_c^\infty(\R^n;V)$, $m\ge1$, $1\le j_i\le m$ for $i=1,\dots,q$, and
+$j^*=2m-\sum_ij_i\ge0$. Then
+\[
+ \int\prod_i\abs{D^{j_i}\xi}\le C\,\norm{\xi}_\infty^{\,q-2+j^*/m}\,\abs{\supp\xi}^{\,j^*/2m}
+ \Bigl(\int\abs{D^m\xi}^2\Bigr)^{1-j^*/2m}.
+\]
+\end{lemma}
+\begin{proof}
+H\"older with exponents $2m/j_i$ and (for the indicator of the support) $2m/j^*$, then
+Lemma~\ref{lem:hamilton} in the form
+$\norm{D^j\xi}_{2m/j}\le C\norm{\xi}_\infty^{1-j/m}\norm{D^m\xi}_2^{j/m}$.
+\end{proof}
+
+\begin{lemma}[on balls; \cw{Lemmas~4.9, 4.10}]\label{lem:balls}
+Let $0<\rho<R\le5$, $f\in C^\infty(B_R;V)$ with $\abs f\le K'$, and $\mathcal E_m(R)=\sum_{j=0}^m\int_{B_R}\abs{D^jf}^2$.
+With constants depending on $n,m,q,\rho,R,K'$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item if $1\le j_i\le m$ and $\sum j_i=2m$ then $\int_{B_\rho}\prod_i\abs{D^{j_i}f}\le C\,\mathcal E_m(R)$;
+\item if $1\le j_i\le m$ and $\sum j_i\le2m-1$ then for every $\varepsilon>0$,
+ $\int_{B_\rho}\prod_i\abs{D^{j_i}f}\le\varepsilon\int_{B_R}\abs{D^mf}^2+C_\varepsilon$;
+\item for $0\le j<m$ and every $\varepsilon>0$,
+ $\int_{B_\rho}\abs{D^jf}^2\le\varepsilon\int_{B_R}\abs{D^mf}^2+C_\varepsilon$; in particular
+ $\mathcal E_m(\rho)\le2\int_{B_R}\abs{D^mf}^2+C$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(c) is the interpolation inequality on a ball \cite[Thm.~7.28]{GT}. An elementary proof: for $\rho\le s<t\le R$
+and a cutoff $\tilde\eta$ between $B_s$ and $B_t$, Lemma~\ref{lem:prod} for $\xi=\tilde\eta f$ with $q=2$,
+$j_1=j_2=j$, and Young's inequality give, for $Z(s)=\sum_{i<m}\int_{B_s}\abs{D^if}^2$, an inequality
+$Z(s)\le\frac12Z(t)+\varepsilon\int_{B_R}\abs{D^mf}^2+A_\varepsilon(t-s)^{-\alpha}$; the standard iteration lemma
+(if $Z(s)\le\frac12Z(t)+A(t-s)^{-\alpha}+B$ for all $\rho\le s<t\le R$, then
+$Z(\rho)\le c_\alpha(A(R-\rho)^{-\alpha}+B)$) gives (c).
+\cw{Lemma~4.10},
+$\int_{B_\rho}\abs{D^ju}^2\le\varepsilon\int_{B_R}\abs{D^{j+1}u}^2+C_\varepsilon\int_{B_R}\abs{D^{j-1}u}^2$,
+is the case of three consecutive orders (integrate $\int\tilde\eta^2\abs{D^ju}^2$ by parts once). For (a) and (b)
+apply Lemma~\ref{lem:prod} to
+$\xi=\tilde\eta f$ with a cutoff $\tilde\eta$ ($=1$ on $B_\rho$, supported in $B_{R'}$, $\rho<R'<R$): with
+$\int\abs{D^m(\tilde\eta f)}^2\le C\,\mathcal E_m(R')$ this is (a); for (b) use Young's inequality (the exponent
+$1-j^*/2m$ is less than $1$) and then (c) on the pair $R'<R$ to replace $\mathcal E_m(R')$ by
+$\int_{B_R}\abs{D^mf}^2+C$.
+\end{proof}
+
+\begin{corollary}[in weights]\label{cor:W}
+In the setting of \S\ref{ss:weights}, with $f=D^3\varphi$, $\rho<R\le5$, and
+$\mathcal E_m(R)=\sum_{j\le m}\int_{B_R}\abs{D^{3+j}\varphi}^2$:
+\begin{enumerate}[label=\textup{(W\arabic*)}]
+\item if $P\in\cP_w$ then $\int_{B_\rho}\abs P^2\le C\bigl(1+\mathcal E_w(R)\bigr)$;
+\item if $P\in\cP_{2m-1}^{\le m}$ then $\int_{B_\rho}\abs P\le\varepsilon\int_{B_R}\abs{D^{3+m}\varphi}^2+C_\varepsilon$;
+\item if $P\in\cP_w$ and $w<m$ then $\int_{B_\rho}\abs P^2\le\varepsilon\int_{B_R}\abs{D^{3+m}\varphi}^2+C_\varepsilon$.
+\end{enumerate}
+\end{corollary}
+
+\begin{lemma}[sup bound; replaces the Sobolev embedding in the proof of \cw{Thm.~4.1}]\label{lem:sup}
+For $u\in C_c^\infty(\R^n)$, $\sup\abs u\le\int\abs{\partial_1\cdots\partial_nu}$. Hence for $u\in C^\infty(B_R)$ and
+$\rho<R$, $\sup_{B_\rho}\abs u\le C(n,\rho,R)\sum_{j\le n}\bigl(\int_{B_R}\abs{D^ju}^2\bigr)^{1/2}$.
+\end{lemma}
+
+\subsection{The local evolution inequality}\label{ss:local}
+
+\begin{proposition}[\cw{Props.~4.11 and 4.12} combined]\label{prop:local}
+In the setting of \S\ref{ss:weights} let $k\ge2$, $e_k=\abs{\nabla^{k-1}C}_g^2\sqrt{\det g}$ (a function of the
+$(k+2)$-jet of $\varphi$), and $\rho\in C_c^2(B_2)$ with $0\le\rho\le1$,
+$\abs{D\rho^2}+\abs{D^2\rho^2}\le\Lambda_\rho$. Then for every $\varepsilon>0$ and every $t\in I$,
+\[
+ \int_{B_2}\rho^2\,\partial_te_k\,dx\le-\frac{2-\varepsilon}{r^{4}}\int_{B_2}\rho^2\abs{D^{k+4}\varphi}_g^2\,dV_g
+ +\varepsilon\int_{B_3}\abs{D^{k+4}\varphi}^2dx+C_\varepsilon,
+\]
+with $C_\varepsilon$ depending on $n,k,K',r,\Lambda_\rho,\varepsilon$ and the constants of the chart family.
+\end{proposition}
+\begin{proof}
+Write $T=\nabla^{k-1}C=D^{k+2}\varphi+S_k$ (weight $k-1$) and $m=k+1$, so that $D^{k+4}\varphi=D^{3+m}\varphi$.
+\[
+ \partial_te_k=2\ip{\partial_tD^{k+2}\varphi}{T}_g\sqrt{\det g}+2\ip{\partial_tS_k}{T}_g\sqrt{\det g}
+ +\partial_t\bigl(g^{-1}\cdots g^{-1}\sqrt{\det g}\bigr)\ast T\ast T=:\mathrm{I}+\mathrm{II}+\mathrm{III}.
+\]
+\emph{Term $\mathrm{I}$.} By Lemma~\ref{lem:weights}(c),
+$r^4\partial_tD^{k+2}\varphi=D\bigl(-g^{ap}g^{ij}\partial_{apij}D^{k+1}\varphi+R_{k+1}\bigr)$ with
+$R_{k+1}\in\cP_{k+1}^{\le k+1}$. Integrate the outer derivative by parts onto $\rho^2g^{-1}\cdots\sqrt{\det g}\,T$,
+then, in the leading term, one of the four derivatives once more. The result is
+$-2r^{-4}\int\rho^2\abs{D^{k+4}\varphi}_g^2dV_g$ (symmetry of mixed partials) plus terms of the forms
+\[
+ \int D^{k+4}\varphi\ast\bigl(\rho^2\,\cP_k^{\le k}+D\rho^2\ast\cP_k^{\le k}+D^2\rho^2\ast\cP_{k-1}\bigr),\qquad
+ \int R_{k+1}\ast\bigl(\rho^2D^{k+3}\varphi+\rho^2\cP_{k-1}+D\rho^2\ast\cP_{k-1}\bigr).
+\]
+By Cauchy--Schwarz with weight $\varepsilon$, (W1) for $R_{k+1}$ (giving $\varepsilon\,C\,\mathcal E_{k+1}$) and
+(W3) for everything of weight $\le k$, these are bounded by
+$\varepsilon\int\rho^2\abs{D^{k+4}\varphi}^2+\varepsilon\int_{B_3}\abs{D^{k+4}\varphi}^2+C_\varepsilon$.
+
+\emph{Term $\mathrm{II}$.} $S_k$ is linear in its factor of top weight $k-2$ (for $k\ge3$; a coefficient for
+$k=2$), so by Lemma~\ref{lem:weights}(c) $\partial_tS_k=c\ast D^{k+5}\varphi+\cP_{k+2}^{\le k+1}$ with a
+coefficient $c$. The first part is integrated by parts once and treated as in $\mathrm{I}$; the second gives
+$\int\rho^2\,T\ast\cP_{k+2}^{\le k+1}$, an element of $\cP_{2m-1}^{\le m}$, bounded by (W2).
+
+\emph{Term $\mathrm{III}$.} $\partial_t$ of a function of the $2$-jet lies in $\cP_3^{\le3}$, so the integrand is in
+$\cP_{2k+1}^{\le\max(3,k-1)}\subset\cP_{2m-1}^{\le m}$; (W2).
+\end{proof}
+
+\subsection{The global inequality}\label{ss:global}
+The energies $E_k(t)=\int_Le_k[\Phi_t]$ are defined with any atlas of $L$ and a partition of unity; by
+Lemma~\ref{lem:inv} and the change of variables formula the value does not depend on the choices, and
+$E_k$ is differentiable because $\Phi$ is smooth.
+
+\begin{lemma}[charts persist for a short time]\label{lem:persist0}
+Let $\Upsilon$ be adapted at $(t_0,p)$ and $\sigma=x^{-1}:B_6\to D_p$. There is $\tau>0$ such that for
+$t\in[t_0,t_0+\tau)$ the map $\chi_t=\pi\circ\Upsilon^{-1}\circ\Phi_t\circ\sigma:B_6\to\R^n$ satisfies
+$\abs{\chi_t-\mathrm{id}}+\abs{D\chi_t-1}\le\frac14$, is a diffeomorphism onto an open set containing $B_5$, and
+$\Upsilon$ is admissible at time $t$ on $\sigma(\chi_t^{-1}(B_5))$, with graph function $\varphi(x,t)$ smooth
+in $(x,t)$ and solving \eqref{eq:chartflow}.
+\end{lemma}
+\begin{proof}
+Continuity of $\Phi$ and its first two derivatives; a map of a ball with $\abs{D\chi-1}\le\frac14$ is injective
+and its image contains the ball of radius smaller by $\abs{\chi-\mathrm{id}}$; the equation is
+Proposition~\ref{prop:scalar}(d).
+\end{proof}
+
+\begin{lemma}[derivative of the energy in graph coordinates]\label{lem:gauge}
+At $t_0$, for an adapted cover with partition of unity $\rho_j^2$ and graph functions $\varphi_j(x,t)$,
+\[
+ \frac{dE_k}{dt}(t_0)=\sum_j\int_{B_2}\rho_j^2\,\partial_te_k^{\,j}\,dx-\sum_j\int_{B_2}e_k^{\,j}\,
+ \mathsf V_j\cdot D\rho_j^2\,dx ,
+\]
+where $\mathsf V_j=\partial_t\chi_t|_{t_0}=r^{-4}\pi\bigl(\vel[X_{\varphi_j}]\bigr)\in\cP_2^{\le2}$ is the horizontal
+component of the flow velocity.
+\end{lemma}
+\begin{proof}
+On $D_{p_j}(2)$ the density of $\Phi_t$ in the fixed coordinates $y=x_j$ of time $t_0$ is
+$e_k^{\,j}(\chi_t(y),t)\det D\chi_t(y)$; differentiate at $t_0$, where $\chi_{t_0}=\mathrm{id}$:
+$\partial_te_k+\Div(e_k\mathsf V)$; integrate the divergence by parts against $\rho_j^2$.
+\end{proof}
+
+\begin{remark}
+The second sum is missing in the proof of \cw{Prop.~4.2}, where $\frac{d}{dt}$ of the density is computed at fixed
+$x$ in each chart. The graph parametrizations of different charts differ from the flow parametrization by
+different tangential motions, so the sum of the corrections does not cancel. It is of lower order:
+$e_k\mathsf V\in\cP_{2k}^{\le k}\subset\cP_{2m-1}^{\le m}$ with $m=k+1$, so by (W2) it is bounded by
+$\varepsilon\int_{B_3}\abs{D^{k+4}\varphi}^2+C_\varepsilon$, like the other error terms.
+\end{remark}
+
+\begin{lemma}[\cw{Lemma~4.13}, chart by chart]\label{lem:413}
+For an admissible chart, $m\ge0$ and $\rho<4$:
+$\int_{B_\rho}\abs{D^{m+3}\varphi}^2dx\le C_{m,\rho}\bigl(1+\sum_{l=1}^{m+1}E_l\bigr)$.
+\end{lemma}
+\begin{proof}
+Induction on $m$. $\abs{D^{m+3}\varphi}^2\le2\abs{\nabla^mC}^2+2\abs{S_{m+1}}^2$; the first term integrates to at
+most $CE_{m+1}$ (the graph disc is a subset of $L$); $S_{m+1}\in\cP_{m-1}$, so by (W1) the second is bounded by
+$C(1+\mathcal E_{m-1}(\rho'))$ with $\rho<\rho'<4$, which is covered by the induction hypothesis.
+\end{proof}
+
+\begin{proof}[Proof of Target~\ref{T:ineq}]
+Fix $t_0$, an adapted cover ($N\le N_0$ charts), its partition of unity, and let
+$\mathfrak D=\sum_j\int_{B_2}\rho_j^2\abs{D^{k+4}\varphi_j}_g^2dV_g$. By Lemma~\ref{lem:gauge},
+Proposition~\ref{prop:local} and the remark,
+\begin{equation}\label{eq:G1}
+ E_k'(t_0)\le-\frac{2-\varepsilon}{r^4}\,\mathfrak D+\varepsilon\sum_j\int_{B_3}\abs{D^{k+4}\varphi_j}^2+N_0C_\varepsilon
+ \le-\frac{2-\varepsilon}{r^4}\,\mathfrak D+\varepsilon C\Bigl(1+\sum_{l=1}^{k+2}E_l\Bigr)+N_0C_\varepsilon,
+\end{equation}
+the second step by Lemma~\ref{lem:413}. Two further facts, with $\sum_j\rho_j^2=1$:
+\begin{align}
+ E_{k+2}&=\sum_j\int\rho_j^2\abs{D^{k+4}\varphi_j+S_{k+2}}_g^2dV_g\le C\,\mathfrak D+C\Bigl(1+\sum_{l\le k+1}E_l\Bigr),
+ \label{eq:G2}\\
+ E_{k+1}&\le\tilde\varepsilon\,E_{k+2}+C_{\tilde\varepsilon}\Bigl(1+\sum_{l\le k}E_l\Bigr).\label{eq:G3}
+\end{align}
+\eqref{eq:G2}: (W1) for $S_{k+2}\in\cP_k$ and Lemma~\ref{lem:413}. \eqref{eq:G3}: in each chart
+$\abs{\nabla^kC}^2\le2\abs{D^{k+3}\varphi}^2+2\abs{S_{k+1}}^2$, then \cw{Lemma~4.10} for $D^{k+3}\varphi$ and
+Lemma~\ref{lem:413} for the orders $k+4$ and $k+2$, and absorb $E_{k+1}$. Insert \eqref{eq:G3} and \eqref{eq:G2}
+into \eqref{eq:G1} and choose $\varepsilon$ so that the resulting multiple of $\mathfrak D$ is smaller than
+$r^{-4}$.
+\end{proof}
+
+\subsection{Conclusion of the proof of Target~\ref{T:extend}}\label{ss:conclusion}
+
+\begin{enumerate}[leftmargin=2em,label=\textbf{\arabic*.}]
+\item \emph{Energy bounds.} $E_1=\int\abs{C}^2\le K^2V_0$. By Target~\ref{T:ineq} and Gr\"onwall, inductively,
+ $E_k(t)\le C_k$ on $[0,T)$ ($C_k$ depends also on $E_l(0)$, $l\le k$, and on $T$).
+\item \emph{Pointwise bounds.} By Lemmas~\ref{lem:413} and \ref{lem:sup}, in every chart admissible at any time
+ $t<T$: $\sup_{B_{3.5}}\abs{D^m\varphi}\le C_m$ for all $m$. Applied at the centre of the chart adapted at
+ $(t,q)$, with Lemma~\ref{lem:weights}(d), this gives the chart-free bounds
+ $\sup_L\abs{\nabla^mC_t}_{g_t}\le C_m$ for all $m$ and $t<T$. Conversely, by Lemma~\ref{lem:weights}(d) read as
+ $D^{k+2}\varphi=\nabla^{k-1}C-S_k$ and induction on $k$, in any chart of the family in which a piece of
+ $\Phi_t$ is a graph of slope $\le2c_0$ over an open set $\Omega$ (not necessarily a ball),
+ $\sup_\Omega\abs{D^m\varphi}\le C_m$; with \eqref{eq:chartflow} the same holds for the $t$-derivatives.
+\item \emph{Uniform persistence.} There is $\tau_0>0$ such that the conclusion of Lemma~\ref{lem:persist0} holds on
+ $[t_0,t_0+\tau_0)\cap[t_0,T)$ for every chart adapted at any $t_0$. Proof: continuity argument in time. As
+ long as $\abs{\chi_t-\mathrm{id}}+\abs{D\chi_t-1}\le\frac14$ on $B_6$, the piece $\Phi_t(\sigma(B_6))$ is a graph
+ of slope $\le2c_0$ over $\chi_t(B_6)\supset B_5$, so by step~2 the horizontal velocity
+ $\mathsf V(x,t)=r^{-4}\pi\bigl(\vel[X_{\varphi(t)}](x)\bigr)$ in the ODE
+ $\partial_t\chi_t(y)=\mathsf V(\chi_t(y),t)$ is bounded in $C^1$ on $\chi_t(B_6)$, hence
+ $\abs{\partial_t\chi_t}+\abs{\partial_tD\chi_t}\le C$, and the two conditions hold with room to spare until
+ $t_0+\tau_0$, $\tau_0=1/(8C)$.
+\item \emph{Limit at $T$.} Let $t_0=\max(0,T-\tau_0/2)$ and take an adapted cover at $t_0$. For each chart, $Y_t=\Upsilon^{-1}\circ\Phi_t\circ\sigma=(\chi_t,D\varphi(\chi_t,t))$ on $B_6\times[t_0,T)$, where
+ $\chi_t$ solves $\partial_t\chi_t=\mathsf V(\chi_t,t)$ and $\mathsf V$, $\varphi$ have all derivatives bounded along
+ the trajectories (step~2), so all derivatives of $(y,t)\mapsto Y_t(y)$ are bounded (variational equations and
+ Gr\"onwall). A smooth function on
+ $B\times[t_0,T)$ with all derivatives bounded extends smoothly to $B\times[t_0,T]$
+ (Lemma~\ref{lem:closure}). Thus $\Phi$ extends to a smooth map on $[0,T]\times L$; $\Phi_T$ is an immersion
+ because $\abs{D\chi_T-1}\le\frac14$ and $Y_T$ is a graph over $\chi_T$; it is Lagrangian and satisfies the flow
+ equation at $t=T$ by continuity. So $\Phi$ is a flow on $[0,T]$.
+\item \emph{Restart without matching derivatives.} Let $\Psi$ be the Weinstein data of $\Phi_T$ and $T_1>0$ an
+ existence time of the scalar solution with datum $0$ (Target~\ref{T:exist}). The reversed path
+ $s\mapsto\Phi_{T-s}$ is an exact Lagrangian isotopy from $\Phi_T$; by the gauge theorem (\S\ref{ss:unique},
+ step U1--U3, which uses only exactness) there are $\eta>0$, maps $\psi_s$ (diffeomorphisms for small $s$) and smooth functions $w_s$,
+ $w_0=0$, with $\Phi_{T-s}\circ\psi_s=\Psi(\cdot,dw_s)$ for $s\in[0,\eta]$. Since $w_s\to0$ in $C^\infty$ as
+ $s\to0$, sequential continuous dependence for the scalar equation (\lib{}
+ \lean{ShortTime.solution\_continuous\_dependence}: solutions with data $a_n\to u_0$ in $C^\infty$ exist on the
+ \emph{same} interval for large $n$) gives, for some $s<\min(\eta,T_1)$, a scalar solution on $[0,T_1]$ with datum
+ $w_s$, hence (Claim~\ref{claim33} and invariance under $\psi_s$) a flow $\Theta$ on $[0,T_1]$ with
+ $\Theta_0=\Phi_{T-s}$. By uniqueness $\Theta_t=\Phi_{T-s+t}$ for $t\in[0,s]$. The map equal to $\Phi$ on $[0,T]$
+ and to $\Theta_{t-(T-s)}$ on $[T-s,T-s+T_1]$ is well defined, and smooth because the two pieces agree on the
+ interval $[T-s,T]$, which has nonempty interior. It is a flow on $[0,T+\varepsilon]$, $\varepsilon=T_1-s$.
+\end{enumerate}
+
+\begin{lemma}[extension to the closure]\label{lem:closure}
+Let $U\subset\R^d$ be open, bounded and convex and $f\in C^\infty(U)$ with all derivatives bounded. Then every
+derivative of $f$ extends continuously to $\overline U$ and the extension of $f$ is smooth on $\overline U$
+(\lean{ContDiffOn} on the closure), with the extended derivatives as its derivatives.
+\end{lemma}
+
+\begin{remark}[what the paper does at this point]
+The paper restarts at $T$ and says the time derivatives of the two flows agree to all orders at $T$. That is
+correct, but in Lean it would require the iterated equations $\partial_t^j\Phi=\mathcal V_j[\Phi]$ as functions
+of jets and a gluing lemma for one-sided smooth functions. Step~5 avoids both by restarting slightly before $T$;
+it costs the gauge theorem for exact isotopies, which is the existing proof with a weaker hypothesis.
+\end{remark}
+
+\begin{remark}[the alternative in DifferentialGeometry]
+The library has Sobolev and interpolation inequalities for tensors on a closed Riemannian manifold, with
+constants depending on the metric. They are not used here because the metric $g_t$ changes with time and the
+constants must be uniform in $t$; uniformity is what the charts provide.
+\end{remark}
+
+\section{The gradient structure (\cw{\S2})}\label{s:sec2}
+
+\subsection{Integration on $L$}
+Two routes; either suffices, and the first is what \S\ref{s:sec4} uses.
+\begin{itemize}[leftmargin=2em]
+\item \emph{Charts.} For a density that is natural under reparametrization (Lemma~\ref{lem:inv}(i)), such as
+ $\sqrt{\det g}$, $\pot^2\sqrt{\det g}$, $e_k$, define $\int_L$ with a finite atlas and a partition of unity;
+ independence of the choices is the change of variables formula in $\R^n$ (\lib{} Mathlib). The divergence
+ theorem $\int_L\Div_g(\zeta)\,dV_g=0$ is then $\int\partial_i(\rho\sqrt{\det g}\,\zeta^i)\,dx=0$ for compactly
+ supported fields in a chart (\lib{} Mathlib, integration by parts).
+\item \emph{DifferentialGeometry.} \lib{} \lean{riemannianVolumeMeasure g},
+ \lean{integral\_divergence\_eq\_zero\_of\_compact},
+ \lean{integral\_tangentSectionAction\_eq\_neg\_integral\_smul\_divergence}, \lean{volumeVariation\_hasDerivAt},
+ for the induced metric (\done{} \lean{exists\_inducedMetric}; \lib{} \lean{immersionInducedMetric}). This gives
+ statements in the library's vocabulary, at the cost of matching its $\Div$ and its measure to the chart
+ formulas, for a metric $g_t$ that depends on $t$.
+\end{itemize}
+
+\subsection{Statements}
+\begin{proposition}[first variation]\label{prop:firstvar}
+Let $G:[0,T]\times L\to M$ be a smooth family of immersions of a closed manifold. Then
+$\frac{d}{dt}\Vol(G_t)=-\int_Lh(\partial_tG_t,H_t)\,dV_{g_t}$.
+\end{proposition}
+\begin{proof}
+In a chart, $\partial_t\sqrt{\det g}=\frac12\sqrt{\det g}\,g^{ij}\partial_tg_{ij}$ (Jacobi's formula; \done{}
+\lean{Whitney.hasFDerivAt\_det}) and
+$\frac12g^{ij}\partial_tg_{ij}=g^{ij}h(\tn_i\partial_tG,\partial_jG)=\Div_g\bigl((\partial_tG)^\top\bigr)-h(\partial_tG,H)$.
+Differentiate under the integral; the divergence integrates to zero.
+\end{proof}
+
+\begin{proof}[Proof of Target~\ref{T:vol}]
+For a Lagrangian immersion and a function $f$,
+$h(J\,dF\,\nabla f,H)=-h(dF\,\nabla f,JH)=-g(\nabla f,g^{-1}\mu)=-\mu(\nabla f)$, so by the divergence theorem
+$-\int h(J\,dF\,\nabla f,H)=\int\mu(\nabla f)=-\int f\,\Div(g^{-1}\mu)=-\int f\,\pot[F]$. With
+$f=\pot[\Phi_t]$ this is the monotonicity formula; $\int\pot=0$ is the divergence theorem; exactness is
+$\omega(\vel[F],dF\,a)=h(J\,J\,dF\,\nabla\pot,dF\,a)=-d\pot(a)$.
+\end{proof}
+
+\begin{remark}[what ``gradient flow'' and ``Hamiltonian'' mean formally]
+The paper's $\mathcal I_{L_0}$ and its tangent spaces are heuristic; the content to formalize is
+Target~\ref{T:vol}: among normal variations $J\nabla f$, $d\Vol=-\int f\pot$, the flow takes $f=\pot$, and the
+deformation is exact. For immersions this exactness is the precise sense in which the flow stays in a Hamiltonian
+class (\cw{\S2.2}). In $\C^n$ it implies that the class of $F_t^*\lambda_0$ in $H^1(L)$ is constant:
+$\frac{d}{dt}F_t^*\lambda_0=d\bigl(\lambda_0(\partial_tF)-\pot\bigr)$.
+\end{remark}
+
+\subsection{Optional statements}
+\cw{Lemma~2.2}, embedded case (Target~\ref{T:opt}(a)): extend $f_t$ from the compact embedded submanifold
+$\{(t,\Phi_t(x))\}\subset[0,T]\times M$ to a smooth function on $[0,T]\times M$ (extension from a closed embedded
+submanifold; the paper's ``Whitney extension theorem'' is more than is needed and its ``normal derivatives vanish''
+is not needed at all, since $J\nabla\tilde f$ and $J\nabla f$ differ by a tangent vector); the Hamiltonian flow of
+$\tilde f$ exists on compact $M$ and maps $\Phi_0(L)$ to $\Phi_t(L)$ because its velocity along $\Phi_t(L)$ differs
+from $\partial_t\Phi$ by a tangent field. Target~\ref{T:opt}(b),(c) are computations in the model of
+\S\ref{s:model}; (b) in the graph case is the last sentence of Proposition~\ref{prop:scalar}, and
+$\partial_t\theta=-\Delta_g^2\theta$ follows by differentiating $\theta$ along the normal flow.
+
+\section{Existing Lean material}\label{s:resources}
+All in sibling directories; versions: Lean/Mathlib v4.33.1, DifferentialGeometry v0.1.3.
+
+\begin{longtable}{@{}p{0.2\textwidth}p{0.76\textwidth}@{}}
+\toprule
+Project & What it provides for this blueprint \\ \midrule
+\lean{CWFlow} (12k lines) & Tier 0. \lean{IsLagImmersion}, \lean{IsFlow}, \lean{exists\_flow\_of\_immersion},
+ \lean{flow\_unique\_of\_immersion}; basis-free immersion calculus in $\C^n$ (\lean{gOf}, \lean{perpOf},
+ \lean{meanCurv}, \lean{flowPot}, \lean{flowVel}) with invariance, scaling and linear change of domain; Moser and
+ Weinstein (target-independent half, \lean{IsLocalWeinstein}); jets and Fa\`a di Bruno (\lean{Scalar/});
+ the bridge to MM (\lean{cwData}); Claim 3.3 for any normal family; gauge theorem; self-shrinkers
+ (\lean{IsShrinker}, \lean{homothetic\_flow\_unique}). \\
+\lean{MM} / \lean{ShortTime} (43k lines) & \lean{exists\_solution}, \lean{solution\_unique},
+ \lean{solution\_continuous\_dependence} (sequential, same time interval), \lean{exists\_maximal\_solution},
+ \lean{mantegazza\_martinazzi} for scalar \lean{MMData}; for a fixed background metric and smooth tensor fields.
+ Linear theory (\lean{energy\_estimate}, \lean{apriori\_estimate}), an $L^2$ interpolation inequality
+ (\lean{jetNorm\_le\_interp}), parametric integrals (\lean{contDiffOn\_integral\_Icc}), Fa\`a di Bruno bounds,
+ smooth extension lemmas (\lean{Analysis/SmoothExtension.lean}, to be compared with Lemma~\ref{lem:closure}).
+ No continuation criterion, no quantitative existence time, no time-dependent metric. \\
+Differential\-Geometry (via \lean{MM}) & \lean{SmoothRiemannianMetric} (Mathlib's \lean{ContMDiffRiemannianMetric}),
+ \lean{smoothMetric\_of\_localCoeff}, \lean{immersionInducedMetric}; Levi-Civita, covariant derivatives of
+ $(r,s)$-tensors, \lean{iteratedCovGrad}; \lean{secondFundamentalFormAmbientAt} and the Gauss equation for
+ isometric immersions (no mean curvature, no Codazzi); \lean{expMap}, normal coordinates, injectivity radius;
+ \lean{riemannianVolumeMeasure}, divergence theorem and integration by parts on closed manifolds,
+ \lean{volumeVariation\_hasDerivAt}, \lean{riemannianMeasureFamily}; flows and diffeomorphism families of
+ time-dependent vector fields on closed manifolds; differential forms with $d$, $d^2=0$, pullback, Poincar\'e
+ lemma for $1$-forms; Sobolev, Morrey, Rellich on manifolds. Nothing symplectic or complex: no symplectic forms,
+ almost complex structures, Darboux, Moser, Lagrangian submanifolds; no $\mathrm U(n)$, no Haar averaging.
+ Caution: the library is very large and most of it has no compiled \lean{.olean} in the shared package
+ directory; each new module used must be compiled individually first (see \lean{CWFlow/notes/PLAN.md}). \\
+Mathlib & Inverse and implicit function theorems; Picard--Lindel\"of, Gr\"onwall; \lean{extDeriv},
+ \lean{extDeriv\_extDeriv}, \lean{extDeriv\_pullback} on vector spaces; Poincar\'e lemma for closed $1$-forms on
+ convex sets; change of variables; integration by parts for compactly supported functions; differentiation
+ under the integral; partitions of unity and bump functions; generalized H\"older; covering maps and path
+ lifting; Whitney embedding for compact manifolds; first order Gagliardo--Nirenberg--Sobolev only. No
+ higher order interpolation inequalities, no Morrey. \\
+\lean{Whitney}, \lean{WhitneyFlow} & Coordinate calculus in $\C^n$ with index notation (\lean{metric},
+ \lean{meanCurv} in divergence form, Jacobi's formula \lean{hasFDerivAt\_det}, \lean{meanCurv\_eq\_trace\_perp});
+ the identification with \lean{CWFlow}'s definitions (\lean{WhitneyFlow/Compare.lean}); examples for testing every
+ new definition: Whitney spheres, products, the tori $F_{m_1,m_2}$, all with known $\pot$, $H$ and flow. \\
+\bottomrule
+\end{longtable}
+
+\section{Work packages}\label{s:packages}
+Sizes are rough guesses in units of ``one file of the existing projects'' (200--400 lines); they are for ordering,
+not for scheduling.
+
+\subsection*{Tier 1 ($\C^n$): Targets \ref{T:vol}, \ref{T:ineq}, \ref{T:extend}, Corollary \ref{T:max}}
+\begin{enumerate}[leftmargin=2.5em,label=P\arabic*.]
+\item \emph{Tensors of the immersion in $\C^n$}: $C$, $\abs{A}=\abs{C}$, $\nabla^{k}C$, $e_k$, naturality under
+ reparametrization; $\int_L$ of natural densities. (3--4 files.)
+\item \emph{First variation and Target~\ref{T:vol}.} (2 files.)
+\item \emph{Graph radius}: Proposition~\ref{prop:graph} with the radial lifting lemma; adapted covers
+ (Proposition~\ref{prop:cover}) for unitary affine charts; partition of unity. (4--5 files.)
+\item \emph{Graph calculus}: Proposition~\ref{prop:scalar} for Euclidean $h$, scaling, Lemma~\ref{lem:weights} in
+ the form of pointwise bounds. (4--6 files; the bookkeeping is the risk.)
+\item \emph{Interpolation}: Lemmas~\ref{lem:hamilton}--\ref{lem:sup}, Corollary~\ref{cor:W}. Independent of
+ everything else; pure real analysis on $\R^n$; a good candidate for delegation and for upstreaming. (4 files.)
+\item \emph{Local inequality}: Proposition~\ref{prop:local}. (3--4 files.)
+\item \emph{Global inequality}: Lemmas~\ref{lem:persist0}--\ref{lem:413}, Target~\ref{T:ineq}. (3 files.)
+\item \emph{Conclusion}: steps 1--5 of \S\ref{ss:conclusion}; Lemma~\ref{lem:closure}; ODE derivative bounds;
+ gauge theorem for exact isotopies (refactor of \lean{Flow/Gauge*.lean}); existence from a nonzero small datum
+ (refactor of \lean{Flow/FlowExistence.lean}); Corollary~\ref{T:max}. (5--6 files.)
+\end{enumerate}
+P5 and P3 can start immediately and in parallel. P4 should be prototyped for $k=2$ before the general case, and
+tested on the Whitney sphere, where everything is explicit.
+
+\subsection*{Tier 2 (compact $M$): Targets \ref{T:exist}, \ref{T:unique}}
+\begin{enumerate}[leftmargin=2.5em,label=P\arabic*.,start=9]
+\item \emph{Model calculus with a variable metric} (Definitions~\ref{def:AK}--\ref{def:cov}), Lemma~\ref{lem:inv},
+ Proposition~\ref{prop:scalar}; agreement with \lean{CWFlow.flowPot} for constant $h$. (5--7 files.)
+\item \emph{Almost K\"ahler manifolds and flows on them} (Definitions~\ref{def:AKmfd}, \ref{def:flow}); optional
+ comparison with \lean{secondFundamentalFormAmbientAt}. (2--3 files.)
+\item \emph{Weinstein for general $M$}: first guess and primitive (Proposition~\ref{prop:weinstein}(i)--(iii)).
+ (4--5 files.)
+\item \emph{Refactor of \lean{Bridge/} and \lean{Flow/}} to the abstract scalar operator; then existence and
+ uniqueness. (Mostly changes to existing files.)
+\end{enumerate}
+
+\subsection*{Tier 3 (compact $M$): Target \ref{T:extend}}
+\begin{enumerate}[leftmargin=2.5em,label=P\arabic*.,start=13]
+\item \emph{Uniform Darboux charts}: Proposition~\ref{prop:unif}(b), with (U1)--(U3). (4--6 files.)
+\item \emph{Tier 1 with variable $h$}: the statements of \S\ref{s:sec4} are already written for Darboux data; the
+ proofs in P4, P6 gain the terms with $\tG$ and the constants $\Lambda_j$. If P4 and P6 are written from the start
+ against the interface ``Darboux data with bounds (U1)'', nothing has to be redone.
+\end{enumerate}
+
+\subsection*{Decisions to make before starting}
+\begin{enumerate}[leftmargin=2em]
+\item Whether to write tier 1 directly against general Darboux data (recommended: yes for statements and for the
+ weight calculus, no for the first prototype).
+\item Charts versus the library's objects for $\int_L$, $A$ and the metric on $M$ (recommended: charts, with
+ comparison lemmas added when wanted).
+\item Whether noncompact $M$ of bounded geometry is in scope (the paper states compact $M$ in \S4 and no
+ hypothesis in \S3; this blueprint takes compact $M$ or $\C^n$ throughout).
+\end{enumerate}
+
+\section{Corrections and gaps in the source}\label{s:errata}
+Items 1--5 are already recorded in \lean{CWFlow/notes/errata.md}; the rest come from reading \S2 and \S4 for this
+blueprint and should be added there. None affects the truth of the results.
+\begin{enumerate}[leftmargin=2em]
+\item \cw{Thm.~3.4}: the statement is equality of maps, the proof gives equality up to reparametrization; closed by
+ step U5.
+\item Uniqueness for the scalar equation is used without citation (it is Theorem~B of the MM formalization and
+ needs parabolicity along both solutions).
+\item Parabolicity of \cw{(3.12)} is asserted; the Legendre form is $\tr(g^{-1}\eta g^{-1}\eta)$.
+\item Immersed case: $\Psi^{-1}$ and ``Hamiltonian isotopy'' are used for immersions without definitions; everything
+ is to be phrased on $T^*L$.
+\item The normalization $\varphi_t=\Div(JH)$ is chosen silently.
+\item \cw{Prop.~5.1}: Step~1 uses an isometric embedding of $M$ (Nash), an injectivity radius estimate printed with
+ the inequality reversed, and an argument for embedded submanifolds. It is not needed
+ (Proposition~\ref{prop:graph}).
+\item \cw{Prop.~4.2}, proof: the time derivative of the density is taken at fixed $x$ in each graph chart; the
+ correction $-\sum_j\int e_k\mathsf V_j\cdot D\rho_j^2$ is missing (Lemma~\ref{lem:gauge}). It is of lower order.
+\item \cw{Prop.~4.3}: only existence of charts with uniform bounds is used; equivariance and smooth dependence on
+ the frame are not. Item (2) there has a stray ``$(0)$''.
+\item \cw{Prop.~4.4}: Vitali's lemma and the intrinsic metric can be avoided; the number of charts needs
+ $\Vol(L_t)\le V_0$, which is \cw{\S2} (it is not mentioned).
+\item \cw{Lemma~4.8}: parts (1)--(3) follow from one inequality (Lemma~\ref{lem:prod}); in (3) ``$\supp(f)$''
+ should be $\supp(\xi)$. \cw{Lemma~4.9}(3): $\tilde m$ should be $\bar m$ and $\xi$ should be $f$.
+\item Proof of \cw{Thm.~4.1}: $\int\abs A^2\le K\Vol$ should be $K^2\Vol$; ``$t<\max\{T,t_0+\tau\}$'' should be
+ $\min$; persistence of the charts needs the continuity argument of step~3; ``Sobolev embedding'' can be
+ Lemma~\ref{lem:sup}; the restart at $T$ needs either matching of all time derivatives or step~5.
+\item \cw{Lemma~2.2}: see \S\ref{s:sec2}; the statement is for embedded submanifolds and compact $M$.
+\end{enumerate}
+
+\begin{thebibliography}{JLS}
+\bibitem[CW]{CW} J.~Chen and M.~Warren, \emph{A geometric flow towards Hamiltonian stationary submanifolds},
+ arXiv:2403.13997v2.
+\bibitem[GT]{GT} D.~Gilbarg and N.~Trudinger, \emph{Elliptic partial differential equations of second order},
+ Springer.
+\bibitem[Ham]{Ham} R.~Hamilton, \emph{Three-manifolds with positive Ricci curvature}, J.~Differential Geom.\
+ \textbf{17} (1982), \S12.
+\bibitem[JLS]{JLS} D.~Joyce, Y.-I.~Lee and R.~Schoen, \emph{On the existence of Hamiltonian stationary Lagrangian
+ submanifolds in symplectic manifolds}, arXiv:0902.3338; Amer.\ J.\ Math.\ \textbf{133} (2011).
+\bibitem[MM]{MM} C.~Mantegazza and L.~Martinazzi, \emph{A note on quasilinear parabolic equations on manifolds},
+ Ann.\ Sc.\ Norm.\ Super.\ Pisa Cl.\ Sci.\ (5) \textbf{11} (2012).
+\end{thebibliography}
+
+\end{document}

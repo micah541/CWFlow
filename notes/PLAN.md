@@ -367,3 +367,636 @@ Added for `../WhitneyFlow` (the explicit examples of `../Whitney` as solutions o
   **`homothetic_flow_unique`**, `range_flow_of_shrinker`.
 - `Flow/LocalParam.lean`: `isLagImmersion_and_isShrinker_of_param`, from explicit local parametrizations to the
   chart statements.
+
+## The full paper (2026-11-16)
+
+Pinned sources: `lit/cw/` (arXiv:2403.13997v2), `lit/jls/` (Joyce–Lee–Schoen, arXiv:0902.3338). The text to
+formalize is `lit/CW-blueprint-2026-11-16.tex` (PDF next to it): definitions, target statements, repaired proofs,
+map of existing Lean material, work packages P1–P14 in four tiers. Tier 1 (`ℂⁿ`: volume monotonicity and the
+extension theorem, Thm 4.1 with all of Section 4) comes first and needs no Darboux theorem; tier 2 is Section 3 in
+a compact almost Kähler manifold; tier 3 the uniform Darboux charts and Thm 4.1 there. Nothing of tiers 1–3 is
+started.
+Decisions (user, 2026-11-16): (1) tier 1 statements are written against general Darboux data, first prototypes in
+`ℂⁿ`; (2) `∫_L`, `A` and the ambient metric are defined through charts, comparison lemmas with
+DifferentialGeometry later if wanted; (3) `M` compact or `ℂⁿ` throughout. Routine Lean is written by Sonnet
+agents, one or two at a time; new tier 1 analysis lives under `CWFlow/Interp/` (Euclidean lemmas, narrow Mathlib
+imports) and `CWFlow/Extension/`.
+
+### Tier 1 progress (2026-11-16, uncommitted; each file recompiled by the main session, axioms clean)
+
+`CWFlow/Interp/` (Euclidean lemmas, narrow Mathlib imports, written by Sonnet agents from fixed statements):
+`RealLemmas` (`discrete_convex_le`, `exists_iteration_const`), `LogConvex` (`discrete_logconvex_le`),
+`RadialLift` (`radial_lift`, blueprint Prop. 5.4 Step 3), `HamiltonStep` (`gradSq`, `hessSq`,
+`integral_gradSq_rpow_le`, `hamilton_step`, `hamilton_step_sup`), `Jets` (`jet j ξ` valued in
+`PiLp 2 ((Fin j → Fin n) → V)`, `sum_norm_fderiv_jet_sq`, comparison with `iteratedFDeriv`), `Hamilton`
+(`hamilton_interp` with constant `(n+2m)^{m(m-j)}`, `integral_prod_norm_jet_le` = blueprint Lemmas 5.11, 5.12),
+`SupBound` (`norm_le_integral_norm_iteratedFDeriv` = Lemma 5.15).
+Change of plan against the blueprint: Lemma 5.13(c) and (W3) are dropped (they need cutoffs with quantitative
+bounds and the iteration lemma). As in the paper, lower order terms are kept on the right-hand sides
+(`ε·Σ_{i≤m}∫_{B_R}|Dⁱf|² + C_ε`) and removed at the end through Lemma 5.20 and CW Lemma 4.10.
+Added: `Interp/BallInterp` (`ballEnergy`, `jet_congr_of_eventuallyEq`, `exists_global_of_contDiffOn`,
+`exists_cutoff_energy`, `exists_const_prod_jet_ball`, `exists_const_prod_jet_ball_lt` = CW Lemma 4.9);
+in progress: `Interp/ThreeOrders` (CW Lemma 4.10), `Interp/ClosureExt` (blueprint Lemma 5.21).
+
+Next design juncture (main session, not delegated): the chart calculus of blueprint §5.3 (P4, P6). Pointwise norm
+bounds are not enough, because the proof of Prop. 5.16 differentiates the expressions in `x` (integration by
+parts) and in `t`. Plan: operators are functions on jet space, `P[φ](x) = 𝔭(x, j^Nφ(x))`, in a class "symbols of
+weight `w`": all partial derivatives of `𝔭` in the jet slots are bounded, on the admissible set
+(`|D²φ| ≤ 2c₀`, `|D³φ| ≤ K'`), by the weight sums `Σ Π ‖D^{3+jᵢ}φ‖` with total weight lowered by the weights of
+the differentiated slots. This class is closed under products, composition with smooth functions, total
+`x`-derivative (weight +1) and gives `∂ₜ` by the chain rule with `∂ₜ j^Nφ = j^N(pot)` (weight +4). In `ℂⁿ` the
+graph is `x ↦ (x, ∇φ(x))` in `E × E`, `C_{abc} = φ_{abc}` exactly, `g = 1 + (D²φ)²`.
+Done and verified: `Interp/ThreeOrders` (`exists_const_jet_three_orders`), `Interp/ClosureExt`
+(`exists_contDiffOn_closure_of_bounded`). P5 is complete.
+
+Design of the chart calculus, fixed 2026-11-16 (supersedes the "Σ Π" weight sums above and blueprint Def. 5.8,
+Cor. 5.14):
+- Jet space `J N = (m : Fin (N+1)) → Z m`, `Z m = PiLp 2 ((Fin m → Fin n) → ℝ)` (so `jet m φ x ∈ Z m`); slot `m`
+  has weight `m - 3`. Symbols are functions `𝔭 : E × J N → W`; `P[φ](x) = 𝔭(x, jφ(x))`.
+- Weight function `Ω_v^{≤ℓ}(ζ) = 1 + Σ_{1≤j≤min(v,ℓ)} ‖ζ_{3+j}‖^{v/j}` (real exponents). By Young,
+  `Ω_a Ω_b ≤ C Ω_{a+b}` and `‖ζ_{3+j}‖ Ω_v ≤ C Ω_{v+j}`; and `∫_{B_ρ} Ω_v(jφ)² ≤ C(1 + Σ_{i≤v}∫_{B_R}|D^{3+i}φ|²)`
+  directly from `hamilton_interp` with a cutoff, `∫_{B_ρ} Ω^{≤m}_{2m-1}(jφ) ≤ ε·(…) + C_ε` from exponents
+  `(2m-1)/j < 2m/j`. So only single-factor powers are integrated; the product lemmas are not needed.
+- Symbol class `𝔖(w, ℓ)`: for all `r` and slots `m₁..m_r`,
+  `‖D^r_ζ 𝔭(ζ)[δ¹..δʳ]‖ ≤ C Ω^{≤ℓ}_{w - Σ wt(mᵢ)}(ζ) Π‖δⁱ_{mᵢ}‖` on the admissible set (zero if the index is
+  negative). Closed under products, smooth functions of weight-0 symbols, total derivative
+  `(𝔇𝔭)(ζ)(e) = D𝔭(ζ)[σ_e ζ]` (`σ_e` = shift of slots, weight +1); `D_x(𝔭∘jφ) = (𝔇𝔭)∘jφ` when `𝔭` does not
+  depend on the top slot; `∂ₜ(𝔭∘jφₜ) = D𝔭(jφ)[j(∂ₜφ)]`.
+- In `ℂⁿ` first rescale the flow so that `K ≤ c₁` and the charts have scale 1.
+Done and verified: `Interp/BallHamilton` (`norm_jet_jet : ‖jet j (jet i ξ) x‖ = ‖jet (j+i) ξ x‖`,
+`exists_const_jet_rpow_ball`, `exists_const_jet_rpow_ball_lt`), `Extension/Weights` (`Om`, `Om_mono`,
+`exists_Om_mul`, `exists_mul_Om`, `exists_Om_le_eps`, `Om_two_mul`).
+In progress: `Extension/Symbols` (definitions `Z`, `J`, `P`, `jp`, `Slot`, `wt`, `comp`, `aOf`, `OmZ`,
+`IsSymbol A w ℓ 𝔭` with the bound `‖Dʳ𝔭(p)[δ]‖ ≤ C Σ_{s : Fin r → Slot} OmZ(w − Σ wt(sᵢ)) ℓ (aOf p) Π comp(sᵢ)(δᵢ)`;
+`norm_le`, `fderiv_le`, `mono`, `add`, `clm_comp`, `isSymbol_slotProj`, `isSymbol_of_low`) and
+`Extension/JetTime` (`dt`, `hasDerivAt_jet_slice`: jets commute with `∂ₜ`).
+Still to specify after these: products (`B(𝔭,𝔮) ∈ 𝔖(w+w', max ℓ ℓ')`, needs the Leibniz formula for
+`iteratedFDeriv`), total derivative `𝔇` with `𝔖(w,ℓ) → 𝔖(w+1,ℓ+1)` and the realization
+`D_x(𝔭 ∘ jp φ) = 𝔇𝔭 ∘ jp φ` for `N ≥ w + 4`, the time derivative `∂ₜ(𝔭 ∘ jp φₜ) = D𝔭[(0, j(∂ₜφ))]`, the integral
+bounds for `Om(aOf (jp φ x))` from `BallHamilton`, then the geometric symbols in `ℂⁿ` (`g = 1 + ζ₂²`, `C = ζ₃`,
+`𝔱_k`, `pot`) and blueprint Prop. 5.16.
+Done and verified: `Extension/Symbols` (493 lines, all parts), `Extension/JetTime` (`dt`, `contDiffOn_dt`,
+`hasDerivAt_jet_slice`, and `iteratedFDeriv_cons_eq_snoc`), `Extension/SymbolDeriv` (`contract`,
+`fderiv_jet_eq_contract`, `shift`, `totalD`, `hasFDerivAt_symbol_jp` for `w + 4 ≤ N`, `aOf_jp`,
+`norm_symbol_jp_le`, `contDiffOn_symbol_jp`).
+In progress: `Extension/SymbolProd` (`IsSymbol.bilin`), `Extension/WeightIntegral` (`aJet`, `energy3`,
+`exists_const_integral_Om_sq`, `exists_const_integral_Om_odd`), `Extension/SymbolTime`
+(`hasDerivAt_symbol_slice`, `IsSymbol.fderiv_jets_le`).
+Then: `totalD` maps `𝔖(w,ℓ)` to `𝔖(w+1, max ℓ w + 1)` (needs `bilin`; low slots bounded on `A`; `w + 4 ≤ N`).
+Functions on charts are made globally smooth in `x` by a spatial cutoff before these lemmas are applied
+(`exists_global_of_contDiffOn`; for time-dependent `Φ` multiply by `χ(x)`).
+Done and verified (2026-11-17): `Extension/SymbolTime`, `Extension/WeightIntegral`, `Extension/SymbolProd`
+(`IsSymbol.bilin`, `.smul`, `.mul`; helpers `iotaP`, `Dsl`, `BU`, `bu_deriv`). In progress:
+`Extension/SymbolTotalD` (`IsSymbol.congr`, `.sum`, `isSymbol_comp_low`, `IsSymbol.Dsl`, `IsSymbol.totalD`).
+
+Next (design fixed, not yet assigned): geometric symbols in `ℂⁿ`, for the graph `x ↦ (x, ∇φ(x))` in `E × E`,
+`u = ζ₂` as a matrix:
+- `g = 1 + u uᵀ` (positive definite without assuming symmetry), `g⁻¹`, `√det g`: globally smooth functions of
+  `ζ₂`, symbols of weight 0 by `isSymbol_comp_low`; `Γ^c_{ab} = g^{cd} ζ₃(a,b,f) u_{df}` (weight 0).
+- `C = ζ₃`; `𝔱₁ = ζ₃`, `𝔱_{k+1} = cons(𝔇 𝔱_k) − Γ ∗ 𝔱_k`, valued in `Z n (k+2)`; `𝔱_k ∈ 𝔖(k-1, k-1)`;
+  CW Lemma 4.7: `𝔱_k − ζ_{k+2} ∈ 𝔖(k-2, k-2)` for `k ≥ 2`, because `𝔇 ζ_m = ζ_{m+1}`.
+- `pot = −g^{cd} g^{ab} 𝔱₂(d,a,b,c)` (weight 1); density `e_k = |𝔱_k|²_g √det g` (weight `2(k-1)`).
+- General immersions (for the chart-free energy `E_k` and for `|A|`): `C_X(a,b,c) = ⟨D²X(a,b), J DX c⟩`,
+  `Γ_X = g_X⁻¹⟨D²X(a,b), DX·⟩`, `∇S = DS − Σ S(…Γ…)`; for the graph parametrization these are the symbols
+  evaluated on `jp φ` (by `hasFDerivAt_symbol_jp`). Bridge to the existing definitions:
+  `CWFlow.flowPot J (graph φ) x = pot (jp φ x)`.
+Done and verified (2026-11-17): `Extension/SymbolTotalD` (`IsSymbol.congr`, `.sum`, `isSymbol_comp_low`,
+`IsSymbol.Dsl`, `IsSymbol.totalD`; the abstract calculus is complete), `Extension/TensorOps` (`slotN`, `curryZ`,
+`Dz`, `IsSymbol.Dz`, `Dz_slotN`, `Dz_jp_apply`, `actG`), `Extension/GraphCoeff` (`low23`, `gMat = 1 + u uᵀ`,
+`ginvFun`, `volFun`, `gamFun`, `one_le_det_gMat`, `ginvFun_quadratic_le`, smoothness, `isSymbol_g/ginv/vol/gam`).
+In progress: `Extension/CovSymbols` (`gamSym`, `tSym k = ∇^k C ∈ Z n (k+3)` of weight `(k,k)`,
+`sSym k = tSym k − ζ_{k+3}` of weight `(k-1,k-1)` = CW Lemma 4.7, `tSym_succ_jp_apply`, `potSym` of weight 1),
+`Extension/GNorm` (`gNormSq h T`, `gInner`, `gForm`, `lam^m ‖T‖² ≤ |T|²_h ≤ ‖T‖²`, smoothness).
+Note the index shift against the blueprint: `tSym k` is `∇^k C` (blueprint `∇^{k-1}A` is `tSym (k-1)`).
+Still unspecified in Lean: bridge `CWFlow.flowPot J (graph φ) = potSym ∘ jp φ`; general (non-graph) `C`, `∇^k C`,
+`|A|`, chart-free `E_k`; graph radius and covers (P3); first variation (P2); local inequality (P6); global
+inequality (P7); conclusion (P8).
+Done and verified (2026-11-17): `Extension/CovSymbols` (`isSymbol_tSym`, `isSymbol_sSym` = CW Lemma 4.7,
+`tSym_succ_jp_apply`, `potSym`, `isSymbol_potSym`, `isSymbol_potSym_sub`, `Dz_add`, `IsSymbol.sub`).
+In progress: `Extension/GNorm`, `Extension/JetSymm` (`jet_swap_first`, `jet_comp_perm`), `Extension/SymbolLow`
+(`totalD_add/sub/clm_comp/sum`, `totalD_bilin`, `totalD_comp_low2`, `isSymbol_totalD_comp_low2`).
+
+Proof plan for the local evolution inequality (blueprint Prop. 5.16), in the Lean indexing (`T = tSym k` has
+weight `k`, top order of the estimate is `m̄ = k + 2`, i.e. `D^{k+5}φ`). Let `p = jp φₜ x`, `ψ = ∂ₜφ = potSym ∘ jp φₜ`
+(normalize the constant of integration to `0`), `Q = gForm (ginv)`, `V = vol`, `S = sSym k`, `e = Q(T,T) V`.
+`∂ₜe = 2 Q(∂ₜT, T) V + ∂ₜ(QV)(T,T)`, `∂ₜT = jet (k+3) ψ + DS(p)[(0, jψ)]` (chain rule `hasDerivAt_symbol_slice`).
+- (C) `∂ₜ(QV)`: only slot 2; `‖jet 2 ψ‖ ≤ C Om 3 3`, times `|T|²`: total weight `2k+3 = 2m̄-1`, factors `≤ m̄`:
+  `exists_const_integral_Om_odd`.
+- (B) `DS[(0, jψ)]`: slots `m ≤ k+1` give weight `(k-1-wt m) + (m+1) + k ≤ 2m̄-1`, same lemma; the top slot
+  `m = k+2` is linear, `c₁(p)·jet (k+2) ψ`, and `jet (k+2) ψ` contains `D^{k+6}φ`: one integration by parts.
+- (A) `2∫ρ² Q(jet (k+3) ψ, T) V`: `jet m ψ = (Dz^m potSym)(p)` and `Dz^m potSym = −G∗ζ_{m+4} + R_m` with
+  `R_m ∈ 𝔖(m,m)` (needs the sharp rule: `totalD` of a function of `ζ₂` has weight 0, `SymbolLow`). Two integrations
+  by parts on the leading term, moving the two contracted indices of `pot` (`d`, `a` in `g^{cd}g^{ab}φ_{dabc}`),
+  which needs symmetry of jets (`JetSymm`), give `−2∫ρ² |D^{k+5}φ|²_{g} V ≤ −2 λ^{k+5} ∫ρ² ‖jet (k+5) φ‖²`
+  (`le_gNormSq`), plus terms `D^{k+5}φ ∗ (weight ≤ k+1)` and `R ∗ (…)`, handled by Cauchy–Schwarz with `ε` and
+  `exists_const_integral_Om_sq`.
+Result: `d/dt ∫ρ² e ≤ −c₀∫ρ²‖jet (k+5) φ‖² + ε∫_{B₃}‖jet (k+5) φ‖² + C_ε(1 + energy3 (k+1) 3 φ)`; the order
+`k+4` part of `energy3 (k+1)` is then removed with `exists_const_jet_three_orders`.
+Done and verified (2026-11-17): `Extension/GNorm`, `Extension/JetSymm` (`jet_cons_eq_fderiv`, `jet_swap_first`,
+`jet_comp_perm`), `Extension/SymbolLow` (`totalD_add/sub/neg/const/clm_comp/sum`, `totalD_bilin/mul/smul`,
+`totalD_comp_low2`, `isSymbol_totalD_comp_low2`, `isSymbol_totalD_ginv/g/vol`). 25 files, 6709 lines.
+In progress: `Extension/JetOfSymbol` (`jetSym 𝔭 m` = iterated `Dz`; `isSymbol_jetSym`: weight `(w+m, max ℓ w + m)`
+for `w + m + 3 ≤ N`; `jet_symbol_jp : jet m (𝔭 ∘ jp φ) x = jetSym 𝔭 m (jp φ x)`; `topPot m`;
+`isSymbol_jetSym_potSym_sub : jetSym potSym m − topPot m ∈ 𝔖(m, m)`), `Extension/EnergySymbol` (`qSym`, `eSym k`,
+`isSymbol_eSym : 𝔖(2k, k)`, `ginvFun_quadratic_ge` with `lam = (1 + ‖u‖²)⁻¹`, `eSym_le`, `le_eSym`).
+Then, for the local inequality: the time derivative of `eSym k ∘ jp φₜ` split into terms (A), (B), (C) of the
+plan above; the two integrations by parts for (A); the assembly.
+Done and verified (2026-11-17): `Extension/EnergySymbol` (after renaming `contDiff_coord` to `contDiff_coordG` in
+`GNorm.lean`: name clash with `GraphCoeff.lean`), `Extension/JetOfSymbol` (`jetSym`, `isSymbol_jetSym`,
+`jet_symbol_jp`, `jet_cons_eq_fderiv_of_contDiffAt`, `topPot`, `isSymbol_topPot`, `isSymbol_jetSym_potSym_sub`,
+`isSymbol_of_coord`). 27 files, about 7200 lines. When two agents run in parallel, give them disjoint name
+prefixes for helper lemmas.
+
+Refined plan for term (A) of the local inequality (correcting the sketch above: the two derivatives to move are one
+from each traced pair of `pot = −g^{cd} g^{ab} φ_{dabc}`, namely `a` and `c`; moving an index of `I` gives traces,
+not the full norm). With `I = (i, I')`, `|I| = k+3`, `ψ = pot ∘ jφ`, `∂_{I'}ψ = topPot_{k+2} + R_{k+2}`,
+`R_{k+2} ∈ 𝔖(k+2, k+2)`:
+- A2 `= 2∫ρ² V g^{IJ} (∂_i R_{I'}) T_J = −2∫ R_{I'} ∂_i[ρ² V g^{IJ} T_J]`: weight `(k+2) + (k+1) = 2m̄ − 1`, odd lemma.
+- A1b `= −2∫ρ² V g^{IJ} ∂_i(g^{cd} g^{ab}) φ_{I'dabc} T_J`: one integration by parts (index `a`), then
+  `D^{k+5}φ ∗ (weight ≤ k+1)`, Cauchy–Schwarz with `ε` and `exists_const_integral_Om_sq`.
+- A1a `= −2∫ρ² V g^{IJ} g^{cd} g^{ab} φ_{Idabc} T_J = −2∫ φ_{Idb} ∂_a∂_c[ρ² V g^{IJ} g^{cd} g^{ab} T_J]`; the term
+  with both derivatives on `T_J` has top part `φ_{Jac}` and gives `−2∫ρ² V |D^{k+5}φ|²_g` (full pairing
+  `I↔J, d↔c, b↔a`; `le_gNormSq`, `jet_comp_perm`); everything else is `D^{k+5}φ ∗ (weight ≤ k+1)` with
+  coefficients `ρ², ρ Dρ, Dρ², ρ D²ρ` times symbols.
+(B-top) is like A1b. Tools being written: `Extension/JetIBP` (integration by parts for jets against compactly
+supported weights), `Extension/SliceSmooth` (slices of `Φ`, joint smoothness of `𝔭(jp φ_s x)`, derivative under
+the integral).
+Done and verified (2026-11-17): `Extension/JetIBP` (`integral_jet_cons_mul`, `integral_jet_cons_cons_mul`,
+`integral_jet_insertNth_mul`, `jet_insertNth_eq_cons`, `jet_snoc_eq_cons`), `Extension/SliceSmooth`
+(`contDiff_slice`, `contDiff_dt_slice`, `contDiffOn_jp_slice`, `contDiffOn_symbol_slice`,
+`isOpen_symbol_slice_dom`, `hasDerivAt_integral_mul_slice`).
+Remaining for the local inequality (not yet assigned): pointwise formula for `∂ₜ(eSym k ∘ jp φₜ)` with the split
+`tSym = ζ_{k+3} + sSym`; bounds of the (B-low), (C), (A2) terms by `Om (2(k+2) − 1) (k+2)`; the integrations by
+parts A1a, A1b, B-top; assembly.
+Done and verified (2026-11-17): `Extension/EvolPointwise` (`admSet`, `GraphEvol N K R T Φ`,
+`GraphEvol.jet_dt_eq`, `cTop`, `fderiv_eSym_split`, `exists_const_dt_eSym_sub_le` for `1 ≤ k`, `k + 7 ≤ N`:
+`∂ₜ(eSym k) = 2 q(jet (k+3) ψ + cTop(jet (k+2) ψ), T) V + O(Om (2k+3) (k+2))`). The case `k = 0` is false as
+first stated (coefficient terms need a factor of weight 3) and is not needed: `E` for `k = 0` is `∫|A|² ≤ K² Vol`.
+Next: the integrated leading terms (A1a, A1b, A2, B-top of the plan above) and the assembly of the local
+inequality.
+In progress (2026-11-17): `Extension/LocalWeight` (`locWeight ρ 𝔣 φ x = ρ x ^ 2 * 𝔣 (jp φ x)`: globally smooth,
+compactly supported, `fderiv_locWeight`, `fderiv_fderiv_locWeight`) and `Extension/EvolWeights` (`sharp`,
+`gInner_eq_sum_sharp`, `wSym k = vol • ♯(tSym k)`, `qSym_mul_vol_eq`, `wCoef`, weights of `wSym`, `Dz wSym`,
+`Dz (Dz wSym)`). With these the integrated leading terms read
+`L = 2 Σ_I ∫ (jet (k+3) ψ + cTop(jet (k+2) ψ))_I · ρ² wSym_I`, and on `supp ρ`:
+`jet (k+3) ψ = topPot (k+3) + rPot (k+2) + Dz(jetSym potSym (k+2) − topPot (k+2))` (`JetOfSymbol.Dz_topPot_sub`).
+Terms: `topPot (k+3)` → A1a (two integrations by parts, indices `a`, `c`, `integral_jet_insertNth_mul` twice with
+weight `locWeight ρ (gg · wSym_I)`), `rPot (k+2)` → A1b (one), `Dz(remainder)` → A2 (move the `Dz` back, odd weight),
+`cTop(topPot (k+2))` → B-top (one), `cTop(remainder)` → odd weight directly.
+Still needed for A1a: the top part of `Dz (Dz wSym)` (`= vol • ♯ ζ_{k+5}` with the two derivative indices first, up
+to weight `k+1`), and the identification of the main term with `gNormSq ginv (jet (k+5) φ)` via `jet_comp_perm`.
+Done and verified (2026-11-17): `Extension/EvolWeights`, `Extension/LocalWeight`. 32 files.
+In progress: `Extension/IBPBounds` (`IsCutoff ρ Λ`; generic bounds for `∫ jet·locWeight`:
+`exists_const_integral_locWeight_odd` (no IBP, symbol of weight `(2k+3, k+2)`),
+`exists_const_integral_jet_locWeight` (one IBP, jet of order `k+6`, symbol of weight `(k,k)`),
+`exists_const_integral_jet2_locWeight` (two IBPs, jet of order `k+7`, top term
+`∫ jet (k+5) φ L · ρ² totalD(totalD 𝔣 e_c) e_a` kept)) and `Extension/WeightTop` (`sliceZ`, `liftTail`,
+`Dz_clm_apply`, `wTop`, `isSymbol_Dz_Dz_wSym_sub : Dz (Dz wSym) − wTop ∈ 𝔖(k+1, k+1)`).
+The generic bounds take an arbitrary index tuple `L` (jets are symmetric, so the first index can always be the one
+integrated by parts); this removes the position bookkeeping from the plan above.
+Then: express the leading terms as finite sums of such integrals with `𝔣 = (coefficient symbol)·(wSym coordinate)`,
+identify the kept top term of A1a with `−2∫ρ² vol · gNormSq ginv (jet (k+5) φ)` (uses `wTop`, `jet_comp_perm`),
+and assemble.
+Done and verified (2026-11-17): `Extension/WeightTop`, `Extension/IBPBounds`. 34 files.
+Remaining for the local inequality: (i) leading terms as finite sums of the generic integrals, with the kept top
+term of A1a identified with `−2∫ρ² vol · gNormSq ginv (jet (k+5) φ)`; (ii) assembly with
+`exists_const_dt_eSym_sub_le`, `hasDerivAt_integral_mul_slice`, `exists_const_integral_Om_odd`,
+`exists_const_jet_three_orders`.
+In progress (2026-11-17): the two halves of the integrated leading terms, both static statements about an
+admissible `φ` (smooth, `jp N φ x ∈ admSet n N K` on `ball 0 3`) and a cutoff `ρ` (`IsCutoff ρ Λ`):
+- `Extension/LeadingMain`: `exists_const_main_le`:
+  `∫ρ²·2 Σ_I topPot (k+3) p I · wSym k p I ≤ −2 ((1+K²)⁻¹)^(k+5) ∫ρ²‖jet (k+5) φ‖² + ε∫_{B₂}‖jet (k+5) φ‖² + C(1 + energy3 (k+1) 3 φ)`.
+- `Extension/LeadingLower`: `exists_const_lower_le`: the groups `rPot (k+2)`, `Dz(jetSym potSym (k+2) − topPot (k+2))`,
+  `cTop(topPot (k+2))`, `cTop(remainder)` are bounded by `ε∫_{B₂}‖jet (k+5) φ‖² + ε·energy3 (k+2) 3 φ + C(1 + energy3 (k+1) 3 φ)`.
+Then the assembly: on `ball 0 3`, `jet (k+3) ψ + cTop(jet (k+2) ψ) = topPot (k+3) + rPot (k+2) + Dz(rem) + cTop(topPot (k+2)) + cTop(rem)`
+(`Dz_topPot_sub`, `GraphEvol.jet_dt_eq`), `qSym_mul_vol_eq`, `exists_const_dt_eSym_sub_le`,
+`hasDerivAt_integral_mul_slice`, `exists_const_integral_Om_odd`, and `exists_const_jet_three_orders` to remove the
+order `k+4` part of `energy3 (k+1)`.
+Done and verified (2026-11-17): `Extension/LeadingLower` (`exists_const_group2..5_le`, `exists_const_lower_le`),
+`Extension/LeadingMain` (`exists_const_main_le`; helper `lm_jet_eq_of_count`: tuples with the same index counts
+give the same jet coordinate). 36 files, 10236 lines.
+In progress: `Extension/LocalEvolution`, `exists_const_local_evolution` (blueprint Prop. 5.16 in `ℂⁿ`, for
+`1 ≤ k`, `k + 7 ≤ N`): for `GraphEvol N K 3 T Φ`, `IsCutoff ρ Λ`, `t ∈ T`,
+`d/dt ∫ρ² eSym k ≤ −2((1+K²)⁻¹)^(k+5) ∫ρ²‖jet (k+5) φ‖² + ε∫_{B₂}‖jet (k+5) φ‖² + ε·energy3 (k+2) 3 φ + C(1 + energy3 (k+1) 3 φ)`.
+After it: P1 (general immersions: `C`, `∇^k C`, `|A|`, chart-free `E_k`, and that in graph coordinates these are the
+symbols), the bridge `flowPot J (graph φ) = potSym ∘ jp φ` and `GraphEvol` from an `IsFlow` in an adapted chart,
+P2 (first variation), P3 (graph radius, covers, partition of unity), P7 (global inequality), P8 (conclusion).
+Done and verified (2026-11-17): `Extension/LocalEvolution`, **`exists_const_local_evolution`** (blueprint
+Prop. 5.16 in `ℂⁿ`, one graph chart, `1 ≤ k`, `k + 7 ≤ N`), axioms `propext, Classical.choice, Quot.sound`.
+The PDE core of Section 4 for a single chart is complete.
+
+### Geometric side of tier 1 (design fixed 2026-11-17)
+
+Everything about a general immersion is done in coordinates of the domain only, with the ambient space `V` an
+abstract inner product space: `Extension/ImmCoord` (written by the main session, definitions only) has, for
+`X : ℝⁿ → V`: `dX`, `ddX`, `gX` (matrix `⟨∂_aX, ∂_bX⟩`), `ginvZ`, `volX`, `gamX` (`Γ^c_{ab} = g^{cd}⟨∂_a∂_bX, ∂_dX⟩`),
+`cX J X` (`C_{abc} = ⟨∂_a∂_bX, J∂_cX⟩`), `SX J X k = ∇^k C` by the same recursion as `tSym`
+(`curryZ (fderiv S) − actG Γ S`), `eDens J X k = |∇^kC|²_g √det g`, `aNormSq = |C|²_g`, `jacM τ`, `pullZ A T`
+(pullback by a matrix in every slot), `gradE`, `IsLagFrame J U` (isometric embedding `U : ℝⁿ → V` onto a
+Lagrangian plane), `graphX J U y φ x = y + U x + J U ∇φ(x)`.
+Reasons: (1) no coordinates on `V` and no unitary-invariance lemmas are needed, because a graph chart is the map
+`graphX` itself; (2) the identification with the symbols (`SX (graphX …) k = tSym k ∘ jp φ`) is a direct
+induction; (3) the only substantial tensor computation is reparametrization invariance,
+`SX J (X∘τ) k z = pullZ (jacM τ z) (SX J X k (τ z))`, hence `eDens (X∘τ) z = eDens X (τ z)·|det Dτ|`.
+(Considered and rejected: `V`-multilinear tensors `T_k` with tangential projections, for which invariance is
+formal but the comparison with `tSym` needs the same product rule over slots plus the multilinear-map API.)
+Assigned: `Extension/ImmSmooth` (positivity of `gX`, dependence on the germ, smoothness on open sets,
+`SX_succ_apply`), `Extension/GraphBridge` (`gX_graphX = gMat (jet 2 φ)`, `gamX_graphX`, `cX_graphX = jet 3 φ`,
+`SX_graphX`, `eDens_graphX = eSym k ∘ jp`, `lagrangian_graphX`), `Extension/PullZ` (`fderiv_pullZ_apply`,
+`gNormSq_pullZ_inv`, `sqrt_det_conj`, `actG_pullZ`).
+Next: `ImmReparam` (invariance, from `PullZ` + `ImmSmooth` + the transformation law of `gamX`), `ImmPot`
+(`flowPot J X = −g^{cd}g^{ab}(SX 1)_{dabc}` for a Lagrangian immersion; `flowVel`; hence
+`flowPot J (graphX …) = potSym ∘ jp` and the horizontal velocity `−u g⁻¹∇pot`), `|A|² = aNormSq` when
+`dim V = 2n`. Then integration on `M` through a finite atlas and transfer to parametrizations (P1), first
+variation (P2), graph radius and covers (P3), persistence and the gauge formula, the global inequality (P7),
+conclusion (P8). The differential inequality is only needed at interior times `t₀ ∈ (0,T)`.
+Also assigned: `Extension/ImmPot` (`trOf_eq_sum`, `muX`, `muX_eq`, `flowPot_eq_div`, `fderiv_gX_inv`,
+`potX`, `flowPot_eq_potX`, `flowVel_eq_sum`).
+
+Design notes for the stages after these (main session, 2026-11-17; not yet assigned):
+- **Reparametrization** (`ImmReparam`): for `τ` smooth on open `N`, `τ(N) ⊆ Ω`, `det (jacM τ) ≠ 0`:
+  `gX (X∘τ) z = Aᵀ gX X (τ z) A`, `cX` pulls back (uses Lagrangian), `gamX` transforms as in the hypothesis of
+  `actG_pullZ` with `D a b c' = ∂_a A_{c' b}`, hence `SX J (X∘τ) k z = pullZ A (SX J X k (τ z))` and
+  `eDens J (X∘τ) k z = eDens J X k (τ z)·|det A|`, `aNormSq` invariant.
+- **Integration on `M`** without a measure on `M`: `n = finrank E`, `ι = toEuclidean : E ≃L ℝⁿ`; a parametrization
+  is `(B, σ, κ)` with `B ⊆ ℝⁿ` open, `σ : ℝⁿ → M` smooth on `B`, `σ(B)` open, `κ` a smooth left inverse on `σ(B)`
+  (atlas charts and graph coordinates are instances). A *natural density* is `𝔡 : (ℝⁿ → V) → (ℝⁿ → ℝ) → ℝⁿ → ℝ`
+  that is germ-local, vanishes where the scalar argument vanishes near the point, and satisfies
+  `𝔡 (X∘τ) (r∘τ) z = 𝔡 X r (τ z)·|det Dτ z|` (examples: `r·eDens`, `r·volX`, `pot·vol·g^{cd}μ_c ∂_d r`).
+  `intM F ρ 𝔡 := Σ_i ∫ θ_i(σ_i y) 𝔡 (F∘σ_i) (ρ∘σ_i) y dy` over a finite atlas with a smooth partition of unity;
+  the one theorem to prove is the transfer `intM F ρ 𝔡 = ∫_B 𝔡 (F∘σ) (ρ∘σ)` when `tsupport ρ ⊆ σ(B)`
+  (change of variables in `ℝⁿ`), plus additivity in `ρ` and positivity. Then `E_k(F) = intM F 1 (r·eDens k)`.
+- **Volume is nonincreasing** (needed for the bound `N₀` on the number of charts; the alternative, a multiplicity
+  bound, needs more geometry): in the atlas charts and the flow parametrization, pointwise
+  `∂_t volX = volX·g^{cd}μ_c ∂_d pot` for the normal velocity `J DX ∇pot`, and the divergence theorem on `M` in
+  the form `Σ_i ∫ pot·vol·g^{cd}μ_c ∂_d θ_i = 0` (additivity of `intM` in `ρ` with `Σθ_i = 1`), using
+  `∂_d(vol g^{cd}μ_c) = vol·pot` (`flowPot_eq_div`, `fderiv_gX_inv`, Jacobi's formula).
+- **Graph radius** (blueprint Prop. 5.4, in `ℂⁿ`): for `F : M → V` with `|A| ≤ c₁`, `p ∈ M`, `y = F p`, `U` a
+  Lagrangian frame spanning `dF(T_pM)`: coordinates `κ(q) = Uᵀ(F q − y)`, `v(q) = (JU)ᵀ(F q − y)`; on the open set
+  `G` where `|κ| < 6`, `|v| < 1` and the tangent plane is a graph over `U` of slope `< 2c₀`, `κ` is a local
+  homeomorphism; in local graph form `F = graphX J U y φ_loc`, and `|A|² = gNormSq (ginvFun u) (jet 3 φ) ≥
+  (1+|u|²)⁻³ |D³φ|²` (`aNormSq_graphX`, `le_gNormSq`) gives `|∂(slope)| ≤ c₁(1+|slope|²)^{3/2}` along lifted rays,
+  so the slope stays `≤ c₀` and `|v| ≤ 6c₀ < 1`; by compactness of `M` the lifts extend, `radial_lift` gives the
+  section `σ` over `B₆`, its image is the component of `p` in `{|κ| < 6, |v| < 1}`, and the Poincaré lemma on
+  the ball gives `φ` with `v∘σ = ∇φ`.
+- **Persistence and gauge** (interior times only): `χ_t = κ∘Φ_t∘σ`, quantitative inverse function theorem
+  (`ApproximatesLinearOn`), `∂_tχ_t = V₁(χ_t)` with `V₁ = −u g⁻¹∇pot` the horizontal part of `flowVel`,
+  `∂_tφ = potSym∘jp φ + c(t)`; normalize the constant; extend `φ` globally in `x` by a cutoff (`GraphEvol`
+  wants `ContDiffOn Φ (T ×ˢ univ)` and the equation on `ball 0 3`).
+Done and verified (2026-11-17): `Extension/ImmCoord` (definitions), `Extension/ImmSmooth`, `Extension/PullZ`,
+`Extension/GraphBridge` (`gX_graphX`, `gamX_graphX`, `cX_graphX`, `SX_graphX : SX J (graphX J U y φ) k x =
+tSym k (jp N φ x)`, `eDens_graphX`, `aNormSq_graphX`, `lagrangian_graphX`, `injective_fderiv_graphX`; `φ`
+globally smooth, use `SX_congr` etc. for germs). 41 files.
+In progress: `Extension/ImmPot`, `Extension/ImmReparam` (`dX_comp`, `ddX_comp`, `gX_comp`, `cX_comp`,
+`gamX_comp`, `SX_comp`, `eDens_comp`, `aNormSq_comp`), `Interp/BallPotential` (`exists_potential_ball`,
+`eqOn_ball_of_fderiv_eq`, `norm_lt_of_fderiv_le_ball`: the slope bound along rays).
+Graph radius, plan of proof in three files: (a) local graph representation at a point where the tangent plane is
+transversal to `J U` (inverse function theorem, `V = U ⊕ JU` when `dim V = 2n`, Lagrangian ⇒ symmetric derivative ⇒
+`exists_potential_ball`); (b) the open set `G` of points with a local graph representation of slope `< 2c₀`,
+`κ` a local homeomorphism on it, uniqueness of local representations, closedness of the slope condition
+(`‖v-part of L a‖ ≤ c₀ ‖κ-part of L a‖` is closed in `L` and implies transversality); (c) lifting of rays by
+open-closed induction with compactness of `M`, `radial_lift`, identification of the component, the global `φ`.
+Done and verified (2026-11-17): `Extension/ImmPot` (8 GB to compile: `LEAN_MIN_FREE_MB=300 scripts/compile1.sh`),
+`Extension/ImmReparam`, `Interp/BallPotential`. `ImmCoord` now also defines `potX`, `muC`, `velX` (coordinate
+`div(JH)`, `μ`, `J∇div(JH)`); downstream files recompiled.
+
+Decisions of 2026-11-17 (main session, Opus) for the rest of tier 1:
+- **Light/heavy separation.** Everything under `Extension/` except `ImmPot` imports only light files; the bridge
+  from `IsFlow`/`IsLagImmersion` (heavy, `CWFlow.Scalar`/`Weinstein`) to the coordinate statements
+  (`flowPot = potX`, `flowVel = velX`, chart readings) is done once, in heavy files at the end. In progress: split
+  of `ImmPot` into `ImmDiv` (light: `fderiv_gX_inv`, `SX_one_apply`, `potX_eq_div`) and `ImmPot` (heavy:
+  `flowPot_eq_potX`, `flowVel_eq_velX`).
+- **Integration on `M`** (`Extension/IntM`, in progress): `ι : ℝⁿ ≃L E`, `IsLagImm ι J F` (light chart version of
+  `IsLagImmersion`), `IsParam ι B σ`, natural densities `IsNatDens J e` with `e X h` (map, function), `densOf d`,
+  `IntAtlas` (finite atlas + smooth partition of unity), `intM ι A F h e`, transfer `intM_eq_param`.
+  `E_k(F) = intM ι A F 1 (densOf (eDens J · k))`, `Vol(F) = intM ι A F 1 (densOf volX)`.
+- **Derivative of `E_k` at `t₀`**: with the time-`t₀` adapted cover and `ρ_j²` (`Σρ_j² = 1`, smooth on `M`),
+  `E_k(t) = Σ_j ∫ ρ_j²(σ_j y) eDens(Φ_t∘σ_j)(y) dy` for ALL `t` (transfer with the fixed parametrizations `σ_j`
+  of time `t₀`), so `E_k` is differentiable with the derivative under the integral. Pointwise at `t₀`:
+  `Φ_t∘σ_j = G_t∘χ_t` with `G_t = graphX(φ_t)` (vertical gauge, `GraphEvol`) and `χ_t = horC∘Φ_t∘σ_j`, `χ_{t₀} = id`;
+  by `eDens_comp`, `∂_t eDens(Φ_t∘σ_j) = ∂_t eSym(jp φ_t) + div(eSym·V)` at `t₀`, `V = ∂_tχ = horCL(velX)
+  = −u g⁻¹∇pot` (weight `(2,2)`); integrated against `ρ_j²` the divergence gives `−∫ eSym V·∇ρ_j²`, bounded by
+  `exists_const_integral_locWeight_odd` (weight `(2k+2, k+2) ≤ (2k+3, k+2)`).
+- **Graph functions near `t₀`**: `φ(t,x)` from the parametrized inverse of `(t,y) ↦ (t, χ_t(y))` and the explicit
+  potential `∫₀¹ ⟨v(t, c + s(x−c)), x−c⟩ ds`; equation `∂_tφ = potSym∘jp φ + c(t)` from `∂_t∇φ = ∇pot`
+  (ω-pairing, `velX`); normalize by `−∫c`; globalize in `x` with a cutoff for `GraphEvol`.
+- **Limit at `T`** (blueprint step 4): in the time-`t₀` graph coordinates, `∂_tχ = V(χ, t)` with all derivatives of
+  `V` bounded on `B₅ × [t₀,T)`; a Euclidean lemma (Gronwall + `norm_iteratedFDeriv_comp_le` + Leibniz) bounds all
+  joint derivatives of `χ` on `[t₀,T) × B₄`, then `exists_contDiffOn_closure_of_bounded` gives smoothness up to `T`.
+  DifferentialGeometry's Seeley extension and closed-interval flows are for closed manifolds and are not needed.
+In progress also: `Extension/GraphLocal` (`horC`, `verC`, `decomp_horC_verC`, `exists_graph_of_proj`: graph
+representation over a ball where the horizontal projection is injective with invertible derivative).
+Done and verified (2026-11-17): `Extension/ImmDiv` (light: `fderiv_gX_inv`, `SX_one_apply`, `potX_eq_div`),
+`Extension/ImmPot` (heavy: `flowPot_eq_potX`, `flowVel_eq_velX`). In progress: `Extension/VolEvol` (Jacobi,
+`hasFDerivAt_volX`, `cX_swap23`, `hasDerivAt_volX_slice`, `sum_gX_inv_inner_fderiv_velX`, `sum_fderiv_volX_muC`).
+Library facts checked for the limit at `T` (decide when that stage is reached): Mathlib's
+`ContDiffAt.iteratedFDeriv_comp_perm` needs analyticity (use `jet_comp_perm` via `ℝ × ℝⁿ ≅ ℝⁿ⁺¹` if a
+hand Gronwall is chosen); `norm_iteratedFDeriv_comp_le`, `ContinuousLinearMap.norm_iteratedFDeriv_le_of_bilinear`
+exist; DifferentialGeometry has `borel_interval_extend_param` (Euclidean, extension in time but only on a
+neighbourhood of one point in space) and `exists_isLocalFlow_contDiffOn_Ck` (Euclidean local flows of a globally
+`C^k` field, no uniform time).
+Done and verified (2026-11-17): `Extension/GraphLocal` (`horC`, `verC`, `horCL`, `verCL`, `decomp_horC_verC`,
+`exists_graph_of_proj`). In progress: `Interp/RayLift` (`exists_ray_lift`: rays lift through a local homeomorphism
+when partial lifts stay in a compact `K ⊆ U`).
+Graph radius (blueprint Prop. 5.4) in `ℂⁿ`, design: for `F : M → V` with `IsLagImm ι J F`, `p ∈ M`, Lagrangian frame
+`U` with `range U = dF(T_pM)`, `y₀ = F p`: `f = horC U y₀ ∘ F`, `U_open = {q | ‖horC(F q)‖ < 6, ‖verC(F q)‖ < 1,
+horCL ∘ dF_q injective}` (open; `f` a local homeomorphism there by the inverse function theorem in charts).
+Intrinsic slope of a Lagrangian `L` with invertible horizontal part: `S = verCL∘L∘(horCL∘L)⁻¹` as `Z n 2`
+(chart-independent; `= jet 2 φ` for `graphX φ`); closed condition `slopeLE c L : ∀ a, ‖verCL (L a)‖ ≤ c‖horCL (L a)‖`
+(implies injectivity of the horizontal part). `K = {q | ‖horC(F q)‖ ≤ ‖v‖, ‖verC(F q)‖ ≤ 6c₀, slopeLE c₀}` compact
+`⊆ U_open`. A priori estimate along a partial lift `γ` of `s ↦ s v` (`‖v‖ < 6`): locally `F∘γ(s) = graphX φ_loc (s v)`,
+`d/ds S = D³φ_loc[v]`, `‖jet 3 φ‖ ≤ (1+‖jet 2 φ‖²)^{3/2} |A|` (`le_gNormSq`, `ginvFun_quadratic_ge`), so with
+`6c₁(1+c₀²)^{3/2} < c₀` the slope stays `< c₀` (1-D `norm_lt_of_fderiv_le_ball`), and `‖verC‖ ≤ 6c₀ < 1`.
+Then `exists_ray_lift`, `radial_lift`, and `exists_graph_of_proj` on the section give `φ` on `B₆`.
+Done and verified (2026-11-17): `Extension/IntM` (`IsLagImm`, `IsParam`, `isParam_chart`, `IsLagImm.comp_param`,
+`IsNatDens`, `densOf`, `IntAtlas`, `exists_intAtlas`, `intM`, `intM_eq_param`, `intM_densOf_sum`,
+`intM_densOf_nonneg`, `isNatDens_densOf_eDens`, `isNatDens_densOf_volX`). 48 files.
+In progress: `Extension/Slope` (`slopeZ`, `slopeLE`, `slopeZ_comp`, `slopeZ_graphX`, `isClosed_slopeLE`,
+`injective_horCL_of_slopeLE`, `slopeLE_of_norm_slopeZ_le`, `continuousAt_slopeZ`, `norm_jet3_sq_le`,
+`norm_lt_of_deriv_le_Ico`, `exists_local_graph`).
+Done and verified (2026-11-17): `Interp/RayLift` (`exists_ray_lift`). 49 files.
+In progress: `Extension/ChartEnergy` (`exists_const_energy3_le_eSym`: chart part of CW Lemma 4.13, admissibility on
+`ball 0 (R+1)` so that the `eSym` integrals over `ball 0 R` are integrable). The chart-free half (`∫_{B_R} eSym l ∘ jp φ
+≤ E_l(F)` for a graph parametrization) follows from `intM_eq_param` with a cutoff `h ≤ 1` and monotonicity of
+`intM` in `h` for nonnegative densities (to add).
+Done and verified (2026-11-17): `Extension/ChartEnergy` (`exists_const_energy3_le_eSym`, admissibility on
+`ball 0 (R+1)`). 50 files. In progress: `Interp/SupBall` (`exists_const_sup_jet`).
+Done and verified (2026-11-17): `Extension/Slope`, `Interp/SupBall` (`exists_const_sup_jet`). 52 files.
+In progress: `Extension/GraphRadiusLocal` (`dFq`, `goodSet`, `dFq_eq_comp`, `isOpen_goodSet`,
+`isLocalHomeomorphOn_horC_goodSet`, `isClosed_slopeLE_dFq`, `exists_local_graph_M`), `Interp/ParamInverse`
+(`exists_param_inverse`), `Extension/VolEvol`.
+Next: graph radius assembly (a priori estimate along lifts with `norm_lt_of_deriv_le_Ico` and `norm_jet3_sq_le`,
+`exists_ray_lift`, `radial_lift`, `exists_graph_of_proj` on the section; components `σ(B_ρ) =
+connectedComponentIn {|horC F| < ρ, |verC F| < 1} p` for `0 < ρ ≤ 6`); `potX_comp`, `velX_comp` (invariance);
+time-dependent graph functions near `t₀` (`ξ` from `exists_param_inverse`, `v = verC∘Y∘ξ`, explicit potential
+`φ(t,x) = ∫₀¹ ⟨v(t,sx), x⟩ ds`, `∂_t∇φ = ∇potX(graph)` by the ω-pairing, normalize the constant).
+Done and verified (2026-11-17): `Extension/VolEvol` (`vv_hasFDerivAt_det` (Jacobi), `hasFDerivAt_volX`, `cX_swap23`,
+`hasDerivAt_volX_slice`, `sum_gX_inv_inner_fderiv_velX`, `sum_fderiv_volX_muC`). 53 files.
+In progress: `Extension/PotReparam` (`potX_comp`, `muC_comp`, `velX_comp`).
+Volume monotonicity on `M` (next, after `PotReparam`): with the atlas readings `X_i(t) = Φ_t∘σ_i`,
+`Vol' = Σ_i ∫ θ_i∘σ_i · vol g^{cd}μ_c ∂_d p`; integrate by parts in each chart:
+`= −Σ_i ∫ θ_i p² vol − Σ_i ∫_{B_i} D(X_i, θ_i∘σ_i)` with the natural density `D(X, h) = p·vol·g^{dc}μ_c ∂_d h`
+(linear in `h`; `IsNatDens` from `potX_comp`, `muC_comp`, `gX_comp`, `volX_comp`, chain rule for `∂h`); each
+`∫_{B_i} D(X_i, θ_i∘σ_i) = intM F θ_i D` (transfer, `tsupport θ_i ⊆ σ_i(B_i)`), and `Σ_i intM F θ_i D =
+intM F 1 D = 0`. So `Vol' = −intM F 1 (p² vol) ≤ 0`.
+Done and verified (2026-11-17): `Extension/GraphRadiusLocal`. 54 files.
+In progress: `Extension/GraphRadiusLift` (`exists_radial_section`: a priori estimate along partial lifts, section
+`σ` over `B₆` with slope `< c₀`, height `≤ 6c₀`, image = component of `p` in `goodSet 6`).
+Then `Extension/GraphRadius` (final): `σ` is `IsParam` (locally `chartInv q ∘ s_loc`), `F∘σ` smooth Lagrangian with
+`horC ∘ F ∘ σ = id`, `exists_graph_of_proj` on `B₆` gives `φ` (`ContDiffOn` on `B₆`, `φ 0 = 0`),
+`‖jet 2 φ‖ ≤ c₀` from the slope bound (`slopeZ` chart change + `slopeZ_graphX` via a local global extension),
+and `σ '' ball 0 ρ = connectedComponentIn {‖horC F‖ < ρ ∧ ‖verC F‖ < 1} p` for `0 < ρ ≤ 6`.
+Done and verified (2026-11-17): `Extension/PotReparam` (`potX_comp`, `muC_comp`, `velX_comp`),
+`Extension/GraphRadiusLift` (`exists_radial_section`), `Interp/ParamInverse` (`exists_param_inverse`), and
+`Extension/FlowM` (main session: `IsFlowM ι J I Φ` (open time set, chart-joint smoothness, `IsLagImm`, velocity
+`velX` in every chart), `volM`, `energyM`). 58 files.
+In progress: `Extension/GraphRadius` (`graph_radius`, final form of blueprint Prop. 5.4), `Extension/TimeGraph`
+(`exists_time_graph`), `Extension/VolChart` (`hasDerivAt_integral_volX`).
+Done and verified (2026-11-17): `Extension/TimeGraph` (`exists_time_graph`; uses MM's light
+`ShortTime.Analysis.ParamIntegral.contDiffOn_integral_Icc`), **`Extension/GraphRadius` (`graph_radius` = blueprint
+Prop. 5.4 in `ℂⁿ`)**, `Extension/VolChart` (`hasDerivAt_integral_volX`). 61 files.
+In progress: `Extension/TimeGraphFlow` (`contDiffOn_potX_family`, `contDiffOn_velX_family`,
+`exists_time_graph_flow`: exact equation `∂ₜφ = potX`), `Extension/GraphAt` (`exists_lagFrame`, `graph_at`: graph
+data at every point with `‖∇φ(x)‖ ≤ c₀‖x‖`, `‖F(σx) − F(σx')‖ ≤ (1+c₀)‖x−x'‖`), `Extension/VolM`
+(`hasDerivAt_volM`, `volM_antitoneOn`).
+Cover (next, blueprint Prop. 5.5): for points `p_j` with pairwise disjoint `D_{p_j}(1/8)`, cutoffs `χ_j = η∘horC_j∘F`
+on `D_{p_j}(1/8)` (smooth on `M`, `Σχ_j ≤ 1`) give `N·vol(B_{1/16}) ≤ Vol(F)` (`volX(graph) ≥ 1`, transfer,
+monotonicity of `intM` in `h`); a maximal such family exists; then every `q` lies in some `D_{p_j}(1)`: for
+`m ∈ D_q(1/8) ∩ D_{p_j}(1/8)`, `F(D_q(1/8))` is within `(1+c₀)/4` of `F m`, so `D_q(1/8) ⊆ {‖horC_j F‖<1,
+‖verC_j F‖<1}`, connected and meeting `D_{p_j}(1)`, which is a component.
+Done and verified (2026-11-17): `Extension/GraphAt` (`exists_lagFrame`, `graph_at`). 62 files.
+In progress: `Extension/Cover` (`exists_cover`), `Extension/VolM`, `Extension/TimeGraphFlow`.
+
+Design of the global inequality (main session, 2026-11-17). Our index `k` (energy `E_k = ∫|∇^k C|²`, top order of the
+local inequality `jet (k+5)`) is the blueprint's `k+1`.
+- **Rescaling.** `Φ̃(s) = λΦ(λ⁻⁴s)` is again a flow (`velX(λX) = λ⁻³velX(X)`), `|A|_{λΦ} = λ⁻¹|A|_Φ`; with
+  `λ = max 1 (K/c₁)` it suffices to prove the extension theorem when `|A| ≤ c₁` (chart scale 1). Light lemmas
+  `velX_smul`, `aNormSq_smul`, `IsFlowM.rescale` (to write).
+- **Cover and partition at `t₀`.** `exists_cover` (with `Vol(Φ_{t₀}) ≤ Vol(Φ_0)` by `volM_antitoneOn`, so
+  `N ≤ N₀ = Vol(Φ_0)/vol(B_{1/16})`); `η_j = η∘horC_j∘F` on `σ_j(B₆)` (0 elsewhere), `η = 1` on `B₁`, support in
+  `B₂`; `ρ_j = η_j/√(Σ_l η_l²)` (`Σ_l η_l² ≥ 1` by the cover). In the graph coordinates of chart `j`, `η_l∘σ_j =
+  η∘(U_lᵀ(graphX_j − y_l))` near points where it is nonzero, so `ρ_j∘σ_j` (extended by 0) is `IsCutoff (·) Λ` with
+  `Λ = Λ(n, N₀, c₀, c₁, η)` (uses `‖jet 3 φ_j‖ ≤ (1+c₀²)^{3/2}c₁` from `norm_jet3_sq_le`).
+- **Energy in the cover.** `E_l(Φ_t) = Σ_j ∫_{B₆} ρ_j²(σ_j x) eDens(Φ_t∘σ_j)(x) dx` for all `t` (transfer with the
+  fixed `σ_j`), and `∫_{B_R} eSym l (jp φ_j) ≤ E_l` for `R < 6` (cutoff `h ≤ 1`, `= 1` on `σ_j(B_R)`, monotonicity of
+  `intM` in `h`).
+- **Chart derivative at `t₀`.** `Y(t,x) = Φ_t(σ_j x)`; `exists_time_graph_flow` gives `φ(t,x)`, `ξ`, with
+  `∂ₜφ = potX(graphX φ_t)`; globalize `φ` in `x` by a cutoff (`= 1` on `B₄`) to get `GraphEvol N 2 3 (t₀−δ, t₀+δ) Φ`
+  (admissibility with `K = 2` near `t₀` by continuity: at `t₀`, `|φ| ≤ 9c₀`, `|∇φ| ≤ 3c₀`, `|D²φ| ≤ c₀`,
+  `|D³φ| ≤ 2c₁`). With `w = ρ_j²∘σ_j`: change variables `x = χ_t(y)`, `∫ w(y) eDens(Y_t)(y) dy =
+  ∫ w(ξ(t,x)) eSym k (jp φ_t x) dx`; at `t₀`, `∂ₜξ = −V`, `V = horCL(velX(graphX φ))`, a symbol of weight `(2,2)`
+  (`V_c = −Σ g^{ab} ∂_b pot · u_{ac}`). So `d/dt|_{t₀} = (LocalEvolution's D) − ∫ eSym·Dw·V`, and the last term is
+  `≤ ε energy3 (k+2) 3 + C` (`exists_const_integral_Om_odd`, weight `(2k+2, k+2)`).
+- **Absorption.** With `𝔇 = Σ_j ∫ ρ_j²‖jet (k+5) φ_j‖²`: (G1) `E_k' ≤ −2λ_K 𝔇 + εC(1 + Σ_{l≤k+2}E_l) + C(1 +
+  Σ_{l≤k+1}E_l)` (chart Lemma 4.13 `exists_const_energy3_le_eSym` + comparison); (G2) `E_{k+2} ≤ C𝔇 + C(1 +
+  Σ_{l≤k+1}E_l)` (`eSym ≤ ‖tSym‖²vol`, `tSym = jet + sSym`, `exists_const_integral_Om_sq`); (G3) `E_{k+1} ≤
+  ε̃E_{k+2} + C_ε̃(1 + Σ_{l≤k}E_l)` (`exists_const_jet_three_orders`). Eliminate `E_{k+2}`, `E_{k+1}`:
+  `E_k' ≤ C(1 + Σ_{l≤k}E_l)` (Target 3.8, `k ≥ 1`); `E_0 = ∫|A|² ≤ c₁²Vol`.
+Done and verified (2026-11-17): `Extension/VolM` (`potSqVol`, `divDens`, `isNatDens_potSqVol`, `isNatDens_divDens`,
+`intM_divDens_sum`, `intM_divDens_const`, `hasDerivAt_volM`, `volM_antitoneOn`). 63 files.
+In progress: `Extension/Rescale` (`gX_smul`, `cX_smul`, `gamX_smul`, `SX_smul`, `aNormSq_smul`, `potX_smul`,
+`velX_smul`, `IsLagImm.smul`, `IsFlowM.rescale`), `Extension/Cover`, `Extension/TimeGraphFlow`.
+Done and verified (2026-11-17): `Extension/Rescale` (`potX_smul`, `velX_smul`, `aNormSq_smul`, `IsLagImm.smul`,
+`IsFlowM.rescale`). 64 files. In progress: `Extension/EnergyCompare` (`intM_densOf_mono`, `eDens_eq_eSym_of_graph`,
+`energyM_eq_sum`, `integral_eSym_le_energyM`), `Extension/Cover`, `Extension/TimeGraphFlow`.
+Done and verified (2026-11-17): **`Extension/Cover` (`exists_cover` = blueprint Prop. 5.5)**, `Extension/GraphChart`
+(main session: `IsGraphChart`, `exists_graphChart_cover`). 66 files.
+In progress: `Extension/Partition` (`exists_partition_cutoff`: `Σρ_j² = 1`, each `ρ_j∘σ_j` an `IsCutoff (·) Λ` with
+`Λ = Λ(N₀, c₀, K₃)`), `Extension/EnergyCompare`, `Extension/TimeGraphFlow`.
+Note: untracked `bisect.py`, `tf_backup.txt` in the project root (10:45–10:48) are agent scratch, to be removed once
+the `TimeGraphFlow` agent has reported.
+Done and verified (2026-11-17): `Extension/EnergyCompare` (`intM_densOf_mono`, `eDens_eq_eSym_of_graph`,
+`energyM_eq_sum`, `integral_eSym_le_energyM`, helper `ec_eDens_nonneg`). 67 files.
+In progress: `Extension/GaugeTerm` (`potX_graphX`, `vSym`, `isSymbol_vSym`, `horCL_velX_graphX`,
+`exists_const_gauge_term`), `Extension/Partition`, `Extension/TimeGraphFlow`.
+Done and verified (2026-11-17): `Extension/TimeGraphFlow` (`contDiffOn_potX_family`, `contDiffOn_velX_family`,
+`exists_time_graph_flow`), `Extension/GaugeTerm` (`potX_graphX`, `vSym`, `isSymbol_vSym`, `horCL_velX_graphX`,
+`exists_const_gauge_term`). 69 files.
+In progress: `Extension/ChartGraphEvol` (`exists_chart_graphEvol`: the flow in a time-`t₀` graph chart is a
+`GraphEvol N 2 3` near `t₀`, with `Ψ(t₀,·) = φ₀` on `B₄` and the reparametrization `ξ`), `Extension/ChartAbsorb`
+(`exists_const_eSym_top_le` (G2), `exists_const_eSym_next_le` (G3)), `Extension/Partition`.
+Next: `Extension/ChartDeriv` — `HasDerivAt (s ↦ ∫_{B₆} ρ² eDens(Φ_s∘σ)) D t₀` and `D ≤` (LocalEvolution bound) +
+gauge term, via `∫ ρ²(y) eDens(Y_t)(y) dy = ∫ ρ²(ξ(t,x)) eSym k (jp Ψ_t x) dx` (change of variables `y = ξ(t,x)`,
+`eDens_comp`), `∂ₜξ(t₀,x) = −vSym(jp φ₀ x)` (differentiate `horC(Y(t, ξ(t,x))) = x`, `horCL_velX_graphX`).
+Done and verified (2026-11-17): `Extension/ChartAbsorb` (G2 `exists_const_eSym_top_le`, G3
+`exists_const_eSym_next_le`). 70 files. In progress: `Interp/EnergyGronwall` (`absorb_le`,
+`bounded_of_deriv_le_sum`), `Extension/ChartGraphEvol`, `Extension/Partition`.
+Done and verified (2026-11-17): `Interp/EnergyGronwall` (`absorb_le`, `bounded_of_deriv_le_sum`). 71 files.
+
+Limit at `T` (main session, 2026-11-17, preferred route; decide details when reached):
+- Restarting needs `Φ` jointly smooth on `[0,T] × M` (the existing gauge theorem for the reversed path
+  `s ↦ Φ_{T−s}` needs a smooth family at `s = 0`); spatial `C^∞` convergence alone is not enough (exactness of the
+  limit graph would need cohomology on `M`).
+- (i) Graph functions in a time-`t₀` chart: `∂ₜφ = potSym∘jp φ_t` on `(t₀,T) × B₅`, all spatial jets bounded
+  (pointwise bounds from the energies via `exists_const_sup_jet`, `exists_const_energy3_le_eSym`) and low jets `≤ 1`,
+  so `jp N φ_t x` stays in a compact subset of `admSet n N 2`; any `𝔭` smooth on `admSet` is bounded along the
+  solution, and `∂ₜ(𝔭∘jp φ_t) = (D𝔭[(0, jetSym potSym)])∘jp φ_t` (`hasDerivAt_symbol_slice`,
+  `GraphEvol.jet_dt_eq`), `∂ₓ(𝔭∘jp φ) = totalD 𝔭∘jp φ`. Hence all mixed partials `∂ₜ^a D_x^b φ` are bounded.
+  Joint derivatives from mixed partials need the symmetry of `iteratedFDeriv` for `C^∞` maps (Mathlib only has it for
+  analytic maps); get it on `ℝ × ℝⁿ` through `ℝ × ℝⁿ ≃ ℝⁿ⁺¹` and `jet_comp_perm`. Then
+  `exists_contDiffOn_closure_of_bounded` gives `φ` smooth on `[t₀,T] × B̄`.
+- (ii) `χ_t = horC ∘ Φ_t ∘ σ` solves `∂ₜχ = V(t,χ)` with `V = vSym∘jp φ_t` (`horCL_velX_graphX`), smooth up to
+  `T` by (i). Spatial derivatives of `χ`: `∂ₜ D^m χ = D^m(V(t,χ_t))`, Leibniz on `D^{m−1}(DV(χ)·Dχ)` separates the
+  top term `DV·D^mχ`, the rest is bounded by `norm_iteratedFDeriv_comp_le` and the induction hypothesis; Gronwall.
+  Mixed derivatives from the equation; joint from mixed as in (i); closure extension.
+- Then `Φ_t(σ y) = graphX(φ_t)(χ_t y)` is smooth on `[t₀,T] × B`, so `Φ` is jointly smooth on `[0,T] × M`; `Φ_T`
+  is a Lagrangian immersion with the flow equation by continuity; restart as blueprint step 5 (heavy files:
+  gauge theorem for exact isotopies, `ShortTime.solution_continuous_dependence`, Claim 3.3, uniqueness).
+Done and verified (2026-11-17): `Extension/ChartGraphEvol` (`exists_chart_graphEvol`). 72 files.
+In progress: `Extension/ChartDeriv` (`exists_const_chart_energy_deriv`), `Extension/Partition`.
+Then `Extension/GlobalIneq` (Target 3.8): at `t₀ ∈ I`, rescaled flow (`|A| ≤ c₁`), cover + partition at `t₀`,
+`E_k(t) = Σ_j ∫_{B₆} ρ_j²∘σ_j · eDens(Φ_t∘σ_j)` for all `t` (`energyM_eq_sum`), derivative by
+`exists_const_chart_energy_deriv` per chart, Lemma 4.13 (`exists_const_energy3_le_eSym` on `B₄` with admissibility on
+`B₅` + `integral_eSym_le_energyM`), (G2)/(G3) per chart (`ChartAbsorb`) summed, then `absorb_le`.
+Done and verified (2026-11-17): `Extension/Partition` (`exists_partition_cutoff`). 73 files.
+In progress: `Extension/ChartDeriv`, `Extension/ChartBounds` (`graphChart_jet3_le`, `graphChart_adm`,
+`exists_const_energy3_le_energyM` = CW Lemma 4.13 with global energies).
+Done and verified (2026-11-17): `Extension/ChartBounds`. 74 modules (incl. `ChartDeriv` in progress).
+Build: `CWFlow/Extension/All.lean` (main session) imports the 9 leaf modules of `Extension/` and `Interp/`; build with
+`lake build CWFlow.Extension.All` (the root `CWFlow.lean` does not import the new files). Run only when no agent is
+compiling (lake does not take the `compile1.sh` lock; `ImmPot` needs ~8 GB).
+Done and verified (2026-11-17): `Extension/ChartDeriv` (`exists_const_chart_energy_deriv`). 74 modules.
+**Full lake builds (2026-11-17, all successful):** CWFlow root (10206 jobs), `lake build CWFlow.Extension.All`
+(8792 jobs), Whitney (3509), WhitneyFlow (10224). Two fixes were needed because `scripts/compile1.sh`
+(`../tools/leanjob.py`) runs Lean without the lakefile option `autoImplicit = false`: missing `{n : ℕ}` in
+`Interp/SupBound.lean` (section `Induction`) and missing `{N : ℕ}` in `Whitney/Radial.lean` (section `Conformal`;
+uncommitted in Whitney). Until the wrapper passes `-DautoImplicit=false`, re-run `lake build CWFlow.Extension.All`
+at milestones.
+Done and verified (2026-11-17): `Extension/GlobalSetup` (`exists_global_setup`). 75 modules.
+In progress: `Extension/GlobalIneq` (`exists_const_energy_ineq` = Target 3.8 in the rescaled setting).
+Done and verified (2026-11-17): **`Extension/GlobalIneq` (`exists_const_energy_ineq` = blueprint Target 3.8 / CW
+Prop. 4.2, rescaled setting `|A| ≤ c₁`, `Vol ≤ V₀`)**. 76 modules; milestone `lake build CWFlow.Extension.All`
+successful (8794 jobs).
+In progress: `Extension/EnergyBound` (`energyM_zero_le`, `energyM_bounded`: all `E_k` bounded on `[t₁, T)`),
+`Extension/ChartSup` (`exists_const_chart_sup`: pointwise bounds of all jets in every graph chart from energy bounds).
+Remaining for Thm 4.1 in `ℂⁿ`: uniform persistence of charts on `[t₀, T)`, limit at `T` (route recorded above),
+`Φ` jointly smooth on `[0,T] × M`, restart (heavy: gauge theorem for exact isotopies, continuous dependence,
+Claim 3.3, uniqueness), bridge `IsFlow ↔ IsFlowM` and `IsLagImmersion ↔ IsLagImm` (heavy), rescaling back.
+Done and verified (2026-11-17): `Extension/EnergyBound` (`energyM_zero_le` (with `IsLagImm` hypothesis: needed for
+integrability), `energyM_bounded`), `Extension/ChartSup` (`exists_const_chart_sup`). 78 modules; milestone
+`lake build CWFlow.Extension.All` successful (8796 jobs).
+
+Persistence and limit at `T` — refined design (main session, 2026-11-17):
+1. **Velocity Lipschitz bound** (`VelBound`): with energies bounded on `[t₁,T)`, there is `C` such that for every
+   `t ∈ [t₁,T)`, every parametrization `σ'` (`IsParam`) and `y`: `‖velX(Φ_t∘σ')(y)‖ ≤ C` and
+   `‖D(velX(Φ_t∘σ'))(y) v‖ ≤ C‖D(Φ_t∘σ')(y) v‖`. Proof: graph chart of `Φ_t` centred at `σ' y` (`graph_at`),
+   `velX(graphX φ)(x) = 𝔳(jp N φ x)` with `𝔳` smooth on `admSet` (`𝔳 = Σ g^{ab}∂_b pot · J(Ue_a + JU u e_a)`),
+   jets bounded by `exists_const_chart_sup` ⇒ `𝔳`, `totalD 𝔳` bounded (compact subset of `admSet`); transfer by
+   `velX_comp` and `‖D graphX w‖ ≥ ‖w‖`.
+2. **Uniform persistence** (`Persist`): in a time-`t₀` graph chart, `Y_t = Φ_t∘σ`, `‖∂ₜ DY_t(y)v‖ ≤ C‖DY_t(y)v‖`
+   ⇒ (Gronwall) `‖DY_t − DY_{t₀}‖ ≤ (e^{C(t−t₀)} − 1)(1 + c₀)` and `‖Y_t − Y_{t₀}‖ ≤ C(t − t₀)`; so for
+   `t − t₀ ≤ τ₀` (uniform) `‖Dχ_t − I‖ ≤ 1/8`, `‖χ_t 0‖ < 1/4`, slope `≤ 2c₀`, `|verC| ≤ 1/2`. No continuity argument.
+3. **Graph functions on the whole interval** (`exists_time_graph` with uniform hypotheses instead of `δ`):
+   inverse `ξ` on `[t₀,T) × B₅`, `φ(t,x)` with `∂ₜφ = potSym∘jp φ_t`, slope `≤ 2c₀`.
+4. **Jet bounds in the time-`t₀` frame**: version of `exists_const_chart_sup` for uncentred graph pieces (slope
+   `≤ 2c₀`, `|φ|, |∇φ| ≤ 1` on `B₅`).
+5. **Mixed derivatives / smoothness up to `T`**: time derivatives through the equation (`hasDerivAt_symbol_slice`,
+   `GraphEvol.jet_dt_eq`), symmetry of `iteratedFDeriv` for `C^∞` maps on `ℝ × ℝⁿ` (via `jet_comp_perm`),
+   `exists_contDiffOn_closure_of_bounded` for `φ`; ODE bounds for `χ` (`∂ₜχ = vSym∘jp φ_t (χ)`); `Φ` smooth on
+   `[t₀,T] × M`.
+Smoothness up to `T`, simplified (main session, 2026-11-17; supersedes item 5 above): one abstract **tower lemma**
+(`Interp/TowerBound`). On an open `U ⊆ ℝ × E`, maps `Z N : U → 𝕁 N` (finite-dim) with `Z N = π_N ∘ Z (N+d)` and
+`D Z_N (q) = Λ_N (q.1, Z_{N+d} q)`, `Λ_N` smooth with all derivatives bounded on open `S_{N+d}` containing the values,
+`Z_N` bounded: then for every `G` smooth with bounded derivatives on `S_N`, `q ↦ G (q.1, Z_N q)` has all joint
+`iteratedFDeriv` bounded on `U`. Proof: `D(G∘(t,Z_N)) = G'∘(t, Z_{N+d})` with `G'(t,z) = DG(t,πz)∘(fst, Λ_N(t,z))`
+again in the class; induction on the order, generalizing `N`, `G`. No symmetry of mixed partials, no explicit Faà di
+Bruno. Instances: (a) graph functions, `Z_N = jp N F_t x` (`∂ₜ` of jets through `∂ₜF = potSym∘jp F_t`, `D_x` by
+shift); (b) the reparametrization, `Z_J = (χ, D_yχ, …, D_y^Jχ)` with `∂ₜ D_y^iχ = G_i(t, Z_i)` built inductively from
+`V` (`G_{i+1} = D_z G_i[shift]`), base bounds for `Z_J` by Gronwall using `G_i = DV(t,z₀)·z_i + R_i(t, z_{<i})`.
+Then `exists_contDiffOn_closure_of_bounded`.
+In progress: `Interp/TowerBound`, `Extension/VelBound`.
+Done and verified (2026-11-17): `Interp/TowerBound` (`SmoothBdd`, `tower_bounded`; `E`, `W` in one universe).
+79 modules. In progress: `Extension/VelBound`, `Extension/GraphTower` (`graph_iteratedFDeriv_bounded`: tower instance
+for graph functions and `vSym∘jp`).
+Done and verified (2026-11-17): `Extension/VelBound` (`exists_const_vel_bound`). 80 modules.
+In progress: `Extension/Persist` (`exists_persist`: uniform `τ₀`), `Interp/OdeJet` (`OJ`, `ojet`, `exists_ode_jet`:
+closed jet ODE `∂ₜ ojet J χ = Θ_J(t, ojet J χ)`, top-linear), `Extension/GraphTower`.
+Next: `Interp/OdeTower` (Gronwall base bounds for `ojet J χ` from top-linearity, then `tower_bounded` with
+`Z_J = ojet J χ`, `d = 1`), whole-interval graph functions (`exists_time_graph` with the persistence bounds in place of
+`exists_param_inverse`'s `δ`), jet bounds for uncentred graph pieces, assembly.
+Done and verified (2026-11-17): `Extension/GraphTower` (`graph_iteratedFDeriv_bounded`). 81 modules.
+In progress: `Extension/Persist` (amended: also `‖slopeZ‖ ≤ 2c₀` in the Frobenius norm of `Z n 2`, needed for
+admissibility `‖jet 2‖ < 2`; `ε₀` depends on `n`), `Interp/OdeJet`, `Extension/TimeGraphUnif`
+(`exists_time_graph_unif`: graph functions on a whole interval given uniform `C¹` closeness of `χ_t` to the identity).
+Done and verified (2026-11-17): `Interp/OdeJet` (`OJ`, `ojet`, `oj0`, `ojθ`, `ojΘ`, `exists_ode_jet`),
+`Extension/TimeGraphUnif` (`exists_time_graph_unif`). 83 modules.
+
+**PAUSED 2026-11-17 at the user's request** (pivot back to the Whitney paper with Jingyi; the full CW paper resumes
+later). State at pause: tier 1 is complete through the global inequality (Target 3.8), energy bounds, chart sup
+bounds, velocity bound, tower lemma and its graph instance, ODE jet tower, whole-interval graph functions. Agents still
+running at pause: `Extension/Persist` (amended with the Frobenius slope bound), `Interp/OdeTower`; verify their files
+on return (grep for `sorry`, `scripts/compile1.sh`, then `lake build CWFlow.Extension.All` after adding them to
+`Extension/All.lean`). Remaining for Thm 4.1 in `ℂⁿ` after those: jet bounds for uncentred graph pieces (slope
+`2c₀`), assembly of smoothness up to `T` (`exists_contDiffOn_closure_of_bounded` for `φ` and `χ`), `Φ_T` and the
+flow on `[0,T]`, restart (heavy), bridge `IsFlow ↔ IsFlowM` (heavy), rescaling back. Nothing of tier 1 is committed.
+Done and verified (2026-11-17, after the pause): `Extension/Persist` (`exists_persist`, including the Frobenius
+slope bound `‖slopeZ‖ ≤ 2c₀`) and `Interp/OdeTower` (`ode_iteratedFDeriv_bounded`, componentwise jet bounds `OjSet`). 85 modules; all leaves are in `Extension/All.lean` (run `lake build CWFlow.Extension.All` at the next build window).
+
+## Resumed 2026-11-18: limit at `T` (blueprint §5 conclusion, step 4)
+
+Design (main session). Fix `t₀ ∈ (T − τ₀, T)` (`τ₀` from `exists_persist`) and a graph chart `(p, U, σ, φ₀)` of
+`Φ_{t₀}`; `Y(t, y) = Φ_t(σ y)`, `χ(t, y) = horC(Y(t, y))`.
+- `Extension/PieceFlow` (agent): `exists_piece_flow`: on all of `(t₀, T)`, `ξ`, `φ` over `B₅` with
+  `Φ_t(σ(ξ(t,x))) = graphX φ_t x`, `∂ₜφ = potSym (jp 4 φ_t)`, `|∇φ_t| ≤ 1/2`, `‖D²φ_t‖ ≤ 2c₀`, `‖D³φ_t‖ ≤ 2c₁`,
+  `σ ∘ ξ_t` an `IsParam` on `B₅`, and `∂ₜχ = vSym (jp 5 φ_t) (χ)` where `χ ∈ B₅`.
+- `Extension/GraphPiece` (agent): `exists_const_piece_sup`: for a graph piece over `ball x₀ 2` (not centred) with
+  `|∇φ| ≤ 1/2`, `‖D²φ‖, ‖D³φ‖ < 2`, energies `≤ B` ⇒ `‖jet m φ x₀‖ ≤ C_m` for `m ≥ 1` (Lemma 4.13 + Sobolev after
+  translation and subtracting `φ(x₀)`); `integral_eSym_le_energyM_ball`.
+- `Extension/LimitChart` (next): jet 0 by the drift bound `|∂ₜφ| = |potSym| ≤ C` (potSym ignores constants:
+  `potX_graphX`, `graphX (φ − c) = graphX φ`; jets in a compact subset of `admSet`), shift `φ̃ = φ − φ(t₂, 0)` with
+  `C(T − t₂) ≤ 1/4`; `graph_iteratedFDeriv_bounded` on `(t₂, T) × B₃`; `V = vSym ∘ jp 5 φ̃` is `SmoothBdd`;
+  `ode_iteratedFDeriv_bounded` for `χ` on `(t₁, T) × B₂`; `Y = graphX φ̃_t ∘ χ_t` has bounded derivatives
+  (`norm_iteratedFDerivWithin_comp_le`); `exists_contDiffOn_closure_of_bounded` ⇒ `Ȳ` smooth on
+  `Icc t₁ T ×ˢ closedBall 0 2`.
+- `Extension/LimitM` (then): `Φ_T m := lim_{t→T⁻} Φ_t m`; joint smoothness on `Ioc t₁ T × M` in every chart (each
+  point of `M` is `σ_j(y)`, `y ∈ B₁`, for a cover chart at `t₀`); `Φ_T` Lagrangian immersion (limit of
+  `‖Dχ_t − 1‖ ≤ 1/8`, closed Lagrangian condition), flow equation at `T` one-sided by continuity of `velX` in jets.
+Then the restart (blueprint step 5) and the bridge `IsFlowM ↔ IsFlow`.
+Restart (blueprint step 5), refined 2026-11-18 (main session):
+- The reversed path `Γ_s = Φ_{T−s}` has velocity `−flowVel[Γ_s]`, so U1–U3 need only a constant factor:
+  `IsFlowS E J κ T Φ` (old framework, `∂ₜΦ = κ • flowVel`), `IsFlow = IsFlowS 1`. Generalize `Flow/GlobalGauge`
+  (uses only smoothness), `GaugeEvolution`, `GaugePotential`, `GaugeGraph` (potential `−κ·flowPotAt`) and the transport
+  argument of `Flow/GraphUnique` (`psi_comp_chi`: `ψ_s = χ'_s⁻¹` for the tangential flow `χ'` of the graph family,
+  so `ψ_s` is a diffeomorphism with explicit inverse). No general exact isotopies needed.
+- `w_s → 0` in MM's covariant `C^∞` sense (`ha` of `solution_continuous_dependence`) from joint smoothness of `w` on
+  `[0, δ] × M` and `w_0 = 0` (uniform continuity on a compact set).
+- Then: scalar solution with datum `w_s` on `[0, T₁]` ⇒ graph family `G_t`, `G_0 = Φ_{T−s} ∘ ψ_s` ⇒
+  `exists_flow_of_normal_family` ⇒ `Θ_t = G_t ∘ χ_t ∘ χ'_s` a flow from `Φ_{T−s}` ⇒ `flow_unique` on `[0, s]` ⇒ glue.
+- Bridge: `IsFlow` on `[0, T']` for all `T' < T` ⇒ `IsFlowM` on `Ioo 0 T` (`chartInv ι z = (chart E z).symm ∘ ι`,
+  `flowVel_eq_velX`, `Scalar/LinearChange`); `LimitM` output ⇒ `IsFlow E J T Φ̄` (glue `[0, T']` and `[t₁, T]`).
+Done and verified (2026-11-18): `Extension/GraphPiece` (`integral_eSym_le_energyM_ball`, `exists_const_piece_sup`;
+translation lemmas `gp_eDens_shift`, `gp_jet_shift`, `gp_integral_translate`). 86 modules. In progress: `Extension/PieceFlow`.
+Done and verified (2026-11-18): `Extension/PieceFlow` (`exists_piece_flow`). 87 modules.
+In progress: `Extension/LimitChart` (`exists_limit_chart`: `Ybar` smooth on `Icc t₁ T ×ˢ closedBall 0 2`),
+`Extension/FlowBridge` (`isLagImm_iff_isLagImmersion`, `velX_chartInv_eq_flowVel`, `IsFlow.isFlowM`,
+`isFlow_of_chart`).
+**Paused 2026-11-18 ~13:30** (user moved compute to another project). Unverified, uncompiled work on disk:
+- `Extension/FlowBridge.lean` (agent wrote all four statements, no `sorry`, never compiled: three attempts killed by
+  the RAM guard, peak commit ~9.2 GB because it imports both `Flow/` and `Extension/`). Next: compile with apps
+  closed, fix first-compile errors (agent's guesses: `simp` closers, `Ioo_subset_Icc_self`, `contMDiffOn_fst`,
+  `prodMk_space` names). Helpers `fb_flowVel_comp` etc. (local version of `flowVel_comp_linearEquiv`),
+  `fb_contMDiffOn_chartPre` (copy of `Bridge.contMDiffOn_chartPre` without that section's extra instances).
+- `Extension/LimitChartAux.lean` (523 lines) + `Extension/LimitChart.lean` (172 lines): agent stopped mid-debugging
+  (last fix in progress: a `(1/2:ℝ) < 2` bound); state of compilation unknown. Recompile both; finish
+  `exists_limit_chart` (statement in the agent brief: `Ybar` smooth on `Icc t₁ T ×ˢ closedBall 0 2`, agreeing with
+  `Φ_t ∘ σ` on `Ioo t₁ T ×ˢ ball 0 2`). Check the statement in the file against that brief first.
+Neither is in `Extension/All.lean` yet. Then: `LimitM`, restart (design above).
+Resumed 2026-11-18 afternoon. Done and verified: `Extension/FlowBridge` (one fix in `fb_inj_iff`; all four theorems,
+axioms clean; compile needs ~9.4 GB commit), `Extension/LimitChartAux` + **`Extension/LimitChart`
+(`exists_limit_chart`)** (the agent had finished before it was stopped; statement as briefed). 91 modules; both
+leaves added to `Extension/All.lean`. Next: milestone `lake build CWFlow.Extension.All` (user in PowerShell), then
+`LimitM` (glue on `M`, `Φ_T` Lagrangian immersion, velocity at `T`; target format `isFlow_of_chart`), restart.
+Milestone `lake build CWFlow.Extension.All` successful 2026-11-19 (10277 jobs, includes FlowBridge, LimitChart, LimitM, FlowClosed).
+In progress (2026-11-18, one agent): `Extension/LimitT` (`limit_chart_at_T`: immersion bound, Lagrangian, velocity
+one-sided at `T`, via DG `borel_interval_extend_param` + `contDiffOn_velX_family` on an open set) and
+`Extension/LimitM` (`exists_limit_flow`: `Φbar` on `[t₁, T]` in the `isFlow_of_chart` format, from a cover at `t₀`,
+`exists_persist`, `exists_limit_chart`, `Φbar T m = lim_{t→T⁻} Φ t m`).
+Done and verified (2026-11-18): `Extension/LimitT` (`limit_chart_at_T`), `Extension/LimitMAux` (`lm_local_rep`,
+`lm_local_T`, `lm_chart_T`), **`Extension/LimitM` (`exists_limit_flow`)**: in the rescaled setting the flow extends to
+`[t₁, T]` in the `isFlow_of_chart` format. 94 modules; `LimitM` added to `Extension/All.lean`.
+Done and verified (2026-11-18): `Extension/LimitScaled` (`exists_limit_flow_of_bound`: any bound `K`, rescaling +
+`energyM_bounded`), **`Extension/FlowClosed` (`isFlow_closed_of_bound`)**: an `IsFlow` on `[0, T']` for all `T' < T`
+with `|A|² ≤ K²` (in the `ι`-charts) extends to an `IsFlow` on `[0, T]` agreeing on `[0, T)`. Blueprint step 4 done in
+`ℂⁿ`. 96 modules; `FlowClosed` added to `Extension/All.lean` (FlowClosed peaks at ~9.5 GB commit).
+Remaining for Thm 4.1 in `ℂⁿ`: the restart (design above: `IsFlowS κ`, generalized gauge files, continuous dependence,
+`exists_flow_of_normal_family`, `flow_unique`, gluing). This modifies committed `Flow/` files.
