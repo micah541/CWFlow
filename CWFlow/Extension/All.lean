@@ -13,6 +13,7 @@ import CWFlow.Extension.FlowBridge
 import CWFlow.Extension.LimitM
 import CWFlow.Extension.FlowClosed
 import CWFlow.Flow.ExtensionTheorem
+import CWFlow.Flow.MaximalFlow
 
 /-!
 # Build aggregator for the extension theorem (tier 1)

@@ -1036,3 +1036,12 @@ Thm 4.1 in `ℂⁿ`**: a flow on `[0, T)` (`IsFlow` on every `[0, T']`) with `|A
 `IsFlow` on `[0, T + ε]` agreeing on `[0, T)`. Axioms clean. Added to `Extension/All.lean`. Tier 1 complete except
 the maximal-flow corollary (blueprint Cor. "maximal flow") and the full milestone build.
 Milestone builds 2026-11-19: `lake build CWFlow CWFlow.Extension.All` successful (10307 jobs), including the gauge refactor, restart files and `ExtensionTheorem`.
+Next (paused 2026-11-19 before any file was written, user needed the machine): maximal-flow corollary,
+`Flow/MaximalFlow.lean`, `CWFlow.exists_maximal_flow` with `Tmax : ℝ≥0∞`: `Φ 0 = F₀`; `IsFlow` on every `[0, T]` with
+`ofReal T < Tmax`; every flow from `F₀` on `[0, T]` has `ofReal T < Tmax` and agrees with `Φ`; `Tmax ≠ ⊤ →` `|A|`
+unbounded on `[0, Tmax)` (`aNormSq` in the `ι`-charts). Plan: sup of existence times, `isFlow_restart` (no maximum),
+`flow_unique_of_immersion` (consistency), `flow_extends_of_bounded_A` (blow-up).
+Done and verified (2026-11-19): **`Flow/MaximalFlow.lean`, `CWFlow.exists_maximal_flow`** (blueprint Cor. `T:max`):
+maximal time `Tmax : ℝ≥0∞`, the maximal flow extends every flow from `F₀`, and `Tmax < ∞` ⇒ `|A|` unbounded.
+Added to `Extension/All.lean`. **Tier 1 (`ℂⁿ`) is complete**: Thm 4.1 and the maximal-flow corollary. Next: tier 2
+(Section 3 in a compact almost Kähler manifold), see the blueprint.
