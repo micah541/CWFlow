@@ -1,4 +1,5 @@
 import CWFlow.Flow.GraphUnique
+import CWFlow.Flow.FlowS
 
 /-!
 # The evolution of the gauge section
@@ -8,6 +9,8 @@ Let `Φ` be a flow and suppose that, in the chart at `α` and for `y` in an open
 family of maps `ψ_t`. Then (`dtW_gauge_eq`)
 
   `∂ₜξ = −D(flowPot[Γ_t])`,  `Γ_t = Ψ(·, ξ(t, ·))`.
+
+More generally (`dtW_gauge_eqS`), if `Φ` has velocity `κ • flowVel` (`IsFlowS`), then `∂ₜξ = −κ D(flowPot[Γ_t])`.
 
 Proof: `∂ₜΓ = DΨ(0, ∂ₜξ)` is vertical; on the other hand `Γ_t = Φ_t ∘ ψ_t`, so `∂ₜΓ` is the flow velocity of
 `Φ_t` (which is the flow velocity `J DΓ g⁻¹ D flowPot` of `Γ_t`, by invariance) plus a vector tangent to `Φ_t`.
@@ -54,9 +57,9 @@ variable {J : V →L[ℝ] V}
 abbrev gaugeSec (Ψ : E × (E →L[ℝ] ℝ) → V) (ξ : ℝ × E → (E →L[ℝ] ℝ)) (t : ℝ) (z : E) : V :=
   Ψ (z, ξ (t, z))
 
-/-- **Evolution of the gauge section**: `∂ₜξ = −D(flowPot[Γ_t])`. -/
-theorem dtW_gauge_eq (hJJ : ∀ v, J (J v) = -v)
-    {T : ℝ} (hT : 0 < T) {Φ : ℝ → M → V} (hΦ : IsFlow E J T Φ) {ψ : ℝ → M → M}
+/-- **Evolution of the gauge section** for velocity `κ • flowVel`: `∂ₜξ = −κ D(flowPot[Γ_t])`. -/
+theorem dtW_gauge_eqS {κ : ℝ} (hJJ : ∀ v, J (J v) = -v)
+    {T : ℝ} (hT : 0 < T) {Φ : ℝ → M → V} (hΦ : IsFlowS E J κ T Φ) {ψ : ℝ → M → M}
     (hψ : ContMDiffOn (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) ∞ (fun q : ℝ × M => ψ q.1 q.2)
       (Icc 0 T ×ˢ univ))
     {Ψ : E × (E →L[ℝ] ℝ) → V} {Q : Set (E × (E →L[ℝ] ℝ))} (hQ : IsOpen Q) (hΨ : ContDiffOn ℝ ∞ Ψ Q)
@@ -66,7 +69,7 @@ theorem dtW_gauge_eq (hJJ : ∀ v, J (J v) = -v)
     (hG : ∀ t ∈ Icc (0 : ℝ) T, ∀ y ∈ B, (y, ξ (t, y)) ∈ Q ∧
       Φ t (ψ t ((chart E α).symm y)) = Ψ (y, ξ (t, y)))
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) T) {y : E} (hy : y ∈ B) (a : E) :
-    dtW ξ T (t, y) a = -fderiv ℝ (flowPot J (fun z => Ψ (z, ξ (t, z)))) y a := by
+    dtW ξ T (t, y) a = -(κ * fderiv ℝ (flowPot J (fun z => Ψ (z, ξ (t, z)))) y a) := by
   obtain ⟨p, hp⟩ : ∃ p, p = ψ t ((chart E α).symm y) := ⟨_, rfl⟩
   have hpsrc : p ∈ (chart E p).source := mem_extChartAt_source (I := 𝓘(ℝ, E)) p
   have hβ : ψ t ((chart E α).symm y) ∈ (chart E p).source := by rw [← hp]; exact hpsrc
@@ -129,7 +132,7 @@ theorem dtW_gauge_eq (hJJ : ∀ v, J (J v) = -v)
     hceq] at hEq1
   simp only [map_zero, add_zero] at hEq1
   have hdt : dtW (flowRep E Φ p) T (t, chart E p p) =
-      flowVel J (chartRep E (Φ t) p) (chart E p p) := by
+      κ • flowVel J (chartRep E (Φ t) p) (chart E p p) := by
     have hfun : (fun s => flowRep E Φ p (s, chart E p p)) = fun s => Φ s p := by
       funext s
       simp only [flowRep]
@@ -222,8 +225,25 @@ theorem dtW_gauge_eq (hJJ : ∀ v, J (J v) = -v)
       fderiv ℝ (gaugeSec Ψ ξ t) y a⟫ = 0 := fun v => by
     rw [hLa]
     exact (hΦ.imm t ht).lag p _ hc v _
-  rw [hl, map_add, inner_add_left, hr1, hr2, add_zero] at key
-  exact key
+  rw [hl, map_add, inner_add_left, hr2, add_zero, map_smul, real_inner_smul_left, hr1] at key
+  rw [key]
+  ring
+
+/-- **Evolution of the gauge section**: `∂ₜξ = −D(flowPot[Γ_t])`. -/
+theorem dtW_gauge_eq (hJJ : ∀ v, J (J v) = -v)
+    {T : ℝ} (hT : 0 < T) {Φ : ℝ → M → V} (hΦ : IsFlow E J T Φ) {ψ : ℝ → M → M}
+    (hψ : ContMDiffOn (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) ∞ (fun q : ℝ × M => ψ q.1 q.2)
+      (Icc 0 T ×ˢ univ))
+    {Ψ : E × (E →L[ℝ] ℝ) → V} {Q : Set (E × (E →L[ℝ] ℝ))} (hQ : IsOpen Q) (hΨ : ContDiffOn ℝ ∞ Ψ Q)
+    (hs : ∀ q ∈ Q, ∀ a b, ⟪J (fderiv ℝ Ψ q a), fderiv ℝ Ψ q b⟫ = omegaCanVal a b)
+    {α : M} {B : Set E} (hB : IsOpen B) (hBU : B ⊆ (chart E α).target)
+    {ξ : ℝ × E → (E →L[ℝ] ℝ)} (hξ : ContDiffOn ℝ ∞ ξ (Icc 0 T ×ˢ B))
+    (hG : ∀ t ∈ Icc (0 : ℝ) T, ∀ y ∈ B, (y, ξ (t, y)) ∈ Q ∧
+      Φ t (ψ t ((chart E α).symm y)) = Ψ (y, ξ (t, y)))
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) T) {y : E} (hy : y ∈ B) (a : E) :
+    dtW ξ T (t, y) a = -fderiv ℝ (flowPot J (fun z => Ψ (z, ξ (t, z)))) y a := by
+  have h := dtW_gauge_eqS (κ := 1) hJJ hT hΦ.toS hψ hQ hΨ hs hB hBU hξ hG ht hy a
+  rw [h, one_mul]
 
 end Bridge
 

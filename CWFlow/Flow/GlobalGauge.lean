@@ -1,4 +1,5 @@
 import CWFlow.Flow.GraphUnique
+import CWFlow.Flow.FlowS
 import CWFlow.Flow.Gauge
 import CWFlow.Flow.LiftTopology
 
@@ -47,10 +48,11 @@ private abbrev gL (α' α x : M) (η : E →L[ℝ] ℝ) : E →L[ℝ] ℝ :=
   η.comp (ContinuousLinearMap.inverse (fderiv ℝ (transition E α' α) (chart E α' x)))
 
 /-- **The global gauge.** A flow from `F` is, for a short time and after a reparametrization `ψ_t` of `M`, a
-section in the Weinstein coordinates of `F`. -/
-theorem exists_global_gauge (hJi : ∀ u v, ⟪J u, J v⟫ = ⟪u, v⟫) (hJJ : ∀ v, J (J v) = -v)
+section in the Weinstein coordinates of `F`. Here `Φ` has velocity `κ • flowVel`; only its
+smoothness is used. -/
+theorem exists_global_gaugeS {κ : ℝ} (hJi : ∀ u v, ⟪J u, J v⟫ = ⟪u, v⟫) (hJJ : ∀ v, J (J v) = -v)
     (hF : IsLagImmersion E J F) (hdim : Module.finrank ℝ V = 2 * Module.finrank ℝ E)
-    {T : ℝ} (hT : 0 < T) {Φ : ℝ → M → V} (hΦ : IsFlow E J T Φ) (hΦ0 : Φ 0 = F) :
+    {T : ℝ} (hT : 0 < T) {Φ : ℝ → M → V} (hΦ : IsFlowS E J κ T Φ) (hΦ0 : Φ 0 = F) :
     ∃ δ, 0 < δ ∧ δ ≤ T ∧ ∃ ψ : ℝ → M → M,
       ContMDiffOn (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) ∞ (fun q : ℝ × M => ψ q.1 q.2) (Icc 0 δ ×ˢ univ) ∧
       (∀ x, ψ 0 x = x) ∧
@@ -247,6 +249,22 @@ theorem exists_global_gauge (hJi : ∀ u v, ⟪J u, J v⟫ = ⟪u, v⟫) (hJJ : 
   · show Φ t (gl ζ (k ((chart E (k x)).symm y)) t ((chart E (k x)).symm y)) = _
     rw [e]
     exact g.2.2.2
+
+/-- **The global gauge.** A flow from `F` is, for a short time and after a reparametrization `ψ_t` of `M`, a
+section in the Weinstein coordinates of `F`. -/
+theorem exists_global_gauge (hJi : ∀ u v, ⟪J u, J v⟫ = ⟪u, v⟫) (hJJ : ∀ v, J (J v) = -v)
+    (hF : IsLagImmersion E J F) (hdim : Module.finrank ℝ V = 2 * Module.finrank ℝ E)
+    {T : ℝ} (hT : 0 < T) {Φ : ℝ → M → V} (hΦ : IsFlow E J T Φ) (hΦ0 : Φ 0 = F) :
+    ∃ δ, 0 < δ ∧ δ ≤ T ∧ ∃ ψ : ℝ → M → M,
+      ContMDiffOn (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) ∞ (fun q : ℝ × M => ψ q.1 q.2) (Icc 0 δ ×ˢ univ) ∧
+      (∀ x, ψ 0 x = x) ∧
+      ∀ x : M, ∃ (α : M) (B : Set E) (ξ : ℝ × E → (E →L[ℝ] ℝ)), IsOpen B ∧ B ⊆ (chart E α).target ∧
+        x ∈ (chart E α).source ∧ chart E α x ∈ B ∧ ContDiffOn ℝ ∞ ξ (Icc 0 δ ×ˢ B) ∧
+        (∀ y ∈ B, ξ (0, y) = 0) ∧
+        ∀ t ∈ Icc (0 : ℝ) δ, ∀ y ∈ B, ψ t ((chart E α).symm y) ∈ (chart E α).source ∧
+          (y, ξ (t, y)) ∈ chartDom E J F α ∧
+          Φ t (ψ t ((chart E α).symm y)) = chartPsi E J F α (y, ξ (t, y)) := by
+  exact exists_global_gaugeS (κ := 1) hJi hJJ hF hdim hT hΦ.toS hΦ0
 
 end Bridge
 

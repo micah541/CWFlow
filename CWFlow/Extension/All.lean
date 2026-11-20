@@ -12,6 +12,7 @@ import CWFlow.Extension.LimitChart
 import CWFlow.Extension.FlowBridge
 import CWFlow.Extension.LimitM
 import CWFlow.Extension.FlowClosed
+import CWFlow.Flow.ExtensionTheorem
 
 /-!
 # Build aggregator for the extension theorem (tier 1)

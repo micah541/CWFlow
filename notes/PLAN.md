@@ -1000,3 +1000,39 @@ with `|A|² ≤ K²` (in the `ι`-charts) extends to an `IsFlow` on `[0, T]` agr
 `ℂⁿ`. 96 modules; `FlowClosed` added to `Extension/All.lean` (FlowClosed peaks at ~9.5 GB commit).
 Remaining for Thm 4.1 in `ℂⁿ`: the restart (design above: `IsFlowS κ`, generalized gauge files, continuous dependence,
 `exists_flow_of_normal_family`, `flow_unique`, gluing). This modifies committed `Flow/` files.
+
+## Restart, work packages (2026-11-19, main session)
+- R1 (agent, running): `Flow/FlowS.lean` (`IsFlowS E J κ T Φ`, velocity `κ • flowVel`), gauge chain generalized
+  (`dtW_gauge_eqS`, `exists_global_gaugeS`, `gaugePot_chartS`, `exists_gauge_graphS`: potential `κ * gaugePot`);
+  old statements kept as `κ = 1` corollaries.
+- R2 transport for normal families: `Γ` an `IsFlowS κ` (normal velocity), `G'` a smooth family of Lagrangian
+  immersions with `Γ_s ∘ ψ_s = G'_s`, `ψ_0 = id`; `χ'` the flow of `tanFieldN E G'` (NormalFlow.lean) from `id` ⇒
+  `ψ_s (χ'_s x) = x` (generalize `fderivWithin_psiRep_eRep`, `hasDerivWithinAt_chart_psi_chi`, `psi_comp_chi` from
+  GraphUnique: only normality of `∂Γ` is used). Hence `G'_s ∘ χ'_s = Γ_s`. Plus `IsFlow` composed with a fixed
+  diffeomorphism is an `IsFlow` (`isLagImmersion_comp_diffeo`, `flowVel_comp'`).
+- R3 scalar side: (a) `exists_flow_of_solution`: `exists_flow` (FlowExistence.lean:199) for any datum `u₀`
+  (flow from `graphImm (fnOf u₀)`); (b) covariant `C^∞` convergence `scalarTensor w_s → 0` as `s → 0⁺` from joint
+  smoothness on `[0, δ] × M` and `w_0 = 0` (look in MM for continuity of `iteratedCovGrad` along `JointlySmoothOn`
+  families); (c) `solution_continuous_dependence` with data `w_{s_k}`, `s_k → 0`, around the datum-0 solution on
+  `[0, T₁]`.
+- R4 `Flow/Restart.lean`: `IsFlow E J T Φ` ⇒ `∃ ε > 0, ∃ Ψ, IsFlow E J (T + ε) Ψ ∧ ∀ t ∈ Icc 0 T, Ψ t = Φ t`.
+  Reversed path `Γ_s = Φ_{T−s}` is `IsFlowS (−1)` on `[0, T]` from `Φ_T`; R1 ⇒ `ψ`, `w = −gaugePot`; R2 ⇒
+  `Φ_{T−s} = G'_s ∘ χ'_s`; R3 ⇒ for some `s < min(δ, T₁)` a flow `Θ'` on `[0, T₁]` from `G'_s`, so
+  `Θ_t = Θ'_t ∘ χ'_s` is a flow from `Φ_{T−s}`; `flow_unique_of_immersion` on `[0, s]` ⇒ `Θ_t = Φ_{T−s+t}`; glue.
+- R5 the extension theorem in `ℂⁿ`: `isFlow_closed_of_bound` + R4.
+R1 done and verified (2026-11-19): `Flow/FlowS.lean` (`IsFlowS`, `IsFlow.toS`, `IsFlowS.toIsFlow`, `IsFlowS.mono`),
+`dtW_gauge_eqS`, `exists_global_gaugeS`, `gaugePot_chartS`, `exists_gauge_graphS` (potential `κ * gaugePot`); old
+statements kept verbatim as `κ = 1` wrappers (only the file-internal `flowPot_gaugeSec` now takes `IsFlowS`);
+GaugeEvolution needed one fix (rewrite order). ShortUnique/FlowUnique/UniqueMain compile unchanged.
+R2 done and verified (2026-11-19): `Flow/NormalTransport.lean` (`psi_comp_chiN`: `ψ_s ∘ χ'_s = id` for `Γ` an
+`IsFlowS κ`, `Γ_s ∘ ψ_s = G_s`, `χ'` a flow of `tanFieldN E G T`; `IsFlow.comp_diffeo`). Proof of the transport
+equation without `flowVel_comp'`: orthogonality of both sides to `range DG = range DΦ`.
+R3 done and verified (2026-11-19): `Flow/RestartScalar.lean` (`exists_flow_of_solution` (takes `hdim`),
+`tendsto_scalarFam_zero` via MM's `Vendor.joint_jet_small` applied to `w (t²)`). In progress: R4 `Flow/Restart.lean`.
+R4 done and verified (2026-11-19): `Flow/Restart.lean` (`isFlow_restart`: an `IsFlow` on `[0, T]` extends to
+`[0, T + ε]`; helpers `rst_reverse`, `rst_shiftR`, `rst_glue`, `rst_transport`, `rst_scalar`).
+**R5 done (2026-11-19, main session): `Flow/ExtensionTheorem.lean`, `CWFlow.flow_extends_of_bounded_A` = Chen–Warren
+Thm 4.1 in `ℂⁿ`**: a flow on `[0, T)` (`IsFlow` on every `[0, T']`) with `|A|² ≤ K²` (in the `ι`-charts) extends to an
+`IsFlow` on `[0, T + ε]` agreeing on `[0, T)`. Axioms clean. Added to `Extension/All.lean`. Tier 1 complete except
+the maximal-flow corollary (blueprint Cor. "maximal flow") and the full milestone build.
+Milestone builds 2026-11-19: `lake build CWFlow CWFlow.Extension.All` successful (10307 jobs), including the gauge refactor, restart files and `ExtensionTheorem`.

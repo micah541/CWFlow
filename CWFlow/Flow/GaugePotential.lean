@@ -1,4 +1,5 @@
 import CWFlow.Flow.GaugeEvolution
+import CWFlow.Flow.FlowS
 import CWFlow.Flow.Potential
 import CWFlow.Scalar.PotFamily
 
@@ -11,6 +12,8 @@ import CWFlow.Scalar.PotFamily
 If `Φ_t(ψ_t(φ_α⁻¹ y)) = Ψ(y, ξ(t, y))` on `[0, T] × B` with `ξ(0, ·) = 0` (the gauge), then in the chart at `α`
 (`gaugePot_chart`): `gaugePot` is jointly smooth on `[0, T] × B`, its spatial derivative is `ξ`, and its time
 derivative is `−flowPotAt E J Φ t (ψ_t ·)`. So `Φ_t ∘ ψ_t` is the graph of the differential of `gaugePot t`.
+For velocity `κ • flowVel` (`gaugePot_chartS`) the same holds for `κ * gaugePot`, with time derivative
+`−κ flowPotAt …`.
 -/
 
 open Set Filter
@@ -46,8 +49,10 @@ theorem gaugePot_zero (J : V →L[ℝ] V) (Φ : ℝ → M → V) (ψ : ℝ → M
     gaugePot E J Φ ψ 0 x = 0 := by
   simp [gaugePot]
 
+section PotS
+
 variable {J : V →L[ℝ] V}
-variable {T : ℝ} (hT : 0 < T) {Φ : ℝ → M → V} (hΦ : IsFlow E J T Φ) {ψ : ℝ → M → M}
+variable {T : ℝ} (hT : 0 < T) {κ : ℝ} {Φ : ℝ → M → V} (hΦ : IsFlowS E J κ T Φ) {ψ : ℝ → M → M}
   (hψ : ContMDiffOn (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) ∞ (fun q : ℝ × M => ψ q.1 q.2)
     (Icc 0 T ×ˢ univ))
   {Ψ : E × (E →L[ℝ] ℝ) → V} {Q : Set (E × (E →L[ℝ] ℝ))} (hQ : IsOpen Q) (hΨ : ContDiffOn ℝ ∞ Ψ Q)
@@ -145,43 +150,54 @@ theorem flowPot_gaugeSec {t : ℝ} (ht : t ∈ Icc (0 : ℝ) T) {y : E} (hy : y 
 
 include hT
 
-/-- **The potential in a chart.** `gaugePot` is jointly smooth on `[0, T] × B`, its spatial derivative is the
-gauge section `ξ`, and its time derivative is `−div(JH)`. -/
-theorem gaugePot_chart (hJJ : ∀ v, J (J v) = -v) (hξ0 : ∀ y ∈ B, ξ (0, y) = 0) :
-    ContDiffOn ℝ ∞ (fun q : ℝ × E => gaugePot E J Φ ψ q.1 ((chart E α).symm q.2)) (Icc 0 T ×ˢ B) ∧
+/-- **The potential in a chart**, for velocity `κ • flowVel` (`∂ₜξ = −κ D flowPot`). `κ * gaugePot` is jointly
+smooth on `[0, T] × B`, its spatial derivative is the gauge section `ξ`, and its time derivative is
+`−κ div(JH)`. -/
+theorem gaugePot_chartS (hJJ : ∀ v, J (J v) = -v) (hξ0 : ∀ y ∈ B, ξ (0, y) = 0) :
+    ContDiffOn ℝ ∞ (fun q : ℝ × E => κ * gaugePot E J Φ ψ q.1 ((chart E α).symm q.2)) (Icc 0 T ×ˢ B) ∧
     ∀ t ∈ Icc (0 : ℝ) T, ∀ y ∈ B,
-      HasFDerivAt (fun z => gaugePot E J Φ ψ t ((chart E α).symm z)) (ξ (t, y)) y ∧
-      HasDerivWithinAt (fun s => gaugePot E J Φ ψ s ((chart E α).symm y))
-        (-flowPotAt E J Φ t (ψ t ((chart E α).symm y))) (Icc 0 T) t := by
-  have hθ := contDiffOn_flowPot_gaugeSec hT hQ hΨ hs hB hξ hG
-  have heq : ∀ p ∈ Icc (0 : ℝ) T ×ˢ B, gaugePot E J Φ ψ p.1 ((chart E α).symm p.2) =
-      timePot (fun p : ℝ × E => flowPot J (gaugeSec Ψ ξ p.1) p.2) p := by
+      HasFDerivAt (fun z => κ * gaugePot E J Φ ψ t ((chart E α).symm z)) (ξ (t, y)) y ∧
+      HasDerivWithinAt (fun s => κ * gaugePot E J Φ ψ s ((chart E α).symm y))
+        (-(κ * flowPotAt E J Φ t (ψ t ((chart E α).symm y)))) (Icc 0 T) t := by
+  have hθ0 := contDiffOn_flowPot_gaugeSec hT hQ hΨ hs hB hξ hG
+  have hθ : ContDiffOn ℝ ∞ (fun p : ℝ × E => κ * flowPot J (gaugeSec Ψ ξ p.1) p.2)
+      (Icc 0 T ×ˢ B) := contDiffOn_const.mul hθ0
+  have heq : ∀ p ∈ Icc (0 : ℝ) T ×ˢ B, κ * gaugePot E J Φ ψ p.1 ((chart E α).symm p.2) =
+      timePot (fun p : ℝ × E => κ * flowPot J (gaugeSec Ψ ξ p.1) p.2) p := by
     intro p hp
-    show -∫ s in (0 : ℝ)..p.1, flowPotAt E J Φ s (ψ s ((chart E α).symm p.2)) =
-      -∫ s in (0 : ℝ)..p.1, flowPot J (gaugeSec Ψ ξ s) p.2
-    congr 1
+    show κ * -∫ s in (0 : ℝ)..p.1, flowPotAt E J Φ s (ψ s ((chart E α).symm p.2)) =
+      -∫ s in (0 : ℝ)..p.1, κ * flowPot J (gaugeSec Ψ ξ s) p.2
+    rw [intervalIntegral.integral_const_mul, mul_neg]
+    congr 2
     refine intervalIntegral.integral_congr fun s hsI => ?_
     rw [uIcc_of_le hp.1.1] at hsI
     exact (flowPot_gaugeSec hΦ hψ hQ hΨ hs hB hBU hξ hG ⟨hsI.1, hsI.2.trans hp.1.2⟩ hp.2).symm
   have hθd : ∀ p ∈ Icc (0 : ℝ) T ×ˢ B,
-      DifferentiableAt ℝ (fun z => flowPot J (gaugeSec Ψ ξ p.1) z) p.2 := fun p hp =>
-    ((ContDiffOn.comp (g := fun p : ℝ × E => flowPot J (gaugeSec Ψ ξ p.1) p.2)
+      DifferentiableAt ℝ (fun z => κ * flowPot J (gaugeSec Ψ ξ p.1) z) p.2 := fun p hp =>
+    ((ContDiffOn.comp (g := fun p : ℝ × E => κ * flowPot J (gaugeSec Ψ ξ p.1) p.2)
       (f := fun z : E => ((p.1, z) : ℝ × E)) hθ (contDiff_const.prodMk contDiff_id).contDiffOn
       (fun z hz => ⟨hp.1, hz⟩)).contDiffAt (hB.mem_nhds hp.2)).differentiableAt (by simp)
   have hD := (contDiffOn_slice_fderiv hT hB hθ).continuousOn
   have hξd : ∀ t ∈ Icc (0 : ℝ) T, ∀ y ∈ B, HasDerivWithinAt (fun s => ξ (s, y))
-      (-fderiv ℝ (fun z => flowPot J (gaugeSec Ψ ξ t) z) y) (Icc 0 T) t := by
+      (-fderiv ℝ (fun z => κ * flowPot J (gaugeSec Ψ ξ t) z) y) (Icc 0 T) t := by
     intro t ht y hy
     have h := hasDerivWithinAt_time hT hB hξ ht hy
-    have hdt : dtW ξ T (t, y) = -fderiv ℝ (fun z => flowPot J (gaugeSec Ψ ξ t) z) y :=
-      ContinuousLinearMap.ext fun a => dtW_gauge_eq hJJ hT hΦ hψ hQ hΨ hs hB hBU hξ hG ht hy a
+    have hdiff : DifferentiableAt ℝ (fun z => flowPot J (gaugeSec Ψ ξ t) z) y :=
+      ((ContDiffOn.comp (g := fun p : ℝ × E => flowPot J (gaugeSec Ψ ξ p.1) p.2)
+        (f := fun z : E => ((t, z) : ℝ × E)) hθ0 (contDiff_const.prodMk contDiff_id).contDiffOn
+        (fun z hz => ⟨ht, hz⟩)).contDiffAt (hB.mem_nhds hy)).differentiableAt (by simp)
+    have hdt : dtW ξ T (t, y) = -fderiv ℝ (fun z => κ * flowPot J (gaugeSec Ψ ξ t) z) y := by
+      refine ContinuousLinearMap.ext fun a => ?_
+      rw [dtW_gauge_eqS hJJ hT hΦ hψ hQ hΨ hs hB hBU hξ hG ht hy a, fderiv_const_mul hdiff]
+      simp
     rwa [hdt] at h
   have h2 : ∀ p ∈ Icc (0 : ℝ) T ×ˢ B, HasFDerivAt
-      (fun z => timePot (fun p : ℝ × E => flowPot J (gaugeSec Ψ ξ p.1) p.2) (p.1, z)) (ξ p) p.2 :=
+      (fun z => timePot (fun p : ℝ × E => κ * flowPot J (gaugeSec Ψ ξ p.1) p.2) (p.1, z))
+      (ξ p) p.2 :=
     fun p hp => hasFDerivAt_timePot hB hθ.continuousOn hθd hD hξ0 hξd hp.1 hp.2
   have h1 : ∀ p ∈ Icc (0 : ℝ) T ×ˢ B, HasDerivWithinAt
-      (fun s => timePot (fun p : ℝ × E => flowPot J (gaugeSec Ψ ξ p.1) p.2) (s, p.2))
-      (-flowPot J (gaugeSec Ψ ξ p.1) p.2) (Icc 0 T) p.1 :=
+      (fun s => timePot (fun p : ℝ × E => κ * flowPot J (gaugeSec Ψ ξ p.1) p.2) (s, p.2))
+      (-(κ * flowPot J (gaugeSec Ψ ξ p.1) p.2)) (Icc 0 T) p.1 :=
     fun p hp => hasDerivWithinAt_timePot hθ.continuousOn hp.1 hp.2
   refine ⟨(contDiffOn_of_partial hT hB hθ hξ h2 h1).congr heq, fun t ht y hy => ⟨?_, ?_⟩⟩
   · refine (h2 (t, y) ⟨ht, hy⟩).congr_of_eventuallyEq ?_
@@ -189,6 +205,30 @@ theorem gaugePot_chart (hJJ : ∀ v, J (J v) = -v) (hξ0 : ∀ y ∈ B, ξ (0, y
   · have h := (h1 (t, y) ⟨ht, hy⟩).congr (fun s hsI => heq (s, y) ⟨hsI, hy⟩) (heq (t, y) ⟨ht, hy⟩)
     rw [flowPot_gaugeSec hΦ hψ hQ hΨ hs hB hBU hξ hG ht hy] at h
     exact h
+
+end PotS
+
+/-- **The potential in a chart.** `gaugePot` is jointly smooth on `[0, T] × B`, its spatial derivative is the
+gauge section `ξ`, and its time derivative is `−div(JH)`. -/
+theorem gaugePot_chart {J : V →L[ℝ] V}
+    {T : ℝ} (hT : 0 < T) {Φ : ℝ → M → V} (hΦ : IsFlow E J T Φ) {ψ : ℝ → M → M}
+    (hψ : ContMDiffOn (𝓘(ℝ, ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) ∞ (fun q : ℝ × M => ψ q.1 q.2)
+      (Icc 0 T ×ˢ univ))
+    {Ψ : E × (E →L[ℝ] ℝ) → V} {Q : Set (E × (E →L[ℝ] ℝ))} (hQ : IsOpen Q) (hΨ : ContDiffOn ℝ ∞ Ψ Q)
+    (hs : ∀ q ∈ Q, ∀ a b, ⟪J (fderiv ℝ Ψ q a), fderiv ℝ Ψ q b⟫ = omegaCanVal a b)
+    {α : M} {B : Set E} (hB : IsOpen B) (hBU : B ⊆ (chart E α).target)
+    {ξ : ℝ × E → (E →L[ℝ] ℝ)} (hξ : ContDiffOn ℝ ∞ ξ (Icc 0 T ×ˢ B))
+    (hG : ∀ t ∈ Icc (0 : ℝ) T, ∀ y ∈ B, (y, ξ (t, y)) ∈ Q ∧
+      Φ t (ψ t ((chart E α).symm y)) = Ψ (y, ξ (t, y)))
+    (hJJ : ∀ v, J (J v) = -v) (hξ0 : ∀ y ∈ B, ξ (0, y) = 0) :
+    ContDiffOn ℝ ∞ (fun q : ℝ × E => gaugePot E J Φ ψ q.1 ((chart E α).symm q.2)) (Icc 0 T ×ˢ B) ∧
+    ∀ t ∈ Icc (0 : ℝ) T, ∀ y ∈ B,
+      HasFDerivAt (fun z => gaugePot E J Φ ψ t ((chart E α).symm z)) (ξ (t, y)) y ∧
+      HasDerivWithinAt (fun s => gaugePot E J Φ ψ s ((chart E α).symm y))
+        (-flowPotAt E J Φ t (ψ t ((chart E α).symm y))) (Icc 0 T) t := by
+  obtain ⟨h1, h2⟩ := gaugePot_chartS hT hΦ.toS hψ hQ hΨ hs hB hBU hξ hG hJJ hξ0
+  simp only [one_mul] at h1 h2
+  exact ⟨h1, h2⟩
 
 end Bridge
 
