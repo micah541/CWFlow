@@ -1045,3 +1045,47 @@ Done and verified (2026-11-19): **`Flow/MaximalFlow.lean`, `CWFlow.exists_maxima
 maximal time `Tmax : ℝ≥0∞`, the maximal flow extends every flow from `F₀`, and `Tmax < ∞` ⇒ `|A|` unbounded.
 Added to `Extension/All.lean`. **Tier 1 (`ℂⁿ`) is complete**: Thm 4.1 and the maximal-flow corollary. Next: tier 2
 (Section 3 in a compact almost Kähler manifold), see the blueprint.
+
+## Tier 2 decisions (2026-11-19, main session; user delegated the call)
+- Weinstein first guess for general `M`: time-one flow of `Σ cᵢ Xᵢ` for finitely many spanning vector fields
+  (DG flows with parameters), not `expMap` (DG has `contMDiffAt_expMap` only at a fixed base point, no joint
+  smoothness). Primitive: fibrewise radial homotopy formula; Moser as in `Moser/Theorem.lean`.
+- Interface: Darboux data `(O ⊆ E × E*, h)`, `J` determined by `h` and `ω_can`; tier-1 statements already use this
+  with constant `h`. P9 = model calculus with variable `h`; `Bridge/`, `Flow/` re-instantiated, not rewritten.
+- Target `M` through charts: `ω`, `J`, `h` as coordinate fields (no DG bundle-level objects for now).
+- Uniform Darboux charts (tier 3): Moser with parameters over a compact family of unitary frames in finitely many
+  coordinate charts (blueprint Prop. `prop:unif`(b)); no frame bundle, equivariance or `expMap`.
+- No new literature needed.
+Tier 2, P9 started (2026-11-19). `AK/Defs.lean` (main session, compiles, narrow imports, 3.5 GB): coordinates
+`W = EuclideanSpace ℝ ι`, `AKData` (matrix fields `h`, `J`, `om`; `ω` is a reserved token), `IsAK`, `chr`, `dXi`,
+`ddXi`, `gH`, `BH`, `CH`, `muH`, `volH`, `potH` (div form), `velH`, `IsLagH`, `omegaCan` (`fromBlocks 0 1 (-1) 0`),
+`IsDarboux`, `graphH`. In progress (agents): `AK/Graph.lean` (graph derivative, Lagrangian, `CH_graphH`,
+`vertical_sub_tangent`), `AK/Invariance.lean` (Lemma `lem:inv` (i), (ii), `chr_target`).
+Next (main-session design): the scalar operator on jet space for graphs in Darboux data (`potH d (graphH φ) x =
+potSymH d (jp 4 φ x)`, top-affine with coefficient `−g^{ap}g^{ij}`, smooth on `{p | (p.1, slot 1) ∈ O}`), reusing
+tier-1 jet space `P n N`, `jp`, symbols; then re-instantiate `Bridge/` with it (P12).
+AK/Graph done and verified (2026-11-19): `dXi_graphH_inl/inr`, `isLagH_graphH`, `CH_graphH`, `vertical_sub_tangent` (needs `inl` part of `∂_b X` = `e_b`; false for general X, counterexample `X x = (2x, 0)`), `vertical_sub_tangent_graphH`.
+Design of the tier-2 scalar operator (2026-11-19, main session). Keep tier 1's Bridge structure
+(`Scalar/JetFunction.lean`: `Pjet J Ψ (y, z) = −PotMP J (LOf Ψ y z, TkOf Ψ 2 y z, TkOf Ψ 3 y z)`, jets of
+`X = Ψ ∘ graph u` by Faà di Bruno; `neg_flowPot_graphFu_eq_Pjet`, `contDiffAt_Pjet`, `Pjet_add_top`,
+`cometric_pos`) and replace only the pointwise potential:
+- `PotH d (y, L, Q, R)` = `potH d X x` written as a function of `(X x, DX x, D²X x, D³X x)` (analogue of
+  `Scalar/Pointwise.lean` `PotOf`, `flowPot = PotOf (DX) (D²X) (D³X)`), with `potH_eq_PotH` (locality) and
+  smoothness where `L` is injective and `y ∈ O`. `PotH` is affine in `R` with the Euclidean principal coefficient
+  `−g^{cd} g^{ab} ω(L c, R(d, a, b))` (the extra `h`-terms involve `R` not at all).
+- `PjetH d Ψ (y, z) = −PotH d (Ψ (y, z.1), LOf Ψ y z, TkOf Ψ 2 y z, TkOf Ψ 3 y z)`; the tier-1 proofs of
+  `neg_flowPot_graphFu_eq_Pjet`, `contDiffAt_Pjet`, `Pjet_add_top` go through with `PotH` for `PotMP`.
+- On `M`: `Ψ` maps into `M`; chart readings `Ψ_y` with data `d_y`; independence of the chart of `M` by
+  `potH_target` (AK/Invariance), of the chart of `L` by `potH_comp`.
+Graphs in Darboux data (`AK/Graph`) are then needed only for the Weinstein step and for tier 3.
+AK/Invariance done and verified (2026-11-19): `Invariance`, `InvarianceMatrix` (Jacobi, `d(M⁻¹)`),
+`InvarianceTarget` (`chr_target`, `gH/BH/CH/muH/potH/velH_target`; extra hypothesis `hinv`: `DT` invertible, i.e. `T`
+a local diffeomorphism, as in the blueprint), `InvarianceDomain` (`dXi/ddXi/gH/BH/CH/muH_comp`),
+`InvarianceDiv` (`potH_comp`, `velH_comp`, via the flux `fluxH` and the Piola identity). 2216 lines in `AK/`.
+Next: `AK/PotJet.lean` (agent): `fluxJ` on 2-jets, `PotH p R := volJ⁻¹ Σ_a D fluxJ(p)(shifted jets)`,
+`potH_eq_PotH` (chain rule), `contDiffAt_PotH`, `PotH_add_top` (principal part `−g^{ab}g^{ce}ω(L e_b, R(e_a,e_c,e_e))`).
+AK/PotJet done and verified (2026-11-19): `Jet2`, `gJ`, `BJ`, `CJ`, `muJ`, `volJ`, `fluxJ`, `shiftJ`, `PotH`;
+`potH_eq_PotH` (locality), `contDiffAt_PotH`, `PotH_add_top` (principal part `−g^{ab}g^{ce}ω(L e_b, S(e_a,e_c,e_e))`).
+Next for tier 2: `PjetH d Ψ (y, z) = −PotH d (Ψ (y, z.1), TkOf jets)` and the re-instantiated Bridge (P12); the
+almost Kähler manifold and flow definitions in charts (P10, blueprint Design `des:charts`); Weinstein for general `M`
+(P11, spanning vector fields).
