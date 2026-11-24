@@ -1089,3 +1089,57 @@ AK/PotJet done and verified (2026-11-19): `Jet2`, `gJ`, `BJ`, `CJ`, `muJ`, `volJ
 Next for tier 2: `PjetH d Ψ (y, z) = −PotH d (Ψ (y, z.1), TkOf jets)` and the re-instantiated Bridge (P12); the
 almost Kähler manifold and flow definitions in charts (P10, blueprint Design `des:charts`); Weinstein for general `M`
 (P11, spanning vector fields).
+
+## Tier 2: the scalar equation for an abstract chart operator (2026-11-24, main session)
+The refactor asked for by the blueprint (§3, "state the scalar equation for an abstract operator"). Decision: a new
+generic layer `CWFlow/OpBridge/`, reusing all generic lemmas of `Bridge/` (patches, partition of unity, `cJet`,
+`permTop`, `zeroTopC`, `cJQ`, frame sums); tier 1's `Bridge/` stays as committed and is shown to be an instance
+(`OpBridge/Tier1.lean`), which validates the interface. Later cleanup may turn `Bridge.cwData` into a wrapper.
+- `OpBridge/Defs.lean` (main session, compiles): `trC C B = Σᵢ B(bᵢ, C εᵢ)` (`trOf L = trC (ginvOf L)`, rfl);
+  `cometricAtC α x C` (`cometricAt α x L = cometricAtC α x (ginvOf L)`, rfl); `ChartOp E M` = per chart `α`:
+  `dom α ⊆ E × E*`, cometric `C α (y, Du, D²u) : E* →L E`, operator `P α (y, Du, …, D⁴u)`; `IsChartOp`:
+  `isOpen_dom`, `zero_mem`, `contDiffAt_C`, `contDiffAt_P`, `C_symm`, `C_pos`, `P_add_top` (principal part
+  `−tr_C tr_C ζ![a,b,d,c]`, as `Pjet_add_top`), `P_transition` and `C_transition` (chart independence on jets of
+  functions, `Dτ ∘ C_α ∘ Dτ* = C_β`). Glued MM fields `good, Fi, Ci, mmDom, mmEf, mmbS, mmb`. The cometric is
+  given directly (no inverse inside the interface).
+- In progress (agents): `OpBridge/Fields, Smooth, Data` (`opData g hop : MMData`), `OpBridge/Tier1` (`cwOp J F`,
+  `isChartOp_cwOp`), `AK/GraphOp` (Darboux graph operator `PD d`, cometric `CD d`, blueprint Prop. `prop:scalar`
+  (a)–(c): `potH_graphH_eq_PD`, `contDiffAt_PD/CD`, `CD_symm/pos`, `PD_add_top`).
+- Next: `OpBridge/Realizable, Existence, ScalarSolution` (`lam_opData_F`: on jets of functions the MM operator is
+  `P α (chart α x, jetOf (chartRep f α))`; `exists_scalar_solution`, `scalar_solution_unique`,
+  `hasDerivWithinAt_fnOf`); the tier-2 instance needs P10 (AK manifold in charts) and P11 (Weinstein for general M).
+OpBridge DONE (2026-11-24, all recompiled in the main session, no sorry): `Defs`, `Fields`, `Smooth`, `Data`
+(`opData g hop : MMData`), `Realizable` (`Fi_covJet`, `Ci_covJet`, `Fi_covJet_indep`, `cometricAtC_chart_indep`,
+`mmEf_covJet`, `lam_frameSum_cometricAtC(_eq)`), `Existence` (`lam_opData_F`, `exists_scalar_solution`,
+`scalar_solution_unique`, `hasDerivWithinAt_fnOf`, `isSolution_scalarFam`), `Tier1` (`cwOp J F`,
+`isChartOp_cwOp`: tier 1 is an instance, no field weakened). Lean hazard met again: `show` on a projection of
+`permTop (cJet …)` made the kernel unfold `coordJet` (excessive memory); use `permTop_fst`/`Cz_congr`-style lemmas
+stated for a variable jet.
+Tier-2 instance design: what the Weinstein step must deliver is only a family of Darboux data on cotangent
+charts, compatible under cotangent lifts:
+- `toW : E × E* ≃L 𝕎`, `(y, ξ) ↦ graphPt y ξ`; `cotW α β = toW ∘ cotLift (transition α β) ∘ toW⁻¹`
+  (`cotLift` from `Weinstein/Glue.lean`).
+- `CotDarboux M` (`O α ⊆ 𝕎`, `d α : AKData`), `IsCotDarboux`: `IsDarboux (d α) (O α)`, zero section in `O α`,
+  `IsPullback (d α) (d β) (cotW α β)` on `{w ∈ O α | base ∈ overlap, cotW w ∈ O β}`.
+- `akOp D : ChartOp` (`dom α = toW⁻¹ (O α)`, `C = CD (d α)`, `P = PD (d α)`), `isChartOp_akOp`:
+  `P_transition` by `potH_graphH_eq_PD`, `potH_target` (pullback by `cotW`), `potH_comp` (transition);
+  `C_transition` by `gH_target`/`gH_comp`; `P_add_top` from `PD_add_top_CD` plus a change of basis for `trC`.
+- Then P11 (Weinstein for general targets) only has to produce an `IsCotDarboux` (pullbacks `Ψ_α*` of the
+  ambient data) together with the maps `Ψ_α` for the geometric statement.
+AK/GraphOp DONE (2026-11-24, agent, recompiled in main session, 3.8 GB): blueprint Prop. `prop:scalar` (a)–(c) for
+graphs in Darboux data. `graphPt`, `graphL`, `vertK`, `graphJet`, `graphTop` (Mathlib slot convention: the new
+slot `ebn a` last), `iter1/2/3_graphH`; `PD d (y, z) = PotH d (graphJet y z) (graphTop z₄)`, `gD`, `CD`;
+`potH_graphH_eq_PD`, `contDiffAt_PD`, `contDiffAt_CD`, `gD_posDef`, `CD_symm`, `CD_pos` (any `D²φ`),
+`PD_add_top` (no symmetry needed; principal part `−Σ g^{ab} g^{ce} ζ(e_a, e_c, e_e, e_b)`), `PD_add_top_CD`.
+`OpBridge/TraceBasis.lean` (main session): `trC_eq_sum_basis`.
+In progress (agent): `AK/CotDarboux.lean`, `AK/ChartOp.lean` (`akOp D`, `isChartOp_akOp`).
+AK/CotDarboux, AK/ChartOp DONE (2026-11-24, agent, recompiled in main session, 660 lines, no sorry):
+`toW`/`fromW` (`toWL : E × E* ≃L 𝕎`), `cotW α β`, `ovW`, `CotDarboux n M`, `IsCotDarboux` (exactly `darboux`,
+`zero_mem`, `compat : IsPullback (d α) (d β) (cotW α β) (ovW O α β)`, nothing added); locality `potH_congr`,
+`gH_congr`, …; `cotW_graphH`, `potH_graphH_transition`, `gH_graphH_transition`; `akOp D`, **`isChartOp_akOp`**
+(every field as stated), `exists_akOp_solution`, `akOp_solution_unique`. So: compatible Darboux data on the
+cotangent charts ⟹ short-time existence and uniqueness of the scalar equation `φ_t = pot[X_φ]` (tier 2, E1 modulo
+Weinstein). Hazard: local notation `𝔼` inside `variable` lines elaborated as `Fin sorry`; write it out there.
+Next for tier 2: (P10) almost Kähler target `N` in charts and the Weinstein maps `Ψ_α : O_α → N`; (P11) Weinstein
+for general `N` producing `IsCotDarboux` (`d α = Ψ_α*` data) with `Ψ_β ∘ cotLift = Ψ_α`; then the geometric
+statement (prop:scalar (d), graphs `Ψ_α(·, dφ_t)` glued, Claim 3.3) and uniqueness (U1–U6) via `OpBridge`.
