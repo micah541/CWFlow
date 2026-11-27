@@ -35,7 +35,7 @@ there are an open `V ⊇ 𝒪_GS × [−60, 60]` and `𝒰`, `C^∞` on `V`, suc
 `α` each tip chart of `Γ_P` on `|x| ≤ 60` with `θ(0) = θtip` and `|k u| < 1` has graph function `𝒰((t, λ, ξ), ·)` on
 `[−60, 60]`; and `𝒰` is even in `x` there. -/
 def graphLemma_statement : Prop :=
-  ∀ (S : Shrinker) (I : Set ℝ) (γ : ℝ × ℝ → ℂ) (θtip : ℝ), IsCDF I γ → SymAbout γ θtip →
+  ∀ (S : Shrinker) (I : Set ℝ) (γ : ℝ × ℝ → ℂ) (θtip : ℝ), IsCDF I γ → SymAbout I γ θtip →
     IsOpen (OGS S I γ θtip) ∧
     ∃ (V : Set ((ℝ × ℝ × ℝ) × ℝ)) (𝒰 : (ℝ × ℝ × ℝ) × ℝ → ℝ),
       IsOpen V ∧ OGS S I γ θtip ×ˢ Icc (-XS) XS ⊆ V ∧ ContDiffOn ℝ ∞ 𝒰 V ∧
@@ -47,7 +47,7 @@ def graphLemma_statement : Prop :=
 /-- **(GS) with a gap is open** (U1:131 "the same holds for (GS) with a gap"; GS:108, second sentence): if (GS) holds
 at `(t₀, λ₀, ξ₀)` with `sup|k u| ≤ c₁ < ½`, `sup|u′| ≤ c₂ < 1`, then (GS) holds at every `(t, λ, ξ)` near it. -/
 def gsGap_open_statement : Prop :=
-  ∀ (S : Shrinker) (I : Set ℝ) (γ : ℝ × ℝ → ℂ) (θtip : ℝ), IsCDF I γ → SymAbout γ θtip →
+  ∀ (S : Shrinker) (I : Set ℝ) (γ : ℝ × ℝ → ℂ) (θtip : ℝ), IsCDF I γ → SymAbout I γ θtip →
   ∀ (c₁ c₂ : ℝ), c₁ < 1 / 2 → c₂ < 1 →
   ∀ q₀ : ℝ × ℝ × ℝ, q₀.1 ∈ I → 0 < q₀.2.1 →
     GSWith S (FramePt.curve ⟨q₀.1, q₀.2.1, q₀.2.2, 0⟩ γ) θtip XS c₁ c₂ →

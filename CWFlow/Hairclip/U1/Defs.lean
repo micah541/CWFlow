@@ -60,9 +60,11 @@ def BU1 (S : Shrinker) : Finset ℝ := by
 /-! ### Symmetry, frame points, `𝒪_GS` -/
 
 /-- The flow is symmetric about the parameter `θtip`: `γ(s, θtip − θ) = conj γ(s, θtip + θ)` (U:lem:sym; for
-`θtip = 0` this is the light form `γ(t, −θ) = conj γ(t, θ)` of `cdf_symmetric`, `lean_plan/PLAN.md` R1). Needed for
+`θtip = 0` this is the light form `γ(t, −θ) = conj γ(t, θ)` of `cdf_symmetric`, `lean_plan/PLAN.md` R1). Only on the flow
+interval `I` (RC3 F-1: `cdf_symmetric` holds only there). Needed for
 the tip condition `θ(0) = θtip` at nearby frame points (`WP19S_DESIGN.md`, finding N-1). -/
-def SymAbout (γ : ℝ × ℝ → ℂ) (θtip : ℝ) : Prop := ∀ s θ : ℝ, γ (s, θtip - θ) = conj (γ (s, θtip + θ))
+def SymAbout (I : Set ℝ) (γ : ℝ × ℝ → ℂ) (θtip : ℝ) : Prop :=
+  ∀ s ∈ I, ∀ θ : ℝ, γ (s, θtip - θ) = conj (γ (s, θtip + θ))
 
 /-- The arclength position of the tip of `S₁` is confined (`σ_tip ≈ −2.2490776511`, `step3_proof_v32.tex:48`); it
 puts the support `[0, 32 − σ_tip]` of `χ` inside `[0, 34.25] ⊂ [−60, 60]`. -/

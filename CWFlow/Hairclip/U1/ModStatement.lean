@@ -91,7 +91,7 @@ def modField (S : Shrinker) (D : Step3.SlowData) (γ : ℝ × ℝ → ℂ) (θti
 included) the constraints have derivative `0`. -/
 def modulation_a_statement : Prop :=
   ∀ (S : Shrinker) (D : Step3.SlowData) (I : Set ℝ) (γ : ℝ × ℝ → ℂ) (θtip : ℝ),
-    IsCDF I γ → SymAbout γ θtip → SigmaTipBox S → Continuous D.f3 →
+    IsCDF I γ → SymAbout I γ θtip → SigmaTipBox S → Continuous D.f3 →
     IsOpen (OMod S D I γ θtip) ∧
     (∀ j : Fin 3, ContDiffOn ℝ ∞ (cMod S D γ θtip j) {P : P4 | tlx P ∈ OGS S I γ θtip}) ∧
     (∀ i : Fin 3, ContDiffOn ℝ ∞ (fun P => AMod S D γ θtip P i) (OMod S D I γ θtip)) ∧
@@ -105,7 +105,7 @@ K5 C4), along which `c_j ≡ 0`; it is maximal and unique: every solution on `[�
 and agrees with it. -/
 def modulation_b_statement : Prop :=
   ∀ (S : Shrinker) (D : Step3.SlowData) (I : Set ℝ) (γ : ℝ × ℝ → ℂ) (θtip : ℝ),
-    IsCDF I γ → SymAbout γ θtip → SigmaTipBox S → Continuous D.f3 →
+    IsCDF I γ → SymAbout I γ θtip → SigmaTipBox S → Continuous D.f3 →
   ∀ (τ₁ : ℝ) (P₁ : P4), P₁ ∈ OMod S D I γ θtip → (∀ j : Fin 3, cMod S D γ θtip j P₁ = 0) →
     ∃ (τm : EReal) (P : ℝ → P4), (τ₁ : EReal) < τm ∧ P τ₁ = P₁ ∧
       (∀ τ : ℝ, τ₁ ≤ τ → (τ : EReal) < τm →
@@ -138,7 +138,7 @@ past `τ_m`, then `T_end < ∞` and `t(τ) → T_end` as `τ ↑ τ_m`. (With `T
 `t(τ) ↑ t₁ + T_max`; `T_max = ∫_{τ₁}^{τ_mod} λ⁴` is `t′ = λ⁴`.) -/
 def modulation_c_statement : Prop :=
   ∀ (S : Shrinker) (D : Step3.SlowData) (t₀ : ℝ) (Tend : EReal) (γ : ℝ × ℝ → ℂ) (θtip : ℝ),
-    IsCDF {t : ℝ | t₀ < t ∧ (t : EReal) < Tend} γ → SymAbout γ θtip → SigmaTipBox S → Continuous D.f3 →
+    IsCDF {t : ℝ | t₀ < t ∧ (t : EReal) < Tend} γ → SymAbout {t : ℝ | t₀ < t ∧ (t : EReal) < Tend} γ θtip → SigmaTipBox S → Continuous D.f3 →
   ∀ (𝔅 : Set P4) (cbar αmax : ℝ),
     ContSet S D {t : ℝ | t₀ < t ∧ (t : EReal) < Tend} γ θtip t₀ Tend 𝔅 cbar αmax →
   ∀ (τ₁ τm : ℝ) (P : ℝ → P4), τ₁ < τm →
@@ -163,7 +163,7 @@ def BmodSet (S : Shrinker) (D : Step3.SlowData) (γ : ℝ × ℝ → ℂ) (θtip
 (the limit argument of Lemma GS-4), and the box inequalities are closed conditions in `P`"). -/
 def Bmod_closed_statement : Prop :=
   ∀ (S : Shrinker) (D : Step3.SlowData) (t₀ : ℝ) (Tend : EReal) (γ : ℝ × ℝ → ℂ) (θtip Λbar : ℝ),
-    IsCDF {t : ℝ | t₀ < t ∧ (t : EReal) < Tend} γ → SymAbout γ θtip → SigmaTipBox S →
+    IsCDF {t : ℝ | t₀ < t ∧ (t : EReal) < Tend} γ → SymAbout {t : ℝ | t₀ < t ∧ (t : EReal) < Tend} γ θtip → SigmaTipBox S →
     ∀ s₀ s ℓ₀ : ℝ, t₀ < s₀ → (s : EReal) < Tend → 0 < ℓ₀ →
       IsClosed (BmodSet S D γ θtip Λbar ∩ {P : P4 | s₀ ≤ P.1 ∧ P.1 ≤ s ∧ ℓ₀ ≤ P.2.1})
 

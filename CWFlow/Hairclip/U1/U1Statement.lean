@@ -187,7 +187,7 @@ structure U1Concl (S : Shrinker) (D : SlowData5) (γ : ℝ × ℝ → ℂ) (θti
 open `W` and a chart function `uC` with `U1Concl`. -/
 def U1_statement : Prop :=
   ∀ (S : Shrinker) (D : SlowData5) (I : Set ℝ) (γ : ℝ × ℝ → ℂ) (θtip : ℝ),
-    IsCDF I γ → SymAbout γ θtip → SigmaTipBox S →
+    IsCDF I γ → SymAbout I γ θtip → SigmaTipBox S →
   ∀ (𝒪 : Set P4) (Aa Ab Aβ : P4 → ℝ), IsOpen 𝒪 →
     ContDiffOn ℝ ∞ Aa 𝒪 → ContDiffOn ℝ ∞ Ab 𝒪 → ContDiffOn ℝ ∞ Aβ 𝒪 →
   ∀ (t lam xi α : ℝ → ℝ) (τ₁ τ' : ℝ), τ₁ < τ' →
