@@ -1143,3 +1143,95 @@ Weinstein). Hazard: local notation `𝔼` inside `variable` lines elaborated as 
 Next for tier 2: (P10) almost Kähler target `N` in charts and the Weinstein maps `Ψ_α : O_α → N`; (P11) Weinstein
 for general `N` producing `IsCotDarboux` (`d α = Ψ_α*` data) with `Ψ_β ∘ cotLift = Ψ_α`; then the geometric
 statement (prop:scalar (d), graphs `Ψ_α(·, dφ_t)` glued, Claim 3.3) and uniqueness (U1–U6) via `OpBridge`.
+
+## Tier 2, P10/P11: target in charts and Weinstein for general targets (2026-11-24)
+- `AK/Manifold.lean` (main session, compiles): `AKMfd ι N` (data `d p` in the chart at `p`), `IsAKMfd` (`IsAK` on
+  each chart target, `IsPullback` along transitions), `chartMap F α p`, `chartDomF`, `IsLagImmAK A F`,
+  `IsWeinsteinFamily A F D Ψ` (the deliverable of the Weinstein step: `Ψ α : 𝕎 → N` continuous on `D.O α`, smooth
+  in charts, `F` on the zero section, `IsPullback (D.d α) (A.d p) (chart p ∘ Ψ α)`, `Ψ β ∘ cotW α β = Ψ α`).
+- Route (decided): Moser on the cotangent chart itself. With the first guess `Φ₀α : T*(chart α) → N` and
+  `Ω_α = Φ₀α*ω` (a 2-form field on `E × E*`, computed in any chart of `N`), apply tier 1's
+  `isLocalWeinstein_weinsteinMap` with target `V = E × E*`, `Φ₀ = id`, `F = zero section`, and `β = radialPrim σ`,
+  `σ = Ω_α − ω_can`; then `Ψ_α = Φ₀α ∘ moserEnd`, `d α = Ψ_α*(data)`. Naturality: `moserEnd_natural`,
+  `lamCan_natural`, `radialPrim_natural` (cotangent lifts are fibrewise linear), and naturality of `Φ₀`.
+- Work packages: W1 `AK/Spray.lean` (agent): `e(y, c) = Fl^{X_K}_{c_K} ∘ ⋯ ∘ Fl^{X_1}_{c_1}(y)` for spanning fields
+  `X_{k,j} = ψ_k ∂_j^{(k)}` on compact `N` (DG `global_flow_jointContMDiffOn_on_closed_manifold`), chart-level
+  derivative at `c = 0` and coefficients. W4 `Weinstein/Radial.lean` (agent): `dil`, `starPart`, `radialPrim`,
+  `radialPrim_spec` (`dβ = σ`, `β = 0` on the zero section), `radialPrim_natural`. W2 first guess
+  `Φ₀α(y, ξ) = e(F x, coef(F x, J dF g⁻¹ ξ))` in charts, naturality, fibre derivative. W3 `σ_α` closed, zero on the
+  zero section (Lagrangian `F`, `ω(dF a, J dF g⁻¹ ξ) = ξ(a)`, fibre isotropy). W5/W6 Moser, `IsCotDarboux`,
+  `IsWeinsteinFamily`.
+Progress (2026-11-24): `AK/Flow.lean` (main session): `flowRepAK`, `flowDomAK`, `IsFlowAK A T Φ` (blueprint
+def:flow in charts). W1 DONE `AK/Spray.lean` (agent, recompiled): `Spray`, `IsSpray` (`e`, `Xp`, `coefIn`,
+chart derivative at `c = 0`, `Xp_transition`, `coef_sum`, chart smoothness), `exists_spray` (bump functions,
+fields `ψ_k ∂_j`, composition of DG flows); `tangentCoordChange_eq_fderiv`. W4 DONE `Weinstein/Radial.lean`
+(agent, recompiled; fibre a general normed space `F` to dodge instance problems): `dil`, `starPart`,
+`radialPrim`, `radialPrim_spec`, `radialPrim_natural(_cotLift)`, `isLocalWeinstein_weinsteinMap_radial`.
+Sign: tier 1's `omegaCanVal = −ω_can` (blueprint); for `Ψ*ω = ω_can` run Moser with `Ω = −Φ₀*ω`.
+In progress: W6a `AK/PullbackData.lean` (`omForm`, closedness, `pullData`, `isAK_pullData`,
+`isDarboux_pullData`), W2 `AK/FirstGuess.lean` (`fibVec`, `Φ₀`, `dom0`, derivative at the zero section,
+naturality, `Φ₀*ω = ω_can` on the zero section in coordinates).
+Remaining after these: W3 the form `Ω_α = Φ₀α*ω` on `E × E*` (chart choice `p = Φ₀ q`, smooth, closed, natural);
+W5 Moser (`isLocalWeinstein_weinsteinMap_radial` with target `E × E*`, `Φ₀ = id`, `Ω = −Ω_α`), `moserEnd` natural;
+W6 `d α = pullData` at the chart `p = Ψ_α w` (chart independence from `IsAKMfd.compat`), `IsCotDarboux`,
+`IsWeinsteinFamily`.
+W6a DONE `AK/PullbackData.lean` (agent, recompiled, 3.6 GB): `omForm` (2-form field of `om`), `extDeriv_omForm`
+(closed), `closed_of_extDeriv_omForm`, `linv A = (AᵀA)⁻¹Aᵀ`, `pullData`, `isAK_pullData`, `isDarboux_pullData(_of_form)`,
+`omForm_pullData` (= `pullback2`), `omCanW` (blueprint sign), `om_eq_omegaCan_iff`.
+`AK/Decomp.lean` DONE (agent, recompiled, 3.7 GB): `tanCoef`, `normCoef`, `decomp` (`u = DX(tanCoef u) + J DX(normCoef u)`
+for Lagrangian `X`, `card ι = 2n`), `tanCoef_velH = 0`, `normCoef_velH`, `decomp_of_normCoef_eq`,
+`normCoef_graphH_vertL` (`= g⁻¹η`), `vertL_eq_velH_add`, `hasDerivAt_graphH_time`, `graph_velocity` (blueprint
+prop:scalar (d): `∂ₜφ = pot ⇒ ∂ₜX_φ = vel + DX(tanCoef)`).
+W2 DONE (2026-11-24, agent wrote, main session fixed; built by the user in PowerShell): split into
+`AK/FibW.lean` (`fibW d X y : E* →L 𝕍`, `= J DX(g⁻¹ξ)`; `contDiffOn_fibW`, `fibW_target`, `fibW_comp`,
+`om_dX_fibW`, `om_fibW_fibW`, `hasFDerivAt_of_partials`), `AK/SprayCoef.lean` (least-squares coefficients
+`coefLS S p y v = Xᵀ(XXᵀ)⁻¹v` replacing `coefIn`, which is not chart independent: `coefLS_sum`,
+`coefLS_transition`, `contDiffOn_coefLS`) and `AK/FirstGuess.lean` (`fibVec`, `coefF`, `Φ₀`, `dom0`,
+`coefChart(_eq)`, `isOpen_dom0`, `zero_mem_dom0`, `Φ₀_zero`, `continuousOn_Φ₀`, `contDiffOn_Φ₀`,
+`hasFDerivAt_Φ₀` (`D(chart p ∘ Φ₀)(y,0) = DX ∘ fst + fibVec ∘ snd`), `fibVec_natural`, `Φ₀_natural`,
+`om_dX_fibVec`, `om_fibVec_fibVec`, `om_dX_dX`). Hazards: in files with `M` and `N` both charted, pin
+`(n := n) (ι := ι)` on `chartDomF`, `chartMap`, `IsLagImmAK`, `mem_chartDomF_self` and on every def with `F : M → N`;
+`show … ∈ _` gets a stuck `Membership` instance, write the set; `Matrix.mulVec_mulVec`'s first explicit argument
+is the vector (use `(M := …)`).
+W3 written (2026-11-24, agent; NOT YET COMPILED — machine out of commit, page file too small): `AK/PullForm.lean`
+(425 lines): `pullback2_congr`, `pullback2_comp`, `wedge1` (continuous bilinear wedge of 1-forms; Mathlib has no
+smoothness lemma for `(ω, L) ↦ ω.compContinuousLinearMap L`), `contDiffOn_wedge1`, `omForm_of_isPullback`,
+`pullback2_omForm`, `contDiffOn_pullback2_omForm`, `omPull A F S α` (= Φ₀*ω in the chart at Φ₀ q),
+`omPull_eq_chart`, `contDiffOn_omPull`, `extDeriv_omPull`, `omPull_zero` (blueprint ω_can), `neg_omPull_zero`
+(= omegaCanVal), `omPull_natural`. Reviewed by hand against Mathlib signatures; build with
+`lake build CWFlow.AK.PullForm`.
+In progress (agent, blind): W5 `AK/MoserAK.lean` (`omCanForm`, `sigmaAK`, `OAK = starPart`, `isLocalWeinstein_AK`
+via `isLocalWeinstein_weinsteinMap_radial` with `V = E × E*`, `Φ₀ = id`, `Ω = −omPull`; `moserAK`, `PsiAK = Φ₀ ∘ moserAK`,
+`moserAK_natural` mirroring `weinsteinMap_natural`).
+W5 written (2026-11-24, agent; NOT YET COMPILED): `AK/MoserAK.lean` (`omCanForm := extDeriv (toAlt1 lamCan) 0`,
+`omegaCanVal_cotLift`, `sigmaAK = −omPull − omCanForm`, `OAK = starPart dom0`, `domAK`, `moserAK`,
+`PsiAK = Φ₀ ∘ moserAK`, `isLocalWeinstein_AK`, `moserAK_mem_dom0`, `pullback2_omPull_moserAK` (= blueprint ω_can),
+`PsiAK_zero`, `contDiffOn_PsiAK`) and `AK/MoserAKNatural.lean` (`sigmaAK_natural`, `betaAK_natural`,
+`moserAK_natural`, `exists_moserCurve_overlap` (closure argument from Global.lean, needs `T2Space M`),
+`moserAK_compat`, `PsiAK_compat`: hypotheses exactly those of `ovW`). Build order: PullForm, MoserAK, MoserAKNatural.
+W6 written (2026-11-24, agent; NOT YET COMPILED): `AK/WeinsteinAKData.lean` (pointwise pullback `PbAt`,
+`pbAt_pullData`, `pbAt_comp`, `pbAt_unique`, `jacW_comp`, `isDarboux_of_local`, `inv_of_symp`, `omCanW_fromW`;
+independent of PullForm/MoserAK, can be built first) and `AK/WeinsteinAK.lean` (`domW`, `PsiW`, `dataW` (pullData in the
+chart at `PsiW α w`, chosen pointwise), `cotDarbouxAK`, `isPullback_dataW`, `isDarboux_dataW`, `compat_dataW`,
+`isCotDarboux_AK`, `isWeinsteinFamily_PsiW`, **`exists_weinstein_AK`**, `exists_weinstein_AK_of_compact` (spray from
+`exists_spray`)). Added hypothesis `hdim : Fintype.card ι = n + n`: the blueprint's Lagrangian immersion includes
+dim N = 2 dim M, but `IsLagH`/`IsLagImmAK` only record isotropy (a point in ℂ¹ is `IsLagH` with n = 0). Faithful to
+the paper, not a weakening; consider moving it into `IsLagImmAK` or `AKMfd` later.
+`hdim` APPROVED by the user (2026-11-25).
+Build order: WeinsteinAKData, PullForm, MoserAK, MoserAKNatural, WeinsteinAK. Then: geometric statement (graphs
+`PsiW α (·, dφ_t)` glued, `graph_velocity`, Claim 3.3 for N) and uniqueness U1–U6 for N.
+Compiled (2026-11-25, user builds): WeinsteinAKData, PullForm, MoserAK, MoserAKNatural. Remaining: `lake build CWFlow.AK.WeinsteinAK`.
+WeinsteinAK compiled (2026-11-25): `exists_weinstein_AK`, `exists_weinstein_AK_of_compact` done. Weinstein step for general N (P11) complete. Next: graphs glued into a flow on N (Claim 3.3), uniqueness on N.
+E3 DONE (2026-11-27, agent, recompiled in main session, 8.3 GB): Claim 3.3 for N. `AK/NormalFamily.lean` (main
+session: `IsNormalFamilyAK`), `AK/NormalFlowAKAlg.lean` (`tanCoef_target`, `tanCoef_comp`, `tanCoef_velH_add`),
+`AK/NormalFlowAKField.lean` (`eRepAK`, `tanFieldAK`, chart independence), `AK/NormalFlowAKSmooth.lean`,
+`AK/NormalFlowAK.lean` (`isLagImmAK_comp_diffeo`, **`exists_flowAK_of_normal_family`**; no `hdim`; `n = 0` separately
+because `seeley_time_extend` needs `NeZero (finrank)`). In progress: E2 `AK/GraphFamily.lean`.
+E2 DONE (2026-11-27, agent, recompiled in main session, 9.5 GB, needs LEAN_NUM_THREADS=1 LEAN_MIN_FREE_MB=350):
+`AK/GraphFamilyLocal.lean` (`CoversAK`, `graphMapAK`, `gf_isLagH_target`, `gf_isLagH_comp`, `gf_isLagH_of_local`),
+`AK/GraphFamily.lean` (`graphFamAK`, **`isNormalFamilyAK_graph`**, T' = T). Hazard: `variable {Ψ : M → 𝕎 → N}` with
+local notation `𝕎` silently becomes `sorry` (theorems then "Unknown constant"); spell types out in `variable`.
+**TARGET T:exist for N DONE (2026-11-27, main session): `AK/ExistenceAK.lean`, `exists_flowAK` (with a spray) and
+`exists_flowAK_of_compact`** (compact N, `hdim`, a Riemannian metric `g` on M as auxiliary input). Axioms clean.
+Follow-up: remove `g` (construct a metric on M, e.g. `F*` of the AK metric glued, or a partition-of-unity metric;
+no existence lemma found in DG). Next: uniqueness on N (U1–U6, blueprint ss:unique), then tier 3.
