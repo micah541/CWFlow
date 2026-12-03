@@ -1,6 +1,7 @@
 import CWFlow.AK.GraphFamily
 import CWFlow.AK.NormalFlowAK
 import CWFlow.AK.WeinsteinAK
+import CWFlow.AK.InducedMetricAK
 
 /-!
 # Short-time existence in an almost Kähler manifold (tier 2, blueprint Target `T:exist`, Chen–Warren Prop. 3.2)
@@ -14,7 +15,8 @@ immersion `F : M → N`, there is a flow `∂ₜΦ = J∇div(JH)` on some `[0, T
 4. Claim 3.3 removes the tangential part (`exists_flowAK_of_normal_family`).
 
 The Riemannian metric `g` on `M` is auxiliary (it fixes the function spaces of the parabolic theory) and does not
-appear in the conclusion.
+appear in the conclusion (`exists_flowAK_of_metric`); the main statements take the metric induced by `F`
+(`exists_inducedMetricAK`), so no metric is assumed.
 -/
 
 open Set Filter
@@ -30,9 +32,9 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin
 variable {N : Type*} [TopologicalSpace N] [ChartedSpace (EuclideanSpace ℝ ι) N]
   [IsManifold 𝓘(ℝ, EuclideanSpace ℝ ι) ∞ N]
 
-/-- **Short-time existence of the flow in an almost Kähler manifold** (Chen–Warren Prop. 3.2; blueprint Target
-`T:exist`), with a spray on `N` given. -/
-theorem exists_flowAK (g : SmoothRiemannianMetric 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) M)
+/-- Short-time existence of the flow in an almost Kähler manifold, with a spray on `N` and an auxiliary metric on
+`M` given. -/
+theorem exists_flowAK_of_metric (g : SmoothRiemannianMetric 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) M)
     {A : AKMfd ι N} {F : M → N} {S : Spray (EuclideanSpace ℝ ι) N}
     (hdim : Fintype.card ι = n + n) (hA : IsAKMfd A) (hF : IsLagImmAK (n := n) A F) (hS : S.IsSpray) :
     ∃ T > 0, ∃ Φ : ℝ → M → N, Φ 0 = F ∧ IsFlowAK (n := n) A T Φ := by
@@ -45,13 +47,21 @@ theorem exists_flowAK (g : SmoothRiemannianMetric 𝓘(ℝ, EuclideanSpace ℝ (
   show graphFamAK D Ψ g u 0 (χ 0 x) = F x
   rw [hχ0, h0]
 
-/-- **Short-time existence in a compact almost Kähler manifold** (Chen–Warren Prop. 3.2): no spray needed. -/
-theorem exists_flowAK_of_compact [CompactSpace N] [T2Space N]
-    (g : SmoothRiemannianMetric 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) M) {A : AKMfd ι N} {F : M → N}
+/-- **Short-time existence of the flow in an almost Kähler manifold** (Chen–Warren Prop. 3.2; blueprint Target
+`T:exist`), with a spray on `N` given. -/
+theorem exists_flowAK {A : AKMfd ι N} {F : M → N} {S : Spray (EuclideanSpace ℝ ι) N}
+    (hdim : Fintype.card ι = n + n) (hA : IsAKMfd A) (hF : IsLagImmAK (n := n) A F) (hS : S.IsSpray) :
+    ∃ T > 0, ∃ Φ : ℝ → M → N, Φ 0 = F ∧ IsFlowAK (n := n) A T Φ := by
+  obtain ⟨g, -⟩ := exists_inducedMetricAK hA hF
+  exact exists_flowAK_of_metric g hdim hA hF hS
+
+/-- **Short-time existence in a compact almost Kähler manifold** (Chen–Warren Prop. 3.2): no spray and no metric
+on `M` needed. -/
+theorem exists_flowAK_of_compact [CompactSpace N] [T2Space N] {A : AKMfd ι N} {F : M → N}
     (hdim : Fintype.card ι = n + n) (hA : IsAKMfd A) (hF : IsLagImmAK (n := n) A F) :
     ∃ T > 0, ∃ Φ : ℝ → M → N, Φ 0 = F ∧ IsFlowAK (n := n) A T Φ := by
   obtain ⟨S, hS⟩ := exists_spray (EuclideanSpace ℝ ι) N
-  exact exists_flowAK g hdim hA hF hS
+  exact exists_flowAK hdim hA hF hS
 
 /-- info: 'CWFlow.AK.exists_flowAK_of_compact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms exists_flowAK_of_compact

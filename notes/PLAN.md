@@ -1233,5 +1233,7 @@ E2 DONE (2026-11-27, agent, recompiled in main session, 9.5 GB, needs LEAN_NUM_T
 local notation `𝕎` silently becomes `sorry` (theorems then "Unknown constant"); spell types out in `variable`.
 **TARGET T:exist for N DONE (2026-11-27, main session): `AK/ExistenceAK.lean`, `exists_flowAK` (with a spray) and
 `exists_flowAK_of_compact`** (compact N, `hdim`, a Riemannian metric `g` on M as auxiliary input). Axioms clean.
-Follow-up: remove `g` (construct a metric on M, e.g. `F*` of the AK metric glued, or a partition-of-unity metric;
-no existence lemma found in DG). Next: uniqueness on N (U1–U6, blueprint ss:unique), then tier 3.
+Metric removed (2026-12-03): `AK/InducedMetricAK.lean` (agent, recompiled; **`exists_inducedMetricAK`**, the metric
+`indFormAK A F` induced by a Lagrangian immersion, glued with DG `smoothMetric_of_localCoeff`). `exists_flowAK` and
+`exists_flowAK_of_compact` now take no metric; the version with `g` is `exists_flowAK_of_metric`. Axioms clean.
+Next: uniqueness on N (U1–U6, blueprint ss:unique), then tier 3.
