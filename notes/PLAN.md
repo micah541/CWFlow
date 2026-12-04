@@ -1237,3 +1237,46 @@ Metric removed (2026-12-03): `AK/InducedMetricAK.lean` (agent, recompiled; **`ex
 `indFormAK A F` induced by a Lagrangian immersion, glued with DG `smoothMetric_of_localCoeff`). `exists_flowAK` and
 `exists_flowAK_of_compact` now take no metric; the version with `g` is `exists_flowAK_of_metric`. Axioms clean.
 Next: uniqueness on N (U1–U6, blueprint ss:unique), then tier 3.
+
+## Tier 2: uniqueness on N (blueprint ss:unique, U1–U6) — work packages (2026-12-03, planned, not started)
+
+Each package mirrors a tier-1 file (in parentheses). The Weinstein maps `PsiW`/`dataW` (`AK/WeinsteinAK.lean`) replace
+the flat `Ψ`. Statements are for exact isotopies, not only flows (the conclusion section needs the reversed path).
+AK builds are heavy (up to ~9.5 GB): one agent at a time, `LEAN_NUM_THREADS=1..2 LEAN_MIN_FREE_MB=350`.
+- **UA1 gauge** (`Flow/Gauge.lean`, `Flow/GlobalGauge.lean`): for a smooth family `Γ_t` of AK Lagrangian immersions
+  with `Γ_0 = F`, there are `δ > 0`, `ψ_t : M → M` with `ψ_0 = id`, and sections `ξ_t` with
+  `Γ_t ∘ ψ_t = PsiW α (·, ξ_t)` on `[0, δ]`: IFT in each cotangent chart, glued by uniqueness of lifts
+  (`PsiW` compatibility, `cotW`).
+- **UA2 evolution of the section** (`Flow/GaugeEvolution.lean`, `dtW_gauge_eq`): if `∂ₜΓ = velH-type normal part for f_t`
+  + tangent, then `∂ₜξ_t = d(f_t ∘ ψ_t)` in the Darboux data `D.d α` (a vertical vector tangent to a Lagrangian graph
+  vanishes).
+- **UA3 potential** (`Flow/GaugePotential.lean`, `Flow/GaugeGraph.lean`): `ξ_t = d w_t`, `w_t = ∫₀ᵗ f_s ∘ ψ_s`, jointly
+  smooth, chart independent.
+- **UA4 short uniqueness** (`Flow/ShortUnique.lean`): for a flow, `w` solves the AK scalar equation
+  (`OpBridge`/`exists_akOp_solution` data), so `akOp_solution_unique` gives the same `w` on a short interval.
+- **UA5 reparametrization determined** (`Flow/GraphUnique.lean`, `Flow/Reparam.lean`, `flow_eq_graph_reparam`):
+  `ψ_t ∘ χ_t = id` for the flow `χ` of `tanFieldAK` (`AK/NormalFlowAKField.lean`). Independent of UA1–UA3.
+- **UA6 continuation + final** (`Flow/FlowUnique.lean`, `Flow/UniqueMain.lean`): `IsFlowAK.shift`, open–closed
+  argument, metric from `exists_inducedMetricAK`; target `flow_uniqueAK`.
+Order: UA5 can start any time; UA1 → UA2 → UA3 → UA4 → UA6.
+UA5 DONE (2026-12-03, agent, recompiled 38 s / 8.3 GB): `AK/GraphUniqueAK.lean` — `velH_chartMap_comp_local` (no
+bijectivity of `φ` needed), `hasDerivWithinAt_chart_psi_chiAK`, `psi_comp_chiAK`, `flow_eq_reparamAK`, `exists_chiAK`,
+**`flow_unique_of_reparamAK`** (two flows reparametrizing to the same normal family agree). Axioms clean.
+UA1 DONE (2026-12-03, agent, recompiled 35 s + 34 s / 8.1 GB): `AK/GaugeAKLocal.lean` (`injective_fderiv_of_pbAt`,
+`exists_local_gaugeAK_flat` = tier-1 `exists_local_gauge` transported through `toWL`, `exists_local_gauge_chartAK`),
+`AK/GaugeAK.lean` (**`exists_global_gaugeAK`**: for any smooth family `Γ` with `Γ 0 = F` and a Weinstein family
+`(D, Ψ)`, a gauge `ψ`, sections `ξ : ℝ × 𝔼 → 𝔼 →L[ℝ] ℝ` with `Γ_t ∘ ψ_t = Ψ α (graphPt y ξ)`). Axioms clean.
+UA2 DONE (2026-12-03, agent, recompiled 44 s / 9.5 GB): `AK/GaugeEvolutionAK.lean` — `IsFlowAKS A κ T Φ` (velocity
+`κ • velH`), `IsFlowAK.toS`, `.mono`; **`dtW_gauge_eqAKS`**: `dtW ξ T (t,y) a = κ * D(potH (D.d α) (graphPt · ξ_t)) y a`
+(sign `+`, the `vertL_eq_velH_add` convention), `dtW_gauge_eqAK` (κ = 1). Axioms clean.
+UA3 DONE (2026-12-03, agent, recompiled 38 s + 35 s / 9.4 GB): `AK/GaugePotentialAK.lean` (`potAtAK`, `gaugePotAK =
+∫₀ᵗ potAtAK ∘ ψ_s`, `potH_gaugeSecAK`, `gaugePot_chartAKS`), `AK/GaugeGraphAK.lean` (**`exists_gauge_graphAKS`**,
+`exists_gauge_graphAK`: `Φ_t ∘ ψ_t = graphMapAK D Ψ (κ * gaugePotAK t)`, with `CoversAK`). Axioms clean.
+UA4 DONE (2026-12-03, agent, recompiled 36 s / 9.5 GB, THREADS=1): `AK/ShortUniqueAK.lean` — `exists_time_graphDomAK`,
+`Pf_gaugePotAK`, `isSolution_gaugePotAK`, **`flow_unique_shortAK`** (aux. metric `g`, fixed Weinstein family `(D, Ψ)` of
+`F`: two `IsFlowAK` from `F` agree on some `[0, δ]`). κ-version not done (not needed yet). Axioms clean.
+UA6 DONE (2026-12-03, agent, recompiled 377 s / 9.4 GB, THREADS=1): `AK/FlowUniqueAK.lean` — `IsFlowAK.shift`,
+`flow_uniqueAK_of_metric`, **`flow_uniqueAK`** (spray, no metric), **`flow_uniqueAK_of_compact`** (compact N; extra
+`[T2Space N]` for closedness). Axioms clean.
+**TIER 2 COMPLETE (2026-12-03): existence (`exists_flowAK_of_compact`) and uniqueness (`flow_uniqueAK_of_compact`) of
+the flow of Lagrangian immersions in a compact almost Kähler N, no auxiliary metric.** Next: tier 3.
