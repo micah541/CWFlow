@@ -1330,3 +1330,83 @@ at `y`, `r ≤ r₀`, a chart `Υ : 𝕎 → 𝕍`, `Υ 0 = y`, `DΥ 0 (horizont
 `ball 0 10`, `IsDarboux (scaledPull d r Υ) (ball 0 10)`, (U1) entrywise: `|h^Υ − 1| ≤ c r`, `|Dh^Υ| ≤ c r`,
 `|D^j h^Υ| ≤ Λ j`. Two declarations use `maxHeartbeats 4000000` (slow topology unification on the concrete parameter
 space). Remaining for P13: lift to `N` (finite atlas of compacts), (U2)/(U3) as P14 requires.
+
+### P14 split (2026-12-03, Plan agent, reviewed in main session)
+Key decision: a **fixed finite Darboux net** (built once `r` is fixed with `rK ≤ c₁`), not a uniform family. Every
+tier-1 `∃ C` (existential constants of `IsSymbol`) is taken per net chart and maximized; no `Λ_j` uniformity, no
+rewrite of the symbol layer. Price: charts are only nearly centred (`|Υ_k⁻¹ y| < δ`, slope `< δ`), so the graph-radius
+proposition starts at `x_p ∈ B_δ`. (U2) follows from compactness of the finite net; (U3) replaced by counting per
+chart. Tier 1 is NOT generalized in place (CovSymbols/ImmCoord/IntM/GraphCoeff feed ~60 files, 10k-job rebuild);
+new copies go in `Tier3/`, written against an abstract coefficient package `GraphCoeffPkg`.
+Seam: `IsGraphChartAK D k F c₀ σ φ` (graph of `dφ` over `B_6` in net chart `Υ_k`, `comp` field via
+`connectedComponentIn`); energy density `eDensAt A F σ l x := eDensH (A.d (F (σ x))) (chart ∘ F ∘ σ) l x`
+(chart-independent by `eDensH_target`; `= r^(2l+2−n) • eSymH (D.data k) l (jp φ)` in a net chart);
+`exists_global_setupAK`.
+Packages (sizes rough; (R) = real mathematical risk):
+- P13d `Tier3/DarbouxNet.lean`: `DarbouxNet A r`, `exists_darbouxNet`, `net_transition_bound`.
+- P14a AK immersion tensors (`gamH`, `SXH`, `eDensH`, `aNormSqH`; `eDensH_comp`, `eDensH_target`, `eDensH_scaleAK`,
+  `potH_scaleAK`, `velH_scaleAK`), mirrors `ImmCoord/ImmSmooth/ImmReparam`.
+- P14b integration on `M` (`intAK`, `volAK`, `energyAK`, `IsFlowAKM`), mirrors `IntM`/`FlowM`/`FlowBridge`.
+- P14c1 graph symbols with variable `h` (`gSymH … eSymH`, `potSymH`), mirrors `GraphCoeff/CovSymbols/EnergySymbol`.
+- P14c2 (R) bridge `SXH d (graphH φ) = tSymH (jp φ)`, `potH (graphH φ) = potSymH (jp φ)`, mirrors `GraphBridge`.
+- P14d pointwise evolution (`GraphEvolH`), mirrors `JetOfSymbol/EvolWeights/WeightTop/EvolPointwise`.
+- P14e (R) local inequality, mirrors `LeadingMain/LeadingLower/LocalEvolution`.
+- P14f chart energy, mirrors `ChartEnergy/ChartAbsorb/ChartSup`.
+- P14g (R) graph radius off-centre, mirrors `GraphRadius*`, `GraphAt`, `Slope`.
+- P14h cover/partition/setup (count per net chart), mirrors `Cover/GraphChart/Partition/GlobalSetup/ChartBounds`.
+- P14i (R) first variation on `N` (`hasDerivAt_volAK`, `volAK_antitoneOn`), mirrors `VolEvol/VolChart/VolM`.
+- P14j chart time-graphs, energy derivative (time rescaled by `r⁴`), mirrors `TimeGraph*/PotReparam/ChartGraphEvol/
+  GaugeTerm/VelBound/ChartDeriv`.
+- P14k global inequality + Grönwall, mirrors `GlobalIneq/EnergyCompare/EnergyBound`.
+- P14l persistence + limit, `isFlowAK_closed_of_bound`, mirrors `Persist/GraphPiece/PieceFlow/LimitChart*/LimitM*/
+  FlowClosed`.
+- P14m restart: MM continuous dependence is generic over `MMData`, so it applies to `opData (isChartOp_akOp hD)`;
+  needs `rst_reverseAK`, `IsFlowAK.comp_diffeo`, `rst_glueAK`, κ-version of `GraphUniqueAK` (in place, keep
+  wrappers), `GraphFamily` with a general datum `u₀` (in place).
+- P14n `flowAK_extends_of_bounded_A`, `exists_maximal_flowAK`.
+Order: P14a, P14c1, P14m, P13d can start now; P13d → P14g, P14h; P14b → P14i, P14h; P14c2 → P14d → P14e → P14f;
+then P14j → P14k → P14l → P14n.
+P14a DONE (2026-12-03, agent, recompiled 17/18/31 s, ≤ 8.1 GB): `Tier3/ImmTensorsAK.lean` (`ginvZH`, `gamH` (tangential
+part of `BH`), `cHZ`, `SXH d X k` (`∇^k C`, `k` derivatives), `eDensH = |SXH k|²_g · volH`, `aNormSqH`, smoothness),
+`ImmTensorsAKComp.lean` (`SXH_comp`, `eDensH_comp` (`|det Dτ|`), `aNormSqH_comp`, `*_target` under `IsPullback`),
+`ImmTensorsAKScale.lean` (`eDensH_scaleAK`: factor `c^(n/2−k−1)`, i.e. `r^(2k+2−n)` for `c = r⁻²`;
+`aNormSqH_scaleAK`, `potH_scaleAK` (`c⁻¹`), `velH_scaleAK` (`c⁻²`)). Axioms clean.
+P13d DONE (2026-12-03, agent, recompiled 112 s + 34 s / 8.2 GB): `Tier3/DarbouxNetLocal.lean` (`exists_scaledChartsFrame`,
+`bijective_fderiv_of_darboux`, `local_cover`), `Tier3/DarbouxNet.lean`: `DarbouxNet n A r` (`K`, `p`, `Υ`), `.data k =
+scaledPull (A.d (p k)) r (Υ k)`, `NetProps`/`IsDarbouxNet D c δ` (into chart target, injective, smooth, bijective `DΥ`,
+`IsDarboux` on `ball 0 10`, C¹ (U1) bounds, net property: every `y` and Lagrangian `L` (read in any chart `q ∋ y`,
+carried by `D(transition q (p k))`) has `k`, `z` with `‖z‖ < δ`, `chart (p k) y = Υ k z`, slope `‖(T0 u).2‖ < δ‖(T0 u).1‖`
+for `DΥ_k z u ∈ L'`), **`exists_darbouxNet`**. `net_transition_bound` NOT done (needs higher-derivative bounds on
+overlaps; revisit when P14h needs it). Two `maxHeartbeats 4000000` bumps.
+P14c1 DONE (2026-12-03, agent, recompiled 17–26 s / 3.8 GB): `Tier3/SymbolsH.lean` (`QH n = ℝⁿ×Z₁×Z₂×Z₃`, `lowH`,
+`UH n O`, `isSymbol_compH`, `isSymbol_totalD_compH`, `AdmH O A`; tier-1 `IsSymbol` unchanged since `P n N` carries `x`),
+`GraphCoeffH.lean` (`dXq`, `ddXq`, `gQ … volQ` literal copies of `gH … volH`; `gSymH`, `ginvSymH`, `volSymH`, `gamSymH`,
+`c0SymH`, `fSymH`), `CovSymbolsH.lean` (`tSymH` (same recursion as `SXH`), `sSymH`, `c0SymH_eq` (Darboux),
+`isSymbol_tSymH`, `isSymbol_sSymH` (weight `k−1`, `k ≥ 1`), `potSymH` (tier-1 style `−g^{cd}g^{ab} t₁`),
+`isSymbol_potSymH`, `isSymbol_potSymH_sub`), `EnergySymbolH.lean` (`eSymH`, `isSymbol_eSymH`, `eSymH_nonneg`).
+Not done: two-sided `eSymH ≍ ‖tSymH‖²` (needs `c⁻¹ ≤ h ≤ c`; P14d/e), `GraphCoeffPkg`.
+P14b DONE (2026-12-04, agent, recompiled ~32 s / 8.1 GB): `Tier3/IntAKDens.lean` (`IsNatDensAK` (loc, nat `|det|`,
+target `IsPullback`, cont), `isNatDensAK_eDensH`, `isNatDensAK_volH`, `densAtAK`, `densAtAK_eq_chart`,
+`continuousOn_densAtAK`, `densAtAK_param_comp`), `IntAK.lean` (`intAK atlas A dens F h` with explicit cut-off `h`,
+`intAK_eq_param`, `intAK_densOf_sum`), `IntAKFlow.lean` (`volAK`, `energyAK`, nonnegativity, `IsFlowAKM`,
+`IsFlowAK.isFlowAKM` (one direction)). `M` uses `IntM` with `ide n := refl`.
+P14c2 DONE (2026-12-04, agent, recompiled 11–20 s / 4.5 GB): `Tier3/GraphBridgeHAlg.lean`, `GraphBridgeH.lean`
+(`dXq_lowH_jp`, `gH_graphH`, `ginvZH_graphH`, `volH_graphH`, `gamH_graphH`, `cHZ_graphH`, **`SXH_graphH`**,
+**`eDensH_graphH`**, `exists_admH_graphH`), `GraphBridgeHPot.lean` (`potH_eq_SXH` for any `IsLagH` immersion into
+`IsAK` data, via `∂g = Γg + gΓ`; **`potH_graphH_eq_potSymH`** (Darboux)). Hypothesis `ContDiff ℝ ∞ φ` global (as tier 1's
+`Dz_jp_apply`); local version via cut-off not done.
+P14d DONE (2026-12-04, agent, recompiled 34 s / 4.6 GB): `Tier3/EvolPointwiseH.lean` — `admSetH n N K B`,
+`exists_admH_of_compact`, `GraphEvolH d N K B R T Φ` (`∂ₜφ = potSymH d (jp φ)`), `GraphEvolH.jet_dt_eq`, `qSymH`, `cTopH`,
+`fderiv_eSymH_split`, `evpH_fderiv_le`, `evpH_core`, **`exists_const_dt_eSymH_sub_le`** (Darboux; same shape as tier 1,
+leading term `2 qSymH (k+3) (jet_{k+3} ∂ₜφ + cTopH …) (tSymH k) · volSymH`, error `C · Om (2k+3) (k+2) (aJet)`).
+Two-sided `eSymH ≍ ‖tSymH‖²` still to do (P14e, from `gQ_posDef` on compact `K`).
+P14i DONE (2026-12-04, agent; user's `lake build` verified): `Tier3/VolEvolAK.lean` (`IsLagFlowH`, `ve_compat`,
+`hasDerivAt_gH_slice`, `hasDerivAt_volH_slice`, `sum_fderiv_fluxH`, `hasDerivAt_volH_div`), `VolChartAK.lean`
+(`hasDerivAt_integral_volH`), `IntAKh.lean` (`IsNatDensAKh`, `densAtAKh`, `intAKh`, `intAKh_eq_param`), `VolAKDens.lean`
+(`potSqH`, `pairD`, `fluxH_target`), `VolAK.lean` (**`hasDerivAt_volAK`**: `d/dt volAK = −intAK potSqH`,
+**`volAK_antitoneOn`**).
+P14e DONE (2026-12-04, agent; user's `lake build` verified): `Tier3/EllipticH.lean` (`exists_ginvQ_bounds`,
+`exists_volQ_bounds`, `exists_gNormSq_ginvSymH_bounds`, `exists_eSymH_bounds`), `JetOfSymbolH.lean`, `WeightTopH.lean`,
+`IBPBoundsH.lean` (tier-1 `IBPBounds` ported to `AdmH O A`), `LeadingMainH.lean` (`exists_const_main_leH`),
+`LeadingLowerH.lean` (`exists_const_lower_leH`), `LocalEvolutionH.lean`: **`exists_const_local_evolutionH`** (tier-1
+shape; `(1+K²)⁻¹^(k+5)` replaced by an existential `μ > 0` chosen before `Λ, ε`).
