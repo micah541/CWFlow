@@ -1280,3 +1280,53 @@ UA6 DONE (2026-12-03, agent, recompiled 377 s / 9.4 GB, THREADS=1): `AK/FlowUniq
 `[T2Space N]` for closedness). Axioms clean.
 **TIER 2 COMPLETE (2026-12-03): existence (`exists_flowAK_of_compact`) and uniqueness (`flow_uniqueAK_of_compact`) of
 the flow of Lagrangian immersions in a compact almost Kähler N, no auxiliary metric.** Next: tier 3.
+
+## Tier 3: extension theorem on a compact almost Kähler N (blueprint P13, P14) — plan (2026-12-03)
+
+Survey of `Extension/` (77 files, 23.5k lines, all flat `ℂⁿ`, nothing uses `AKData`):
+(A) reusable as is: symbols/weights (`Symbols*`, `Weights`, `WeightIntegral`, `WeightTop`, `LocalWeight`, `TensorOps`,
+`PullZ`, `GNorm`, `Jet*`, `SliceSmooth`, `IBPBounds`), `Interp/*`, `Partition` (mostly), `GraphTower`, `LimitT`.
+(B) chart calculus with the flat metric baked in (graph `y₀ + Ux + JU∇φ`, `g = 1 + uuᵀ`): `ImmCoord`, `ImmSmooth`,
+`ImmDiv`, `ImmPot`, `ImmReparam`, `PotReparam`, `GraphLocal`, `GraphCoeff`, `GraphBridge`, `GaugeTerm`, `Slope`,
+`CovSymbols`, `EnergySymbol`, `EvolWeights`, `EvolPointwise`, `Leading*`, `LocalEvolution`, `Chart*`, `TimeGraph*`,
+`VolEvol`, `VolChart`, `GraphPiece`, `PieceFlow`, `Persist`, `LimitChart*`, `LimitScaled`, `Rescale`.
+(C) global: `IntM`, `FlowM`, `FlowBridge`, `FlowClosed`, `LimitM*`, `EnergyCompare`, `EnergyBound`, `VolM`,
+`GlobalIneq`, `VelBound`, `GraphAt`, `GraphRadius*`, `Cover`, `GraphChart`, `GlobalSetup`.
+Seam: `IsGraphChart ι J F c₀ p U σ φ` (`Extension/GraphChart.lean`) and `exists_global_setup` (`GlobalSetup.lean`):
+the local analysis consumes `(σ_j, φ_j, U_j, ρ_j)` and chart integrals of `eDens`.
+
+Packages:
+- **P13a parametric Moser** (generic, `W` a vector space, parameters `π` in a vector space `P`): `lam_π`, `β_π` jointly
+  smooth ⇒ `(π, z) ↦ moserEnd (lam_π) (β_π) O_π z` jointly smooth on an open set, symplectic in each fibre. Route: the
+  augmented field `(π, z) ↦ (0, moserField lam_π β_π t z)` on `P × W` with `Moser/Flow.lean`'s `flowAut`, and
+  `moserCurve_unique` fibrewise. No new ODE theory.
+- **P13b local Darboux family** in one chart of `N`: parameters `(y, v)`, `y ∈ K` compact, `v : 𝕎 → 𝕍` linear with
+  `vᵀ om(y) v = ω_can`, `vᵀ h(y) v = 1`; `Υ' z = y + v z`; radial primitive (`Weinstein/Radial.lean`); P13a ⇒
+  `φ_{y,v}`, `Υ = Υ' ∘ φ` with `Υ*om = ω_can` on a ball of uniform radius, derivative bounds by compactness.
+- **P13c** unitary frames adapted to a Lagrangian subspace (linear algebra for AK data); dilation by `r`;
+  (U1)–(U3); the structure `IsUniformDarbouxFamily` and blueprint Prop. `prop:unif`(b).
+- **P14** tier 1 with variable `h`: new chart structure replacing `IsGraphChart` (graph over a Lagrangian plane in a
+  Darboux chart of the uniform family); group (B) redone with `h`-coefficients (lower-order terms gain factors
+  `D^j h`, bounded by `Λ_j`), reusing `AK/GraphOp.lean` (`PD`, `CD`, `potH_graphH_eq_PD`) and `AK/Decomp.lean`; group
+  (C) redone on `N`; restart on `N` (needs continuous dependence or a gluing argument); maximal flow on `N`.
+  To be split further once P13 is in.
+Order: P13a → P13b → P13c; P14 design after P13.
+P13a DONE (2026-12-03, agent, recompiled 36 s / 8.1 GB): `Moser/Param.lean` — `isOpen_moserDomParam`,
+`contDiffOn_moserEndParam`, `moserEndParam_fderiv_slice` (augmented field + `flowAut`, fibrewise uniqueness).
+P13b DONE (2026-12-03, agent, recompiled 33–56 s / 8.2 GB): `Tier3/RadialPoint.lean` (full-dilation radial primitive
+`radialPrimP`, `dOne_radialPrimP`), `Tier3/MoserDeriv.lean` (`fderiv_moserEnd_of_zero`: `Dφ(z) = id` at a second-order
+zero of `β`), `Tier3/DarbouxFamily.lean`, `Tier3/DarbouxParam.lean` (manual `FiniteDimensional` instance for
+`𝒬 →L 𝕍`; one declaration with `maxHeartbeats 4000000` — slow unification of the generic P13a lemmas),
+`Tier3/DarbouxMain.lean`: **`exists_darbouxFamily`** — for `IsAK d O` and compact `K ⊆ 𝕍 × (𝒬 →L 𝕍)` of
+(point, linear symplectic frame) pairs, a jointly smooth `Υ π` on `K × ball 0 ρ` (uniform `ρ`), `Υ π 0 = y`,
+`DΥ π 0 = v`, values in `O`, `pullback2 (omForm d) (Υ π) = omCanForm`. `ι : Type` (universe of the ShortTime
+parametric integral). Model `𝒬 = 𝔼 × 𝔼*`; tier-2 Darboux data live on `𝕎` (`toWL`).
+P13c (chart level) DONE (2026-12-03, agent, recompiled; `ScaledChart.lean` 115 s, others ~35 s, 8.2 GB):
+`Tier3/LagFrame.lean` (`exists_lagFrame`: symplectic, `h`-orthonormal frame horizontal onto a Lagrangian `L`),
+`FrameCompact.lean` (`FrameSet`, `isCompact_frameSet`), `ScaleData.lean` (`scaleAK`, `Rm` flips the second block so
+`om = omegaCan n`), `UnifInj.lean`, `ScaleBounds.lean`, `ScaledGeom.lean` (`scaledPull d r Υ = pullData (scaleAK r⁻² d) Υ`),
+`ScaledChart.lean`: **`exists_scaledCharts`** — for compact `K₀ ⊆ O`: `r₀, c, Λ` with, for all `y ∈ K₀`, Lagrangian `L`
+at `y`, `r ≤ r₀`, a chart `Υ : 𝕎 → 𝕍`, `Υ 0 = y`, `DΥ 0 (horizontal) = L`, into `O`, injective and smooth on
+`ball 0 10`, `IsDarboux (scaledPull d r Υ) (ball 0 10)`, (U1) entrywise: `|h^Υ − 1| ≤ c r`, `|Dh^Υ| ≤ c r`,
+`|D^j h^Υ| ≤ Λ j`. Two declarations use `maxHeartbeats 4000000` (slow topology unification on the concrete parameter
+space). Remaining for P13: lift to `N` (finite atlas of compacts), (U2)/(U3) as P14 requires.
