@@ -128,7 +128,7 @@ theorem exists_volQ_bounds (hd : IsAK d O) {K : Set (QH n)} (hK : IsCompact K)
     exact h1.trans (ha q hq)
   · exact (hb ⟨q, hq, rfl⟩).trans ((le_max_left b 1).trans (le_max_right _ _))
 
-theorem gNormSq_smul {m : ℕ} (c : ℝ) (h : Z n 2) (T : Z n m) :
+theorem gNormSq_smul_scalar {m : ℕ} (c : ℝ) (h : Z n 2) (T : Z n m) :
     gNormSq (c • h) T = c ^ m * gNormSq h T := by
   unfold gNormSq
   rw [Finset.mul_sum]
@@ -181,7 +181,7 @@ theorem exists_gNormSq_ginvSymH_bounds (hd : IsAK d O) {K : Set (QH n)} (hK : Is
       exact (hb _ hp v).2.trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
         (Finset.sum_nonneg fun a _ => sq_nonneg _))
     have := gNormSq_le hsy hnn hle T
-    rw [gNormSq_smul] at this
+    rw [gNormSq_smul_scalar] at this
     rw [inv_pow, inv_mul_le_iff₀ (by positivity)] at this
     linarith
 

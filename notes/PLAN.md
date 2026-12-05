@@ -1410,3 +1410,47 @@ P14e DONE (2026-12-04, agent; user's `lake build` verified): `Tier3/EllipticH.le
 `IBPBoundsH.lean` (tier-1 `IBPBounds` ported to `AdmH O A`), `LeadingMainH.lean` (`exists_const_main_leH`),
 `LeadingLowerH.lean` (`exists_const_lower_leH`), `LocalEvolutionH.lean`: **`exists_const_local_evolutionH`** (tier-1
 shape; `(1+K²)⁻¹^(k+5)` replaced by an existential `μ > 0` chosen before `Λ, ε`).
+P14f DONE (2026-12-04, agent, recompiled ~23 s / 4.5 GB): `Tier3/ChartEnergyH.lean` (`exists_const_energy3_le_eSymH`),
+`ChartAbsorbH.lean` (`exists_const_eSymH_top_le`, `exists_const_eSymH_next_le`), `ChartSupH.lean`
+(`exists_const_chart_supH`: stated for a global smooth `φ` with ball energies `∫_{ball 0 4} eSymH ≤ Bn l`; P14h must
+transfer `energyAK` to chart energies). Jet bounds replaced by admissibility in `admSetH`.
+P14g PARTLY DONE (2026-12-04, agent, recompiled ≤ 61 s / 8.2 GB): flat core done, net assembly remains.
+`Tier3/GraphRadiusHLift.lean` (**`graph_radius_off`**: tier-1 graph radius with off-centre start (slope `a₀`, vertical
+offset `b₀`), `CompactSpace M` replaced by a properness hypothesis `hprop`), `GraphRadiusHJ0.lean` (`J0`, `U0`),
+`GraphRadiusHAlg.lean`, `GraphRadiusHCore.lean`, `GraphRadiusHCmp.lean` (**`aNormSq_flat_le`**: `|A^flat|² ≤
+(2|A^h| + C ε)²` at every point when `|h−1|, |Dh| ≤ ε`). Remaining for `graph_radiusAK` (P14g2): (1) restrict to
+`W_k = F⁻¹(chart⁻¹ Υ_k(ball 0 10))` as an `Opens` subtype, `IsLagImm` of `G_k = Υ_k⁻¹ ∘ chart ∘ F` there, smooth local
+inverse `Υ_k⁻¹` (IFT + `injOn`), `IsLagH` transfer under pullback/scaling; (2) properness from compact `M`; (3) `hA` from
+`aNormSq_flat_le` + `aNormSqH_target` + `aNormSqH_scaleAK` + `h_close`/`dh_bound`; (4) start data from the net
+property (`slopeLE → ‖slopeZ‖`); (5) `graphX J0 U0 y₀ φ = y₀ + graphH φ` and transport of `IsParam`.
+P14m DONE (2026-12-04, agent, recompiled 34–42 s each / 9.4 GB, THREADS=1): `Tier3/NormalFlowAKS.lean`
+(`IsNormalFamilyAKS κ`, κ-copies of the Claim 3.3 field lemmas), `GraphUniqueAKS.lean` (κ transport `psi_comp_chiAKS`,
+`exists_chiAKS`, `isNormalFamilyAKS_comp`), `GraphFamilyAKU.lean` (graph family from a general datum `u₀`, `U` suffix,
+`graphFamAK_zeroU`), `RestartAKScalar.lean` (`rsa_scalar`: MM continuous dependence on `opData (isChartOp_akOp hD)`),
+`RestartAKFlow.lean` (`rst_reverseAK`, `IsFlowAK.comp_diffeo`, `rst_glueAK`), `RestartAK.lean`:
+**`isFlowAK_restart_of_spray`**, **`isFlowAK_restart`** (compact `N`). No committed file edited.
+P14j first half DONE (2026-12-04, agent, recompiled 32–40 s / 8.2 GB): `Tier3/TimeGraphH.lean` (`graphX_J0_U0`,
+`lag_J0_of_isLagH`, `exists_time_graphH`), `TimeGraphFlowH.lean` (**`exists_time_graph_flowH`**: `∂ₜY = κ • velH` ⇒ graph
+function with `∂ₜφ = κ · potH`), `PotReparamH.lean` (`potH_slice_graphH`, `potH_slice_potSymH`), `GaugeTermH.lean`
+(`vSymH`, `horC_velH_graphH`, `exists_const_gauge_termH`), `VelBoundH.lean` (`vbVH`, `velH_graphH`, `vb_graph_boundH`,
+`vb_reparamH`), `TimeGraphUnifH.lean` (`exists_time_graph_unifH`). Remaining for P14j (needs the seam): manifold-level
+`exists_const_vel_bound`, `ChartGraphEvol`, `ChartDeriv`; `y₀ ≠ 0` variant of `potH_slice_potSymH`.
+P14g2 DONE (2026-12-04, agent, recompiled 15–36 s / 8.2 GB): `Tier3/GraphRadiusAKInv.lean` (`exists_smooth_inverse`),
+`GraphRadiusAKSlope.lean` (`slopeLE_J0`, `norm_slopeZ_le`), `GraphRadiusAKLocal.lean` (`isLagH_comp_inv`),
+`GraphRadiusAKRegion.lean` (`Wset`, `Gmap`, `isLagImm_G`, `region_hA`), `GraphRadiusAKStart.lean` (`region_prop`,
+`net_at`, `slope_at`), `GraphRadiusAKParam.lean` (`graphX_J0`, `isParam_val`), `GraphRadiusAK.lean`:
+**`graph_radiusAK`** — for compact `M`, `|A| ≤ K` in charts, a net with `IsDarbouxNet D ε δ`, smallness
+`nδ + 6 cFlat (1+c₀²)^{3/2} < c₀`, `δ + 6c₀ < 1`: every `p` has a net chart `k`, offset `y₀` (`‖y₀‖ < δ`, horizontal),
+`σ`, `φ` with `F ∘ σ = Υ_k(y₀ + graphH φ)` on `ball 0 6`, `‖jet 2 φ‖ ≤ c₀`, `IsParam`, `σ 0 = p`, component description.
+Stated with explicit fields; `IsGraphChartAK` wrapper still to write (P14h). P14g complete.
+Fix (2026-12-04, main session): `EllipticH.gNormSq_smul` renamed `gNormSq_smul_scalar` (clashed with
+`ImmTensorsAKScale.gNormSq_smul`; the two files could not be imported together). Dependents rebuilt.
+P14h PARTLY DONE (2026-12-04, agent, recompiled 34–46 s / 8.2 GB): `Tier3/GraphChartAK.lean` (**`IsGraphChartAK`**
+`D k F c₀ δ p y₀ σ φ`, `graph_chart_at`), `CoverAKVol.lean` (`exists_vol_lowerAK`: volume density ≥ `c > 0` on a graph
+chart), `CoverAK.lean` (**`exists_coverAK`**: `N' ≤ D.K · ⌊C V₀⌋` graph charts whose `σ_j(ball 0 1)` cover `M`; count per
+net chart; needs `δ ≤ 1/4`). Remaining (P14h2): (3) partition: reuse `pc_abstract`; per-pair `PcBd` bounds (order ≤ 2)
+need **`net_transition_bound`** (`∀ k k', ∃ C₁ C₂, ∀ z, ‖z‖ ≤ 8 → Υ_k z ∈ Υ_{k'}(closedBall 0 4) → ‖D T z‖ ≤ C₁ ∧
+‖D²T z‖ ≤ C₂`, `T = Υ_{k'}⁻¹ ∘ Υ_k`; compactness inside the smooth domain via `exists_smooth_inverse`) and a jet-3 bound
+`‖jet 3 φ‖ ≤ (1+c₀²)^{3/2} cFlat` (expose the flat bound from `graph_radiusAK`, e.g. `graph_radiusAK3`);
+(4) `exists_global_setupAK` via `energyAK_eq_sum` (template `energyM_eq_sum`), `densAtAK_eq_chart`, `eDensH_target`,
+`eDensH_scaleAK`, `eDensH_graphH` (+ global-φ cut-off and `y₀`-shift, cf. `volH_shift_graphH`).

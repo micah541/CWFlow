@@ -377,7 +377,7 @@ end pot
 
 /-- **The potential of a graph is the jet symbol `potSymH`.**  For Darboux data `d` on `O`, a smooth `φ`, `N ≥ 4`
 and a point `x` where the graph lies in `O`. -/
-theorem potH_graphH_eq_potSymH {d : AKData (Fin n ⊕ Fin n)}
+theorem potH_graphH_eq_potSymH {n : ℕ} {d : AKData (Fin n ⊕ Fin n)}
     {O : Set (EuclideanSpace ℝ (Fin n ⊕ Fin n))} (hd : IsDarboux d O)
     {φ : EuclideanSpace ℝ (Fin n) → ℝ} (hφ : ContDiff ℝ ∞ φ) {N : ℕ} (hN : 4 ≤ N)
     {x : EuclideanSpace ℝ (Fin n)} (hx : graphH φ x ∈ O) :
