@@ -1454,3 +1454,49 @@ need **`net_transition_bound`** (`∀ k k', ∃ C₁ C₂, ∀ z, ‖z‖ ≤ 8 
 `‖jet 3 φ‖ ≤ (1+c₀²)^{3/2} cFlat` (expose the flat bound from `graph_radiusAK`, e.g. `graph_radiusAK3`);
 (4) `exists_global_setupAK` via `energyAK_eq_sum` (template `energyM_eq_sum`), `densAtAK_eq_chart`, `eDensH_target`,
 `eDensH_scaleAK`, `eDensH_graphH` (+ global-φ cut-off and `y₀`-shift, cf. `volH_shift_graphH`).
+P14h2 DONE (2026-12-05, agent; each file recompiled 30–51 s / 8.2 GB, THREADS=2, no sorry, axioms standard): the
+partition of unity and the global setup on a compact almost Kähler target.
+`Tier3/NetTransitionAK.lean` (`netT D k k' = Υ_{k'}⁻¹ ∘ (chart p_{k'} ∘ (chart p_k)⁻¹) ∘ Υ_k`, **`net_transition_bound`**:
+`∀ k k', ∃ C₁ C₂, ∀ z w, ‖z‖ ≤ 8 → ‖w‖ ≤ 4 → (chart p_k)⁻¹ (Υ_k z) = (chart p_{k'})⁻¹ (Υ_{k'} w) → netT z = w ∧
+ContDiffAt ∞ netT z ∧ ‖D netT z‖ ≤ C₁ ∧ ‖D² netT z‖ ≤ C₂`; compactness of the pair set, `T2Space N`),
+`GraphJet3AK.lean` (**`graph_radiusAK3`**, **`graph_chart_at3`**: `graph_radiusAK` (proof copied) with the extra conjunct
+`‖jet 3 φ‖ ≤ (1+c₀²)^{3/2} cFlat n r K ε` on `ball 0 6`, from `region_hA` + `cb_aNormSq_param_le`/`cb_aNormSq_graph`),
+`CoverAKJ3.lean` (**`exists_coverAK3`**: `exists_coverAK` (tail copied) with the jet-3 conjunct for every chart),
+`PartitionAK.lean` (**`exists_partition_cutoffAK`**: `Λ` depends only on `D, δ, c₀, K₃, N₀`; cut-off
+`χ = η ∘ horC U0 y₀ ∘ Gmap` via `cvChi`, `cvP_contMDiff`, `pcA_local_pos/neg`, `pcA_f_bd` (comp_vec twice: through
+`netT` then through `y₀ + graphH φ`), then `pc_abstract`), `EnergyAKSum.lean` (**`energyAK_eq_sum`**),
+`ChartDensAK.lean` (`eDensH_shift_graphH`, `scaleFacAK_eq`, **`densAtAK_graph_chart`**: along a graph chart
+`densAtAK (eDensH · l) F σ x = r^n / r^(2l+2) · eSymH (D.data k) l (jp N' (φ(· − h)) (x + h))`, `h = hpart y₀`; note the
+exponent is `n − 2l − 2`, not `2l + 2 − n`), `GlobalSetupAK.lean` (**`exists_global_setupAK`**, `IsFlowAKM`; charts,
+jet-3, `IsCutoff … Λ`, chart density at `t₀`, `energyAK l (Φ s) (fun _ => 1) = Σ_j ∫_{ball 0 6} (ρ_j∘σ_j)² · densAtAK …`
+for all `s ∈ I`; `N₀ = D.K · ⌊C V₀⌋`). Remaining: transfer of the chart energies to `∫_{ball 0 4} eSymH` for
+`exists_const_chart_supH` (translate by `h`: `ball 0 5 ⊆ ball h 6`, plus a global extension of `φ(· − h)`, cf.
+`cb_exists_global_eventually`), the ρ-weighted local estimates (P14j) and the global energy inequality.
+P14j second half DONE (2026-12-05, agent; each file recompiled 33-45 s / 8.3 GB, THREADS=2; no committed file edited, no sorry, no heartbeat bump):
+`Tier3/ChartGraphEvolAKAux.lean` (`KstdH`, `AstdP`, `hpartS`, `potH_shift_graphH`, `cgeA_jet_bounds`), `ChartGraphEvolAKCore.lean`
+(`cgeA_core`: flat core with speed `κ`, offset `y₀`), `ChartGraphEvolAKFamily.lean` (`NetChartOKS`, `scPull`, `Yfam`, `GoodSet`,
+`cgf_hasDerivAt_Y`: `∂ₜY = ((r²)⁻¹)² • velH (scPull ..) Y`), **`ChartGraphEvolAK.lean`** (`GraphChartDataS`, `graphEvolH_rescale`,
+**`exists_chart_graphEvolAK`**: shifted, time-rescaled `Ψ(t₀+s/κ, w−h)` is a `GraphEvolH d N' (KstdH n) 4 3`), `ChartDerivAKAux/Jets/Dens.lean`,
+**`ChartDerivAK.lean`** (`exists_const_chart_energy_derivAK`), **`VelBoundAK.lean`** (`exists_const_vel_boundAK`).
+BLOCKER FOR THE SEAM: `CWFlow.AK.Jv` is defined in both `AK/Decomp.lean` and `Tier3/LagFrame.lean`, so everything importing `AK.Decomp`
+(TimeGraphFlowH, GaugeTermH, VelBoundH, NormalFlowAKAlg, RestartAK*) cannot be imported together with `LagFrame`-world files
+(DarbouxNet, ScaledGeom, GraphChartAK, Cover*, GraphRadiusAK*). Fix: rename one `Jv` (3 occurrences in Decomp.lean, then rebuild dependents).
+Hence the new files restate the single-chart fields explicitly: `NetChartOKS A r pk Υ` (= `NetProps` fields; from `IsDarbouxNet D ε δ`
+with `pk = D.p k`, `Υ = D.Υ k`), `scPull = scaledPull` (rfl), `GraphChartDataS` (from `IsGraphChartAK`), `hpartS = hpart`.
+Design: `y₀` is absorbed by translating the graph function (`ψ(·−h)`, `h = hpart y₀`), so constants do not depend on `y₀`; cut-off must satisfy
+`tsupport ρ ⊆ ball 0 (7/4)`, `δ ≤ 1/8`; energies on `ball 0 (9/4)`, `ball 0 (7/2)`; factor `κ·(eFacAK)⁻¹`.
+Remaining: adapters to `DarbouxNet`/`IsGraphChartAK`, energy transfer for `exists_const_chart_supH` (hypothesis `jet m φ 0 ≤ R` of the vel bound), P14k.
+P14 glue (2026-12-07, agent; THREADS=2, ~8.1 GB peak commit, 36-40 s per file; the last two files are WRITTEN BUT NOT YET COMPILED because free RAM stayed below the 2500 MB start gate for 10 min, then the guard killed one try at 650 MB):
+- COMPILED: `Tier3/NetAdaptAK.lean` (`netChartOKS_of_isDarbouxNet`, `graphChartDataS_of_isGraphChartAK`, `scaledPull_eq_scPull`, `DarbouxNet.data_eq_scPull`, `hpart_eq_hpartS`; imports only `GraphChartAK`, `CoverAKVol`, `ChartGraphEvolAK`),
+  `Tier3/PartitionAK2.lean` (**`exists_partition_cutoffAK'`** = `exists_partition_cutoffAK` (proof copied) + `∀ j, tsupport (ρ_j∘σ_j) ⊆ ball 0 (7/4)`).
+- WRITTEN, NOT COMPILED: `Tier3/GlobalSetupAK2.lean` (**`exists_global_setupAK'`**: extra hyps `δ ≤ 1/8`, `c₀ ≤ 1/100`, `(1+c₀²)^{3/2} cFlat ≤ 1`; extra conclusions jet-3 `≤ 1`, ρ-support in `ball 0 (7/4)`, ρ smooth, `Σρ²=1`, cover by `σ_j '' ball 0 1`),
+  `Tier3/ChartEnergyTransferAK.lean` (`cet_integral_densAtAK_le_energyAK` chart integral ≤ `energyAK`; `cet_chart_energy_transfer` `∫_{ball 0 4} eSymH (D.data k) l (jp N ψ) ≤ r^(2l+2)/r^n · energyAK l F` for a global ψ extending `φ(·−hpart y₀)`;
+  `exists_const_chart_jet_boundAK`, `exists_const_chart_jet_bound_normAK`: `‖jet m (φ−φ 0) 0‖ ≤ R` for `m ≤ 6` from `energyAK l ≤ E l` (`l ≤ 6+n`) and jet-3 `≤ 1`; `R` depends only on the net chart, `c₀, δ, r, E`).
+  Note: `jet 0 φ 0 = φ 0` is not controlled by energies, hence the normalization `φ − φ 0` (still an `IsGraphChartAK`, `cet_isGraphChartAK_sub_const`); feed `exists_const_vel_boundAK` with the normalized chart.
+- IMPORT CLASH remaining: `CWFlow.AK.graphH_shift` is defined in both `ChartDensAK.lean` and `ChartGraphEvolAKAux.lean`, so `GlobalSetupAK`/`ChartDensAK` cannot be imported together with `ChartDerivAK*`/`VelBoundAK`/`ChartGraphEvolAK*` (P14k file needs both). Fix: rename the one in `ChartDensAK.lean` (used only there, lines 44, 61) and rebuild `ChartDensAK`, `GlobalSetupAK`. `NetAdaptAK` avoids it by importing only the estimate side + `GraphChartAK`.
+  `ChartEnergyTransferAK` imports `ChartDensAK` + `ChartSupH` (no clash seen so far, to be confirmed by the compile) and reproves the few jet lemmas it needs (`cet_` prefix).
+P14 glue finished (2026-12-07, main session): `ChartDensAK.graphH_shift` renamed `graphH_shift_ptAK` (clashed with
+`ChartGraphEvolAKAux.graphH_shift`); `ChartEnergyTransferAK.lean` fixed (three no-op `simp only []`, `lowH_jp_fst`) and
+compiled (43 s / 8.3 GB, axioms standard); `GlobalSetupAK2.lean` compiled (user's `lake build`). New
+`Tier3/SeamCheckAK.lean` imports `GlobalSetupAK2`, `ChartEnergyTransferAK`, `NetAdaptAK`, `PartitionAK2`, `ChartDerivAK`,
+`VelBoundAK` together (compiles: no clashes). Next: P14k (`GlobalIneqAK`, template `Extension/GlobalIneq.lean`).

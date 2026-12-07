@@ -39,22 +39,22 @@ def bfW (M : Matrix ι ι ℝ) : EuclideanSpace ℝ ι →ₗ[ℝ] EuclideanSpac
 theorem bfW_apply (M : Matrix ι ι ℝ) (u w : EuclideanSpace ℝ ι) : bfW M u w = bilW M u w := rfl
 
 /-- The matrix `M` acting on `𝕍`. -/
-def Jv (M : Matrix ι ι ℝ) (u : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
+def JvM (M : Matrix ι ι ℝ) (u : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 (M *ᵥ WithLp.ofLp u)
 
-theorem bilW_Jv_right (H M : Matrix ι ι ℝ) (u w : EuclideanSpace ℝ ι) :
-    bilW H u (Jv M w) = bilW (H * M) u w := by
-  simp [bilW_eq_dot, Jv, Matrix.mulVec_mulVec]
+theorem bilW_JvM_right (H M : Matrix ι ι ℝ) (u w : EuclideanSpace ℝ ι) :
+    bilW H u (JvM M w) = bilW (H * M) u w := by
+  simp [bilW_eq_dot, JvM, Matrix.mulVec_mulVec]
 
-theorem bilW_Jv_left (H M : Matrix ι ι ℝ) (u w : EuclideanSpace ℝ ι) :
-    bilW H (Jv M u) w = bilW (Mᵀ * H) u w := by
+theorem bilW_JvM_left (H M : Matrix ι ι ℝ) (u w : EuclideanSpace ℝ ι) :
+    bilW H (JvM M u) w = bilW (Mᵀ * H) u w := by
   rw [bilW_eq_dot, bilW_eq_dot]
-  simp only [Jv, WithLp.ofLp_toLp]
+  simp only [JvM, WithLp.ofLp_toLp]
   rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec (WithLp.ofLp u), Matrix.vecMul_transpose]
 
-theorem Jv_Jv {M : Matrix ι ι ℝ} (hM : M * M = -1) (u : EuclideanSpace ℝ ι) : Jv M (Jv M u) = -u := by
+theorem JvM_JvM {M : Matrix ι ι ℝ} (hM : M * M = -1) (u : EuclideanSpace ℝ ι) : JvM M (JvM M u) = -u := by
   ext i
-  simp [Jv, Matrix.mulVec_mulVec, hM, Matrix.neg_mulVec]
+  simp [JvM, Matrix.mulVec_mulVec, hM, Matrix.neg_mulVec]
 
 theorem bilW_symm_of {H : Matrix ι ι ℝ} (hH : Hᵀ = H) (u w : EuclideanSpace ℝ ι) :
     bilW H u w = bilW H w u := by
@@ -176,9 +176,9 @@ theorem exists_lagFrame {H J Om : Matrix ι ι ℝ} (hH : H.PosDef) (hs : Hᵀ =
       (∀ x : 𝔼, v (x, 0) ∈ L) ∧ (∀ u ∈ L, ∃ x : 𝔼, v (x, 0) = u) := by
   subst hL
   obtain ⟨e, heL, hee, hspan⟩ := exists_orthonormal_sub hH hs L
-  set f : Fin (finrank ℝ L) → EuclideanSpace ℝ ι := fun i => Jv J (e i) with hf
-  have hOmH : ∀ u w, bilW Om u w = bilW H (Jv J u) w := fun u w => by
-    rw [hOm, bilW_Jv_left]
+  set f : Fin (finrank ℝ L) → EuclideanSpace ℝ ι := fun i => JvM J (e i) with hf
+  have hOmH : ∀ u w, bilW Om u w = bilW H (JvM J u) w := fun u w => by
+    rw [hOm, bilW_JvM_left]
   have hneg : ∀ u w : EuclideanSpace ℝ ι, bilW H (-u) w = -bilW H u w := fun u w => by
     rw [← bfW_apply, map_neg, LinearMap.neg_apply, bfW_apply]
   have hneg' : ∀ u w : EuclideanSpace ℝ ι, bilW H u (-w) = -bilW H u w := fun u w => by
@@ -186,11 +186,11 @@ theorem exists_lagFrame {H J Om : Matrix ι ι ℝ} (hH : H.PosDef) (hs : Hᵀ =
   have hHff : ∀ i j, bilW H (f i) (f j) = if i = j then 1 else 0 := fun i j => by
     rw [hf]
     simp only
-    rw [bilW_Jv_left, bilW_Jv_right, hhJ, hee]
+    rw [bilW_JvM_left, bilW_JvM_right, hhJ, hee]
   have hHef : ∀ i j, bilW H (e i) (f j) = 0 := fun i j => by
     rw [hf]
     simp only
-    rw [bilW_symm_of hs, bilW_Jv_left, ← hOm]
+    rw [bilW_symm_of hs, bilW_JvM_left, ← hOm]
     exact hlag _ (heL j) _ (heL i)
   have hHfe : ∀ i j, bilW H (f i) (e j) = 0 := fun i j => by
     rw [bilW_symm_of hs]; exact hHef j i
@@ -200,11 +200,11 @@ theorem exists_lagFrame {H J Om : Matrix ι ι ℝ} (hH : H.PosDef) (hs : Hᵀ =
   have hOfe : ∀ i j, bilW Om (f i) (e j) = -(if i = j then 1 else 0) := fun i j => by
     rw [hOmH, hf]
     simp only
-    rw [Jv_Jv hJJ, hneg, hee]
+    rw [JvM_JvM hJJ, hneg, hee]
   have hOff : ∀ i j, bilW Om (f i) (f j) = 0 := fun i j => by
     rw [hOmH, hf]
     simp only
-    rw [Jv_Jv hJJ, hneg]
+    rw [JvM_JvM hJJ, hneg]
     have h0 := hHef i j
     simp only [hf] at h0
     rw [h0]
