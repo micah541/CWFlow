@@ -1547,3 +1547,56 @@ Tier 4(b) DONE (2026-12-07, agent; six files in `CWFlow/Angle/`, each compiled 1
 - `LapAlg.lean`, `Lap.lean`: `lapX X φ x = g^{ab}(∂_a∂_bφ − Γ^e_{ab}∂_eφ)`; `sum_inner_fderiv_velX_eq_lapX : Σ g^{ab}⟪J∂_bX, ∂_a velX⟫ = lapX X (potX J X) x`.
 - `Flow.lean`: `potX_eq_neg_lapX` (`div(JH) = −Δθ`), `hasDerivAt_dX_slice`, **(b2) `angle_evolution`**: for `Y : ℝ×ℝⁿ → ℂⁿ` smooth on open `O` with Lagrangian immersed slices, `∂ₜY = velX (Jn n) Y_t`, smooth `θ` an angle of every slice: `HasDerivAt (s ↦ θ(s,y)) (−lapX Y_t (lapX Y_t θ_t) y) t`.
 Remaining (not done): the vector form `meanCurv = Jn(dX(g⁻¹dθ))` (needs `dim = 2n` to see `V = dX(Tℝⁿ) ⊕ J dX(Tℝⁿ)`; the covector form `⟪JH,∂_cX⟫ = −∂_cθ` is proved); transfer from the chart statement to `IsFlowM`/`IsFlow` on a manifold (needs `θ` globally defined only up to a locally constant 2π-multiple; the chart statement is what the paper uses); Hessian `lapX` agrees with the divergence-form Laplacian (used inside the proof, `lap_alg`).
+
+Tier 4(a) PLAN (2026-12-07): Chen–Warren Lemma 2.2, embedded case, on compact almost Kähler `N` (blueprint Target `T:opt`(a)). New folder `CWFlow/Ham/`, namespace `CWFlow.Ham`.
+- P15a `Ham/Extend*.lean`: `exists_extension_of_embedding` — a family of embeddings `Φ_t` (`t ∈ [0,T]`, compact `M`, smooth in charts as in `IsFlowAK.smooth`) and `u` smooth on `[0,T] × M` give `f : ℝ → N → ℝ`, `ContMDiff` on `ℝ × N`, with `f t (Φ t x) = u t x`. Route: Borel extension in time of the chart representations (`borel_interval_extend_param`), inverse function theorem for `(t,y,w) ↦ (t, X̂_t y + Qw)`, compactness + injectivity to localize, smooth partition of unity on `ℝ × N`.
+- P15b `Ham/Field*.lean`: `hamV d F z = J h⁻¹ ∇F`, `ω(X_F, ·) = −dF`, `hamFieldAK A f t q` (chart at `q`), chart invariance, smoothness as a section of `TN`, isotopy `ψ_t` (`exists_reparam_flow` on `N`), and `hamV_eq_velH_add` (`d(F∘X) = d potH ⟹ J∇F = velH + DX(tanCoef J∇F)`, from `decomp_of_normCoef_eq`).
+- P15d `Ham/Unique*.lean`: forward uniqueness of integral curves of a smooth time-dependent field on a boundaryless T2 manifold on `[a,b]` (one-sided derivatives), from DG `integral_curves_eventuallyEq_zero_of_lipschitz`.
+- P15c `Ham/Isotopy*.lean` (after b, d): field `V_t = tanCoef(X_f ∘ Φ_t)` on `M`, its flow `σ_t`, `Φ_t ∘ σ_t` is an integral curve of `X_f`, uniqueness ⟹ `ψ_t ∘ Φ_0 = Φ_t ∘ σ_t`, **`exists_hamiltonian_isotopyAK`** (`ψ_t(Φ_0(M)) = Φ_t(M)`).
+
+### P15b DONE (tier 4(a), part 2): Hamiltonian vector field on an AK manifold and its isotopy
+
+Files (namespace `CWFlow.Ham`), each compiled with exit 0 (`compile1.sh`, LEAN_NUM_THREADS=2, ~30-37 s each, peak commit ~8.0-8.1 GB):
+`CWFlow/Ham/FieldAlg.lean` (`hamV`, `hamV_omega`, `hamV_target_pt`, `hamV_eq_velH_add`),
+`CWFlow/Ham/FieldChart.lean` (`hamFieldAK`, `fderiv_transition_hamV`, `trivAt_hamFieldAK`, `contMDiff_hamFieldAK`),
+`CWFlow/Ham/FieldIsotopy.lean` (`exists_hamIsotopyAK`, `hamV_chart_eq_velH_add`). All `#print axioms` = propext, Classical.choice, Quot.sound.
+
+* `hamV d F z = toLp (d.J z *ᵥ ((d.h z)⁻¹ *ᵥ fun i => fderiv ℝ F z (ebW i)))`.
+* `hamV_omega (hd : IsAK d O) (hz : z ∈ O) F v : ∑ k, ∑ l, d.om z k l * hamV d F z k * v l = - fderiv ℝ F z v` (sign as requested: `ι_X ω = −dF`).
+* `hamV_target_pt`: pointwise `fderiv T y (hamV d F y) = hamV d' F' (T y)` from the pullback matrix identities, `IsUnit (d'.h (T y)).det`, invertible `jacW T y`, `fderiv F y = (fderiv F' (T y)).comp (fderiv T y)`.
+* `hamV_eq_velH_add (hd : IsAK d O) (hX : IsLagH d X U) (hXO) (hx : x ∈ U) (hcard : Fintype.card ι = n + n) (hF : DifferentiableAt ℝ F (X x)) (hFp : fderiv ℝ (F ∘ X) x = fderiv ℝ (potH d X) x) : hamV d F (X x) = velH d X x + fderiv ℝ X x (tanCoef d X x (hamV d F (X x)))`.
+* `hamFieldAK A f t q := hamV (A.d q) (fun z => f t ((chart 𝕍 q).symm z)) (chart 𝕍 q q)`.
+* `fderiv_transition_hamV`, `trivAt_hamFieldAK (hA) (hf) t (hq : q ∈ (chart 𝕍 p).source) : (trivializationAt 𝕍 (TangentSpace 𝓘(ℝ,𝕍)) p).continuousLinearMapAt ℝ q (hamFieldAK A f t q) = hamV (A.d p) (fun z => f t ((chart 𝕍 p).symm z)) (chart 𝕍 p q)`.
+* `contMDiff_hamFieldAK (hA : IsAKMfd A) (hf : ContMDiff (𝓘(ℝ,ℝ).prod 𝓘(ℝ,𝕍)) 𝓘(ℝ,ℝ) ∞ (fun q : ℝ × N => f q.1 q.2)) : ContMDiff (𝓘(ℝ,ℝ).prod 𝓘(ℝ,𝕍)) (𝓘(ℝ,𝕍).prod 𝓘(ℝ,𝕍)) ∞ (fun q : ℝ × N => (TotalSpace.mk' 𝕍 q.2 (hamFieldAK A f q.1 q.2) : TangentBundle 𝓘(ℝ,𝕍) N))`.
+* `exists_hamIsotopyAK [CompactSpace N] [T2Space N] (hA) (hf) (hT : 0 ≤ T) : ∃ ψ : ℝ → (N ≃ₘ⟮𝓘(ℝ,𝕍),𝓘(ℝ,𝕍)⟯ N), (∀ q, ψ 0 q = q) ∧ ContMDiffOn … (fun q => ψ q.1 q.2) (Ioo (-1) (T+1) ×ˢ univ) ∧ ContMDiffOn … (fun q => (ψ q.1).symm q.2) (…) ∧ ∀ t ∈ Ioo (-1) (T+1), ∀ q, HasMFDerivAt 𝓘(ℝ,ℝ) 𝓘(ℝ,𝕍) (fun s => ψ s q) t ((1 : ℝ →L[ℝ] ℝ).smulRight (hamFieldAK A f t (ψ t q)))` (no `ι` nonempty hypothesis needed; direct from `exists_reparam_flow`).
+* `hamV_chart_eq_velH_add (hA) (hG : IsLagImmAK A G) (hf : ContMDiff 𝓘(ℝ,𝕍) 𝓘(ℝ,ℝ) ∞ f) (hy : y ∈ chartDomF G α p) (hcard : Fintype.card ι = n + n) (hpot : fderiv ℝ (fun y' => f ((chart 𝕍 p).symm (chartMap G α p y'))) y = fderiv ℝ (potH (A.d p) (chartMap G α p)) y)`: `hamV (A.d p) (f ∘ (chart p).symm) (chartMap G α p y) = velH … y + fderiv ℝ (chartMap G α p) y (tanCoef … (hamV …))`. For `hamFieldAK A (fun _ => f)` the chart-`p` reading of the field at `G(...)` is this `hamV` by `trivAt_hamFieldAK`.
+
+### P15d DONE (tier 4(a), part 3): forward uniqueness of integral curves
+Files (all compile, exit 0, ~15 s each, peak commit ~3.8 GB; axioms `[propext, Classical.choice, Quot.sound]`):
+- `CWFlow/Ham/UniqueFwd.lean`: verbatim copy of DG `.../SmoothInSpace/VariationalODE/ForwardIntegralCurveUniqueness.lean`
+  in namespace `CWFlow.Ham.Fwd` (that DG module, and `ManifoldOrbit/*`, `Global/*`, are NOT built in `../MM`'s DG build).
+- `CWFlow/Ham/Unique.lean`: `CWFlow.Ham.eqOn_Icc_of_integralCurves` (exact statement from the task, `∞` smoothness,
+  no `[I.Boundaryless]`, `CompleteSpace E` omitted). Proof: DG's `forward_integral_curves_eqOn_of_jointC1` on `Icc a c`, `c < b`,
+  then continuity at `b` (T2).
+- `CWFlow/Ham/UniqueBridge.lean` (`M` charted on `E`): `hasMFDerivWithinAt_of_chart` (as specified) and
+  `hasDerivWithinAt_of_hasMFDerivWithinAt` (S, t, v, chart centre p with `γ t ∈ (chartAt E p).source`: gives
+  `HasDerivWithinAt (fun s => extChartAt 𝓘(ℝ,E) p (γ s)) (tangentCoordChange 𝓘(ℝ,E) (γ t) p (γ t) v) S t`).
+
+### P15a DONE (tier 4(a), part 1: extension from a moving embedded compact submanifold)
+Files `CWFlow/Ham/ExtendEuclid.lean` (`local_extend_euclid`: IFT on `(t,y,w) ↦ (t, Xe t y + w)`, `w` in a complement of
+the range of `D Xe`), `ExtendTime.lean` (`local_time_extension`: parametric Borel extension in time on a sub-interval),
+`ExtendChart.lean` (`local_chart_data`), `ExtendLocal.lean` (`contMDiffOn_pull_chart`, `local_extension_data`: local
+extension plus shrinking via the closed injective graph map), `ExtendGlue.lean` (`exists_extension_of_embedding`:
+smooth partition of unity on `ℝ × N` over local pieces and `Γᶜ`). Axioms: `propext, Classical.choice, Quot.sound`.
+No extra hypotheses (works for all `n`, incl. 0; only cosmetic `(ι := ι)` added on `chartMap`).
+compile1 (LEAN_NUM_THREADS=2): Euclid 38s, Time 31s, Chart 30s, Local 31s, Glue 30s; peak commit about 8.0 GB each.
+
+### P15c DONE (tier 4(a), part 4): the Hamiltonian isotopy carries Φ₀(M) to Φ_t(M)
+(2026-12-07, agent; seven files `CWFlow/Ham/Isotopy*.lean`, all compile exit 0 with `compile1.sh`, THREADS=2; no sorry, no heartbeat bump, `#print axioms` = propext, Classical.choice, Quot.sound; no existing file edited.)
+Times (s) / peak commit: `IsotopyPot` 52, `IsotopyPotSmooth` 35, `IsotopyField` 34, `IsotopyFieldSmooth` 208 (heavy; shared lock), `IsotopyChain` 39, `IsotopyMain` 34; peak commit about 9.4 GB each.
+* `IsotopyPot.lean`: `potH_chartMap_target`, `potH_chartMap_domain` (chart invariance of `potH`), **`potAtAK_chart`**: `potAtAK A Φ t ((chart α).symm y) = potH (A.d p) (chartMap (Φ t) α p) y` for `t ∈ Icc 0 T`, `y ∈ chartDomF (Φ t) α p`.
+* `IsotopyPotSmooth.lean`: **`contDiffOn_potAtAK_chart (hA) (hT : 0 < T) (hΦ : IsFlowAK A T Φ) (α) : ContDiffOn ℝ ∞ (fun q : ℝ × 𝔼 => potAtAK A Φ q.1 ((chart 𝔼 α).symm q.2)) (Icc 0 T ×ˢ (chart 𝔼 α).target)`** (local time shift `[a,b] ⊆ [0,T]` + `contDiffOn_potH_family`).
+* `IsotopyField.lean`: `hcRepAK` (tangential coefficient of the Hamiltonian field along `Φ_t`), `hamTanAK`, `hamV_transition_pt`, `hcRepAK_chart`, `hcRepAK_transition`, `trivAt_hamTanAK`. `IsotopyFieldSmooth.lean`: `contDiffOn_hcRepAK`, `contMDiffOn_hamTanAK`.
+* `IsotopyChain.lean`: `velH_add_hcRepAK_eq_hamV` (step (a), uses `hdim`), `hasDerivWithinAt_reparamHam`, `hasMFDerivWithinAt_hamCurve`.
+* `IsotopyMain.lean`: `exists_sigmaAK` (n = 0 handled separately, no `NeZero` hypothesis), **`hamiltonian_isotopy_of_extensionAK`** (`hdim hA hT hΦ hf hfΦ`: `∃ ψ, ψ 0 = id ∧ ContMDiffOn … ∧ HasMFDerivAt … ∧ ∃ σ, σ 0 = id ∧ ∀ t ∈ Icc 0 T, ∀ x, ψ t (Φ 0 x) = Φ t (σ t x)`) and **`hamiltonian_isotopy_image_of_extensionAK`** (`ψ t '' range (Φ 0) = range (Φ t)`). Injectivity of `Φ t` not used.
+P15 DONE / TIER 4(a) COMPLETE (2026-12-07, main session; every `CWFlow/Ham/*.lean` file recompiled by me, exit 0, peak commit ≤ 9.5 GB): `Ham/Main.lean`, **`exists_hamiltonian_isotopyAK`** (Chen–Warren Lemma 2.2, embedded case; blueprint Target `T:opt`(a)): `IsFlowAK A T Φ` with `Φ t` injective for `t ∈ [0,T]` (compact `M`, compact almost Kähler `N`, `card ι = n + n`) ⟹ `∃ f` smooth on `ℝ × N` with `f t ∘ Φ t = potAtAK A Φ t` on `[0,T]`, and `ψ : ℝ → N ≃ₘ N` with `ψ 0 = id`, jointly smooth, `∂ₜψ = hamFieldAK A f t ∘ ψ` (`ι_X ω = −df`, `hamV_omega`), `ψ t '' range (Φ 0) = range (Φ t)`. Proof = `exists_extension_of_embedding` (P15a) + `contDiffOn_potAtAK_chart` + `hamiltonian_isotopy_image_of_extensionAK` (P15c). Note: `Ham/UniqueFwd.lean` is a verbatim copy of DG `SmoothInSpace/VariationalODE/ForwardIntegralCurveUniqueness.lean` (not built in ../MM); replace by the DG import once that module is built. ALL OF TIER 4 COMPLETE.
