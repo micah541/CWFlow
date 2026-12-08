@@ -1533,3 +1533,8 @@ P14l-c2 DONE (2026-12-07, agent; all five files compiled 36-53 s, peak commit 9.
 - `Tier3/LimitGlueAK.lean`: `LimChartAK` (per-chart data), `lgA_chart_all`, `lgA_exists_ext`, **`lgA_glue`** (cover by `sigma_j '' ball 0 1`, finite family of `LimChartAK` => `exists t1, Phibar`, `Phibar = Phi` off `T`, `IsFlowAKI A t1 T Phibar`).
 - `Tier3/FlowClosedAK.lean`: `fcA_glue` (`rst_glueAK` with explicit glued family), `fcA_isFlowAKM_mono`, `fcA_isFlowAKM_of_forall`, `fcA_constants` (r small, c0 = 1/100, delta; also the `2*c0` smallness of `exists_limit_chartAK`), **`isFlowAK_closed_of_bound`**.
 Remaining for tier 3: the extension theorem proper (restart `isFlowAK_restart` from the closed flow with bounded |A| => bounds on all |nabla^k A| / Thm 3.4 assembly; the |A| bound itself is CW Prop 4.2's hypothesis).
+P14n DONE (2026-12-07, main session; user's `lake build` verified): `Tier3/ExtensionAK.lean` — `IsFlowAK.congr_Icc`,
+**`flowAK_extends_of_bounded_A`** (Chen–Warren Thm 3.4 on compact almost Kähler `N`: a flow on `[0, T)` with
+`aNormSqH ≤ K²` extends to `[0, T + ε]`; `isFlowAK_closed_of_bound` + `isFlowAK_restart`), **`exists_maximal_flowAK`**
+(maximal time `Tmax ∈ (0, ∞]`, every flow from `F₀` inside it, `|A|` unbounded if `Tmax < ∞`; existence
+`exists_flowAK_of_compact`, uniqueness `flow_uniqueAK_of_compact`). TIER 3 COMPLETE.
