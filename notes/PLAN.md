@@ -1538,3 +1538,12 @@ P14n DONE (2026-12-07, main session; user's `lake build` verified): `Tier3/Exten
 `aNormSqH ≤ K²` extends to `[0, T + ε]`; `isFlowAK_closed_of_bound` + `isFlowAK_restart`), **`exists_maximal_flowAK`**
 (maximal time `Tmax ∈ (0, ∞]`, every flow from `F₀` inside it, `|A|` unbounded if `Tmax < ∞`; existence
 `exists_flowAK_of_compact`, uniqueness `flow_uniqueAK_of_compact`). TIER 3 COMPLETE.
+
+Tier 4(b) DONE (2026-12-07, agent; six files in `CWFlow/Angle/`, each compiled 15-33 s, peak commit 8.0 GB, THREADS=2; no sorry, no heartbeat bump, axioms standard; no existing file edited): the Lagrangian angle in `ℂⁿ` and `∂ₜθ = −Δ²θ`, in a chart.
+- Setting: `Vn n = EuclideanSpace ℂ (Fin n)`, `Jn n = I•`, `X : ℝⁿ → ℂⁿ` (existing `dX`, `gX`, `volX`, `muX`, `potX`, `velX` calculus with `J = Jn n`). `IsAngle X θ Ω : ∀ x ∈ Ω, det_ℂ(∂ₐXᵢ) = exp(iθ)·√det g`. Design note and sign checks at the top of `Angle/Defs.lean`.
+- `Defs.lean`: `sum_conj_mul_eq` (`Σ conj(uᵢ)wᵢ = ⟪u,w⟫ + i⟪Ju,w⟫`), Jacobi `hasDerivAt_det_path`, `angle_deriv_core` (`det A = e^{iθ}v` ⟹ `θ' = Im tr(A⁻¹A')`).
+- `Lagr.lean`: `Dᴴ D = g`, `D⁻¹ = g⁻¹ Dᴴ`, `im_trace`, **(b1)** `angle_fderiv_eq : ∂_cθ = −muX (Jn n) X x c` (i.e. `H = J∇θ`), `inner_meanCurv_J_dX : ⟪H, J∂_cX⟫ = ∂_cθ`.
+- `Exists.lean`: `norm_detD`, **`exists_local_angle`** (smooth local angle near any point; `log` on the slit plane).
+- `LapAlg.lean`, `Lap.lean`: `lapX X φ x = g^{ab}(∂_a∂_bφ − Γ^e_{ab}∂_eφ)`; `sum_inner_fderiv_velX_eq_lapX : Σ g^{ab}⟪J∂_bX, ∂_a velX⟫ = lapX X (potX J X) x`.
+- `Flow.lean`: `potX_eq_neg_lapX` (`div(JH) = −Δθ`), `hasDerivAt_dX_slice`, **(b2) `angle_evolution`**: for `Y : ℝ×ℝⁿ → ℂⁿ` smooth on open `O` with Lagrangian immersed slices, `∂ₜY = velX (Jn n) Y_t`, smooth `θ` an angle of every slice: `HasDerivAt (s ↦ θ(s,y)) (−lapX Y_t (lapX Y_t θ_t) y) t`.
+Remaining (not done): the vector form `meanCurv = Jn(dX(g⁻¹dθ))` (needs `dim = 2n` to see `V = dX(Tℝⁿ) ⊕ J dX(Tℝⁿ)`; the covector form `⟪JH,∂_cX⟫ = −∂_cθ` is proved); transfer from the chart statement to `IsFlowM`/`IsFlow` on a manifold (needs `θ` globally defined only up to a locally constant 2π-multiple; the chart statement is what the paper uses); Hessian `lapX` agrees with the divergence-form Laplacian (used inside the proof, `lap_alg`).
